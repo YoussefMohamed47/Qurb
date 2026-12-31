@@ -80,14 +80,6 @@ class RequestAccessUseCase {
       _repository.requestAccess(access);
 }
 
-class TryAdhanUseCase {
-  const TryAdhanUseCase(this._repository);
-  final NowBarRepository _repository;
-
-  Future<Either<Failure, Unit>> call(Prayer prayer) =>
-      _repository.tryAdhan(prayer);
-}
-
 class CheckLocationUseCase {
   const CheckLocationUseCase(this._repository);
   final NowBarRepository _repository;

@@ -38,7 +38,6 @@ void setUpDependencies() {
     ..registerFactory(() => SetHomeExtraTimesUseCase(getIt()))
     ..registerFactory(() => SetNowBarExtraTimesUseCase(getIt()))
     ..registerFactory(() => RequestAccessUseCase(getIt()))
-    ..registerFactory(() => TryAdhanUseCase(getIt()))
     ..registerFactory(() => CheckLocationUseCase(getIt()))
     ..registerFactory(() => OpenQuranSourceUseCase(getIt()))
     ..registerFactory(() => OpenPromotionSettingsUseCase(getIt()))
@@ -54,7 +53,6 @@ void setUpDependencies() {
         setHomeExtraTimes: getIt(),
         setNowBarExtraTimes: getIt(),
         requestAccess: getIt(),
-        tryAdhan: getIt(),
         checkLocation: getIt(),
         openQuranSource: getIt(),
         openPromotionSettings: getIt(),

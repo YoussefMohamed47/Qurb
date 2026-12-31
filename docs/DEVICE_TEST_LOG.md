@@ -170,7 +170,7 @@ look. Not tested there: a reboot, the phone's widget list.
 
 ## Adhan notification, step 1
 
-Use the two test buttons at the end of the "حالة الـNow Bar" page (debug build), then lock the phone.
+The first results came from two test buttons in the debug build. Youssef had them removed on 2026-12-31, so the open rows wait for a real adhan.
 
 The first build used the channel's sound. The rows without a result are for the second one, with our own player.
 
@@ -195,7 +195,7 @@ The first build used the channel's sound. The rows without a result are for the 
 |---|---|---|
 | Each voice plays from the "الأذان" page and stops with a second tap | | |
 | Leaving the page or the app stops the voice | | |
-| The chosen voice sounds with the test button, and its name is in the notification | | |
+| The chosen voice sounds at a real adhan, and its name is in the notification | | |
 | Random changes the voice, and Fajr only gets a Fajr recording | | |
 | A prayer that is switched off has no notification at its time | | |
 | The choices are kept after the app is closed | | |

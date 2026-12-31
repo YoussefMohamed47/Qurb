@@ -85,7 +85,6 @@ NowBarCubit buildCubit(NowBarRepository repository) => NowBarCubit(
   setHomeExtraTimes: SetHomeExtraTimesUseCase(repository),
   setNowBarExtraTimes: SetNowBarExtraTimesUseCase(repository),
   requestAccess: RequestAccessUseCase(repository),
-  tryAdhan: TryAdhanUseCase(repository),
   checkLocation: CheckLocationUseCase(repository),
   openQuranSource: OpenQuranSourceUseCase(repository),
   openPromotionSettings: OpenPromotionSettingsUseCase(repository),
@@ -195,16 +194,6 @@ void main() {
       ).thenAnswer((_) async => null);
       final result = await NowBarRepositoryImpl(source).checkLocation();
       expect(result.isLeft(), isTrue);
-    });
-
-    test('asks the native side for the adhan by its Kotlin name', () async {
-      final source = _MockSource();
-      when(
-        () => source.call<void>('tryAdhan', 'FAJR'),
-      ).thenAnswer((_) async {});
-      final result = await NowBarRepositoryImpl(source).tryAdhan(Prayer.fajr);
-      expect(result.isRight(), isTrue);
-      verify(() => source.call<void>('tryAdhan', 'FAJR')).called(1);
     });
   });
 

@@ -50,10 +50,6 @@ class NowBarRepositoryImpl implements NowBarRepository {
       _send('request', access.name);
 
   @override
-  Future<Either<Failure, Unit>> tryAdhan(Prayer prayer) =>
-      _send('tryAdhan', nativeName(prayer));
-
-  @override
   Future<Either<Failure, bool>> checkLocation() async {
     final answer = await guardNative(() => _source.call<bool>('checkLocation'));
     // No answer is not "no place found": the installed native side is older than this code.
