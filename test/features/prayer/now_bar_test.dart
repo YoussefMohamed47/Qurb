@@ -1,0 +1,314 @@
+import 'dart:async';
+
+import 'package:bloc_test/bloc_test.dart';
+import 'package:dartz/dartz.dart';
+import 'package:flutter/material.dart' hide State;
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:qurb/core/error/failure.dart';
+import 'package:qurb/core/format/arabic_format.dart';
+import 'package:qurb/features/prayer/data/now_bar_data_source.dart';
+import 'package:qurb/features/prayer/data/now_bar_repository_impl.dart';
+import 'package:qurb/features/prayer/data/now_bar_status_mapper.dart';
+import 'package:qurb/features/prayer/domain/now_bar_repository.dart';
+import 'package:qurb/features/prayer/domain/now_bar_status.dart';
+import 'package:qurb/features/prayer/domain/now_bar_use_cases.dart';
+import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
+import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
+import 'package:qurb/features/prayer/presentation/pages/now_bar_test_page.dart';
+import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
+import 'package:qurb/features/prayer/presentation/pages/settings_page.dart';
+
+class _MockRepository extends Mock implements NowBarRepository {}
+
+class _MockSource extends Mock implements NowBarDataSource {}
+
+/// The same shape as `NowBarChannel.status()` in Kotlin.
+Map<Object?, Object?> nativeStatus({
+  Map<String, Object?>? state,
+  bool location = true,
+  bool service = true,
+}) => {
+  'areaName': 'القاهرة',
+  'hasLocation': true,
+  'times': <Object?, Object?>{'ASR': 1000, 'MAGHRIB': 2000},
+  'state': state,
+  'method': 'EGYPTIAN',
+  'methods': <Object?>['EGYPTIAN', 'KARACHI'],
+  'offsets': <Object?, Object?>{'ASR': 2},
+  'variant': 'AUTOMATION',
+  'canPostPromoted': true,
+  'isPosted': true,
+  'hasPromotable': true,
+  'isPromoted': false,
+  'notificationsAllowed': true,
+  'locationAllowed': location,
+  'backgroundLocationAllowed': false,
+  'locationServiceOn': service,
+  'batteryExempt': true,
+  'exactAlarmsAllowed': true,
+};
+
+NowBarCubit buildCubit(NowBarRepository repository) => NowBarCubit(
+  getStatus: GetNowBarStatusUseCase(repository),
+  watchChanges: WatchNowBarChangesUseCase(repository),
+  setVariant: SetVariantUseCase(repository),
+  setMethod: SetMethodUseCase(repository),
+  setOffset: SetOffsetUseCase(repository),
+  requestAccess: RequestAccessUseCase(repository),
+  checkLocation: CheckLocationUseCase(repository),
+  openPromotionSettings: OpenPromotionSettingsUseCase(repository),
+);
+
+void main() {
+  group('status mapper', () {
+    test('reads the adhan state', () {
+      final status = statusFromMap(
+        nativeStatus(
+          state: {
+            'current': 'ASR',
+            'next': 'MAGHRIB',
+            'nextAt': 2000,
+            'changesAt': 1600,
+          },
+        ),
+      );
+      expect(status.prayer?.current, Prayer.asr);
+      expect(status.prayer?.nextAt, DateTime.fromMillisecondsSinceEpoch(2000));
+      expect(status.offsets, {Prayer.asr: 2});
+      expect(status.variant, NowBarVariant.automation);
+    });
+
+    test('has no prayer while the location is unknown', () {
+      expect(statusFromMap(nativeStatus()).prayer, isNull);
+    });
+
+    test('asks for background location only after location is allowed', () {
+      expect(statusFromMap(nativeStatus()).missingAccess, [
+        Access.backgroundLocation,
+      ]);
+      expect(statusFromMap(nativeStatus(location: false)).missingAccess, [
+        Access.location,
+      ]);
+    });
+  });
+
+  test('the reason for a missing notification follows what blocks it', () {
+    final shown = statusFromMap(nativeStatus());
+    final hidden = shown.copyWith(isPosted: false);
+    expect(shown.notPostedReason, isNull);
+    expect(hidden.notPostedReason, NotPostedReason.dismissed);
+    final noPlace = hidden.copyWith(hasLocation: false);
+    expect(noPlace.notPostedReason, NotPostedReason.noLocation);
+    expect(
+      noPlace.copyWith(access: {}).notPostedReason,
+      NotPostedReason.notificationsOff,
+    );
+  });
+
+  group('repository', () {
+    test('turns a native error into a failure', () async {
+      final source = _MockSource();
+      when(source.getStatus).thenThrow(PlatformException(code: 'now_bar'));
+      final result = await NowBarRepositoryImpl(source).getStatus();
+      expect(result.fold((f) => f, (_) => null), isA<NativeFailure>());
+    });
+
+    test('no answer about the place is a failure, not "not found"', () async {
+      final source = _MockSource();
+      when(
+        () => source.call<bool>('checkLocation'),
+      ).thenAnswer((_) async => null);
+      final result = await NowBarRepositoryImpl(source).checkLocation();
+      expect(result.isLeft(), isTrue);
+    });
+  });
+
+  group('cubit', () {
+    late _MockRepository repository;
+    late StreamController<void> changes;
+    final status = statusFromMap(nativeStatus());
+
+    setUp(() {
+      repository = _MockRepository();
+      changes = StreamController<void>();
+      when(() => repository.changes).thenAnswer((_) => changes.stream);
+      when(repository.getStatus).thenAnswer((_) async => Right(status));
+    });
+
+    NowBarCubit build() => buildCubit(repository);
+
+    blocTest<NowBarCubit, NowBarState>(
+      'reloads when the native side changes',
+      build: build,
+      act: (_) => changes.add(null),
+      expect: () => [NowBarState(status: status)],
+    );
+
+    blocTest<NowBarCubit, NowBarState>(
+      'keeps the last status when a command fails',
+      build: () {
+        when(
+          () => repository.setVariant(NowBarVariant.official),
+        ).thenAnswer((_) async => const Left(NativeFailure('x')));
+        return build();
+      },
+      seed: () => NowBarState(status: status),
+      act: (cubit) => cubit.selectVariant(NowBarVariant.official),
+      expect: () => [
+        isA<NowBarState>()
+            .having((s) => s.status, 'status', status)
+            .having((s) => s.failure, 'failure', isNotNull),
+      ],
+    );
+  });
+
+  group('locate button', () {
+    late _MockRepository repository;
+
+    setUp(() {
+      repository = _MockRepository();
+      when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+      when(
+        () => repository.requestAccess(Access.location),
+      ).thenAnswer((_) async => const Right(unit));
+      when(
+        () => repository.requestAccess(Access.locationService),
+      ).thenAnswer((_) async => const Right(unit));
+      when(repository.checkLocation).thenAnswer((_) async => const Right(true));
+    });
+
+    Future<LocateResult> locateWith(NowBarStatus status) async {
+      when(repository.getStatus).thenAnswer((_) async => Right(status));
+      final cubit = buildCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.load();
+      return cubit.locate();
+    }
+
+    test('asks for the permission when it is missing', () async {
+      final started = await locateWith(
+        statusFromMap(nativeStatus(location: false)),
+      );
+      expect(started, LocateResult.asked);
+      verify(() => repository.requestAccess(Access.location)).called(1);
+      verifyNever(repository.checkLocation);
+    });
+
+    test('opens the location setting when the service is off', () async {
+      await locateWith(statusFromMap(nativeStatus(service: false)));
+      verify(() => repository.requestAccess(Access.locationService)).called(1);
+      verifyNever(repository.checkLocation);
+    });
+
+    test('looks for the place when nothing blocks it', () async {
+      expect(
+        await locateWith(statusFromMap(nativeStatus())),
+        LocateResult.found,
+      );
+    });
+
+    test('says so when the phone finds no place', () async {
+      when(
+        repository.checkLocation,
+      ).thenAnswer((_) async => const Right(false));
+      expect(
+        await locateWith(statusFromMap(nativeStatus())),
+        LocateResult.notFound,
+      );
+    });
+
+    test('does not blame the phone when the native side fails', () async {
+      when(
+        repository.checkLocation,
+      ).thenAnswer((_) async => const Left(NativeFailure('no_answer')));
+      expect(
+        await locateWith(statusFromMap(nativeStatus())),
+        LocateResult.failed,
+      );
+    });
+  });
+
+  testWidgets('tapping a failed check looks for the missing place', (
+    tester,
+  ) async {
+    final repository = _MockRepository();
+    when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+    when(repository.getStatus).thenAnswer(
+      (_) async => Right(
+        statusFromMap(
+          nativeStatus(),
+        ).copyWith(isPosted: false, hasLocation: false),
+      ),
+    );
+    when(repository.checkLocation).thenAnswer((_) async => const Right(true));
+    await tester.pumpWidget(
+      BlocProvider(
+        create: (_) => buildCubit(repository)..load(),
+        child: const MaterialApp(home: NowBarTestPage()),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('الإشعار متبعت'));
+    await tester.pump();
+    verify(repository.checkLocation).called(1);
+  });
+
+  group('the navigation bar does not cover the end of', () {
+    const barHeight = 48.0;
+    for (final page in const <Widget>[
+      PrayerPage(),
+      SettingsPage(),
+      NowBarTestPage(),
+    ]) {
+      testWidgets('${page.runtimeType}', (tester) async {
+        tester.view
+          ..physicalSize = const Size(384, 500)
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(bottom: barHeight);
+        addTearDown(tester.view.reset);
+        final repository = _MockRepository();
+        when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+        when(
+          repository.getStatus,
+        ).thenAnswer((_) async => Right(statusFromMap(nativeStatus())));
+        await tester.pumpWidget(
+          BlocProvider(
+            create: (_) => buildCubit(repository)..load(),
+            child: MaterialApp(home: page),
+          ),
+        );
+        await tester.pump();
+        final list = tester.state<ScrollableState>(
+          find.byType(Scrollable).first,
+        );
+        // A lazy list learns its full length only while it scrolls.
+        for (var i = 0; i < 5; i++) {
+          list.position.jumpTo(list.position.maxScrollExtent);
+          await tester.pump();
+        }
+        final lastItem = tester.getRect(
+          find.byType(page is NowBarTestPage ? OutlinedButton : Card).last,
+        );
+        expect(lastItem.bottom, lessThanOrEqualTo(500 - barHeight));
+      });
+    }
+  });
+
+  group('Arabic format', () {
+    test('clock uses 12 hours', () {
+      expect(formatClock(DateTime(2026, 1, 1, 0, 5)), '١٢:٠٥ ص');
+      expect(formatClock(DateTime(2026, 1, 1, 14, 48)), '٢:٤٨ م');
+    });
+
+    test('countdown never goes below zero', () {
+      expect(
+        formatCountdown(const Duration(minutes: 42, seconds: 10)),
+        '٠:٤٢:١٠',
+      );
+      expect(formatCountdown(const Duration(seconds: -5)), '٠:٠٠:٠٠');
+    });
+  });
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The prayer colours of docs/DESIGN.md. The Flutter copy is prayer_look.dart. -->
+    <color name="fajr">#1F4668</color>
+    <color name="dhuhr">#1A6C9E</color>
+    <color name="asr">#9E500D</color>
+    <color name="maghrib">#97304A</color>
+    <color name="isha">#2B2A55</color>
+</resources>

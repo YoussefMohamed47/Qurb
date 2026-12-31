@@ -1,0 +1,125 @@
+package com.youssef.qurb.nowbar
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
+import androidx.core.app.NotificationCompat
+import com.youssef.qurb.MainActivity
+import com.youssef.qurb.R
+import com.youssef.qurb.data.QurbStore
+import com.youssef.qurb.prayer.PrayerState
+import com.youssef.qurb.prayer.StripItem
+import com.youssef.qurb.prayer.clock
+import com.youssef.qurb.schedule.RefreshReceiver
+import com.youssef.qurb.widget.PrayerViews
+import java.time.Instant
+import java.time.ZoneId
+
+class NowBarNotifier(private val context: Context) {
+    private val manager = context.getSystemService(NotificationManager::class.java)
+
+    fun post(state: PrayerState, strip: List<StripItem>, views: PrayerViews) {
+        if (!manager.areNotificationsEnabled()) return
+        createChannel()
+        manager.notify(NOTIFICATION_ID, build(state, strip, views))
+    }
+
+    fun cancel() = manager.cancel(NOTIFICATION_ID)
+
+    /** The notification as the system holds it now, or null if it is not showing. */
+    fun posted(): Notification? =
+        manager.activeNotifications.firstOrNull { it.id == NOTIFICATION_ID }?.notification
+
+    private fun build(
+        state: PrayerState,
+        strip: List<StripItem>,
+        prayerViews: PrayerViews,
+    ): Notification {
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_now_bar)
+            .setOngoing(true)
+            .setRequestPromotedOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setContentIntent(MainActivity.openIntent(context))
+            .setDeleteIntent(RefreshReceiver.dismissedIntent(context))
+            .setStyle(progress(strip))
+        when (state) {
+            is PrayerState.Countdown -> builder
+                .setContentTitle(state.next.prayer.arabicName)
+                .setContentText(context.getString(R.string.adhan_at, clock(state.next.at)))
+                .setWhen(state.next.at.toEpochMilli())
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
+
+            is PrayerState.AdhanNow -> builder
+                .setContentTitle(
+                    context.getString(R.string.adhan_now, state.current.prayer.arabicName),
+                )
+                .setContentText(
+                    context.getString(
+                        R.string.next_prayer_at,
+                        state.next.prayer.arabicName,
+                        clock(state.next.at),
+                    ),
+                )
+                .setShowWhen(false)
+                .setShortCriticalText(state.current.prayer.arabicName)
+        }
+        if (SamsungExtras.isSamsung) addSamsungExtras(builder, prayerViews)
+        return builder.build()
+    }
+
+    private fun addSamsungExtras(
+        builder: NotificationCompat.Builder,
+        prayerViews: PrayerViews,
+    ) {
+        val variant = QurbStore(context).variant
+        if (variant == NowBarVariant.OFFICIAL) return
+        builder.addExtras(SamsungExtras.automation(context.packageName))
+        if (variant != NowBarVariant.CUSTOM) return
+        val views = NowBarViews(context, prayerViews)
+        builder.addExtras(
+            SamsungExtras.customViews(
+                color = views.color,
+                closed = views.closed(),
+                open = views.open(),
+            ),
+        )
+    }
+
+    /** One bar in five parts. Android allows no text under the parts. */
+    private fun progress(strip: List<StripItem>) = NotificationCompat.ProgressStyle()
+        .setStyledByProgress(true)
+        .setProgressSegments(
+            strip.map {
+                NotificationCompat.ProgressStyle.Segment(100)
+                    .setColor(context.getColor(it.prayer.color))
+            },
+        )
+        .setProgress(strip.sumOf { it.progress })
+
+    /** Default importance keeps it on the lock screen. It has no sound: there is no adhan audio. */
+    private fun createChannel() {
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.now_bar_channel),
+            NotificationManager.IMPORTANCE_DEFAULT,
+        ).apply {
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+        manager.createNotificationChannel(channel)
+    }
+
+    private fun clock(at: Instant): String = clock(at, ZoneId.systemDefault())
+
+    private companion object {
+        const val CHANNEL_ID = "now_bar"
+        const val NOTIFICATION_ID = 1
+    }
+}

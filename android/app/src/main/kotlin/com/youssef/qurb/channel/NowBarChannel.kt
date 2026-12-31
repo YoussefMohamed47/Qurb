@@ -1,0 +1,184 @@
+package com.youssef.qurb.channel
+
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import com.batoulapps.adhan2.CalculationMethod
+import com.youssef.qurb.data.QurbStore
+import com.youssef.qurb.location.LocationUpdater
+import com.youssef.qurb.nowbar.NowBarNotifier
+import com.youssef.qurb.nowbar.NowBarVariant
+import com.youssef.qurb.prayer.Prayer
+import com.youssef.qurb.prayer.PrayerState
+import com.youssef.qurb.schedule.PrayerRefresher
+import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
+import io.flutter.plugin.common.MethodChannel
+import java.time.LocalDate
+import java.time.ZoneId
+import kotlin.concurrent.thread
+
+/** The bridge to Flutter. It holds no logic of its own. */
+class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) :
+    MethodChannel.MethodCallHandler {
+
+    private val channel = MethodChannel(messenger, "qurb/now_bar")
+    private val store = QurbStore(activity)
+
+    // Kept in a field: SharedPreferences holds its listeners weakly.
+    private val onChange = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        channel.invokeMethod("changed", null)
+    }
+
+    fun attach() {
+        channel.setMethodCallHandler(this)
+        store.preferences.registerOnSharedPreferenceChangeListener(onChange)
+    }
+
+    fun detach() {
+        channel.setMethodCallHandler(null)
+        store.preferences.unregisterOnSharedPreferenceChangeListener(onChange)
+    }
+
+    override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
+        try {
+            when (call.method) {
+                "getStatus" -> result.success(status())
+                "setVariant" -> {
+                    store.variant = NowBarVariant.valueOf(call.arguments as String)
+                    PrayerRefresher.showAgain(activity)
+                    result.success(null)
+                }
+                "setMethod" -> {
+                    store.method = CalculationMethod.valueOf(call.arguments as String)
+                    PrayerRefresher.refresh(activity)
+                    result.success(null)
+                }
+                "setOffset" -> {
+                    store.saveOffset(
+                        Prayer.valueOf(call.argument<String>("prayer")!!),
+                        call.argument<Int>("minutes")!!,
+                    )
+                    PrayerRefresher.refresh(activity)
+                    result.success(null)
+                }
+                "checkLocation" -> checkLocation(result)
+                "request" -> {
+                    request(call.arguments as String)
+                    result.success(null)
+                }
+                "openPromotionSettings" -> result.success(openPromotionSettings())
+                else -> result.notImplemented()
+            }
+        } catch (error: Exception) {
+            result.error("now_bar", error.javaClass.simpleName, null)
+        }
+    }
+
+    /** Answers as soon as the place is known. The area name needs internet and follows later. */
+    private fun checkLocation(result: MethodChannel.Result) {
+        val updater = LocationUpdater(activity.applicationContext)
+        thread {
+            val found = runCatching { updater.update() }
+            activity.runOnUiThread {
+                found.fold(result::success) {
+                    result.error("now_bar", it.javaClass.simpleName, null)
+                }
+            }
+            updater.updateAreaName()
+        }
+    }
+
+    private fun request(what: String) {
+        when (what) {
+            "notifications" -> ask(Manifest.permission.POST_NOTIFICATIONS)
+            "location" -> ask(Manifest.permission.ACCESS_COARSE_LOCATION)
+            "backgroundLocation" -> ask(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
+            "locationService" -> open(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
+            "battery" -> askBatteryExemption()
+            else -> throw IllegalArgumentException(what)
+        }
+    }
+
+    /** After a second refusal Android shows no dialog, so the app's settings page opens instead. */
+    private fun ask(permission: String) {
+        val blocked = store.wasRequested(permission) &&
+            !activity.shouldShowRequestPermissionRationale(permission)
+        if (blocked) {
+            open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
+        } else {
+            store.markRequested(permission)
+            activity.requestPermissions(arrayOf(permission), 0)
+        }
+    }
+
+    @SuppressLint("BatteryLife") // A personal app that must keep the Now Bar visible.
+    private fun askBatteryExemption() =
+        open(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri())
+
+    private fun openPromotionSettings(): Boolean = try {
+        activity.startActivity(
+            Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
+        )
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    }
+
+    private fun open(action: String, data: Uri? = null) =
+        activity.startActivity(Intent(action, data))
+
+    private fun packageUri(): Uri = Uri.fromParts("package", activity.packageName, null)
+
+    private fun status(): Map<String, Any?> {
+        val notifications = activity.getSystemService(NotificationManager::class.java)
+        val posted = NowBarNotifier(activity).posted()
+        return mapOf(
+            "areaName" to store.areaName,
+            "hasLocation" to (store.location != null),
+            "times" to store.calculator()?.timesFor(LocalDate.now(ZoneId.systemDefault())).orEmpty()
+                .associate { it.prayer.name to it.at.toEpochMilli() },
+            "state" to PrayerRefresher.currentState(activity)?.let(::stateMap),
+            "method" to store.method.name,
+            // OTHER has no angles of its own.
+            "methods" to CalculationMethod.entries.filter { it != CalculationMethod.OTHER }.map { it.name },
+            "offsets" to Prayer.entries.associate { it.name to store.offset(it) },
+            "variant" to store.variant.name,
+            "canPostPromoted" to notifications.canPostPromotedNotifications(),
+            "isPosted" to (posted != null),
+            "hasPromotable" to (posted?.hasPromotableCharacteristics() == true),
+            "isPromoted" to
+                (posted != null && posted.flags and Notification.FLAG_PROMOTED_ONGOING != 0),
+            "notificationsAllowed" to notifications.areNotificationsEnabled(),
+            "locationAllowed" to LocationUpdater.hasPermission(activity),
+            "backgroundLocationAllowed" to
+                (activity.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ==
+                    PackageManager.PERMISSION_GRANTED),
+            "locationServiceOn" to
+                activity.getSystemService(LocationManager::class.java).isLocationEnabled,
+            "batteryExempt" to activity.getSystemService(PowerManager::class.java)
+                .isIgnoringBatteryOptimizations(activity.packageName),
+            "exactAlarmsAllowed" to
+                activity.getSystemService(AlarmManager::class.java).canScheduleExactAlarms(),
+        )
+    }
+
+    private fun stateMap(state: PrayerState): Map<String, Any?> = mapOf(
+        "current" to (state as? PrayerState.AdhanNow)?.current?.prayer?.name,
+        "next" to state.next.prayer.name,
+        "nextAt" to state.next.at.toEpochMilli(),
+        "changesAt" to state.changesAt.toEpochMilli(),
+    )
+}
