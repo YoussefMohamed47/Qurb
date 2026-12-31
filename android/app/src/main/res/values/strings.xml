@@ -36,6 +36,9 @@
     <string name="grading_sahihayn_short">البخاري أو مسلم</string>
     <string name="grading_graded_short">صحيح أو حسن</string>
     <string name="grading_graded">حاشية الكتاب تنص على صحته أو حسنه</string>
+    <string name="offer_after_prayer">أذكار بعد الصلاة</string>
+    <string name="offer_morning">أذكار الصباح</string>
+    <string name="offer_evening">أذكار المساء</string>
     <string name="widget_dhikr">ذكر</string>
     <string name="widget_dhikr_description">ذكر من حصن المسلم مع مصدره</string>
     <string name="widget_dhikr_unreadable">تعذّرت قراءة الذكر</string>

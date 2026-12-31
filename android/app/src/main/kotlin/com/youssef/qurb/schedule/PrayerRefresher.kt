@@ -11,8 +11,10 @@ import com.youssef.qurb.adhan.nextExtraNotice
 import com.youssef.qurb.adhkar.HourlyNotifier
 import com.youssef.qurb.adhkar.hourToPost
 import com.youssef.qurb.adhkar.nextHourAfter
+import com.youssef.qurb.adhkar.offerAt
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.nowbar.NowBarNotifier
+import com.youssef.qurb.prayer.ExtraTime
 import com.youssef.qurb.prayer.ExtraTimeAt
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.PrayerTime
@@ -88,7 +90,9 @@ object PrayerRefresher {
         val views = PrayerViews(context, state, strip, extras, now)
         if (now >= store.hiddenUntil) {
             val nowBarViews = PrayerViews(context, state, strip, extras, now, nowBarExtra)
-            notifier.post(state, strip, nowBarViews, nowBarExtra)
+            // The progress alarm brings a new offer, some minutes late at most: it is not worth waking the phone.
+            val sunrise = extras.find { it.extra == ExtraTime.SUNRISE }?.at
+            notifier.post(state, strip, nowBarViews, nowBarExtra, offerAt(now, times, sunrise))
         }
         PrayerWidgets.show(context, views, now)
         announceAdhan(context, now, times, withAdhanSound)

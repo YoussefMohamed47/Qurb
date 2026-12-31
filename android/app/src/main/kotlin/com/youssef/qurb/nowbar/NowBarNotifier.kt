@@ -7,9 +7,11 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import com.youssef.qurb.MainActivity
 import com.youssef.qurb.R
+import com.youssef.qurb.adhkar.AdhkarOffer
 import com.youssef.qurb.prayer.ExtraItem
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.PrayerTime
@@ -24,11 +26,24 @@ import java.time.ZoneId
 class NowBarNotifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
-    /** With an [extra] it counts to sunrise or Duha instead of the next prayer. */
-    fun post(state: PrayerState, strip: List<StripItem>, views: PrayerViews, extra: ExtraItem?) {
+    /**
+     * With an [extra] it counts to sunrise or Duha instead of the next prayer. An [offer] only adds a button:
+     * the countdown and the cards stay as they are.
+     */
+    fun post(
+        state: PrayerState,
+        strip: List<StripItem>,
+        views: PrayerViews,
+        extra: ExtraItem?,
+        offer: AdhkarOffer?,
+    ) {
         if (!manager.areNotificationsEnabled()) return
         createChannel()
         val builder = builder(state, strip, extra)
+        offer?.let {
+            val open = MainActivity.openIntent(context, it.reading)
+            builder.addAction(0, context.getString(it.label), open)
+        }
         if (!SamsungExtras.isSamsung) {
             manager.notify(NOTIFICATION_ID, builder.build())
             return
@@ -158,6 +173,14 @@ class NowBarNotifier(private val context: Context) {
     private fun name(time: PrayerTime): String = prayerName(time.prayer, time.at, ZoneId.systemDefault())
 
     private fun clock(at: Instant): String = clock(at, ZoneId.systemDefault())
+
+    @get:StringRes
+    private val AdhkarOffer.label: Int
+        get() = when (this) {
+            AdhkarOffer.AFTER_PRAYER -> R.string.offer_after_prayer
+            AdhkarOffer.MORNING -> R.string.offer_morning
+            AdhkarOffer.EVENING -> R.string.offer_evening
+        }
 
     private class Cards(val plain: Notification, val full: Notification)
 

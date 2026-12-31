@@ -1,7 +1,7 @@
 # Phase 3 plan: adhkar
 
 **Status: Youssef approved step 1, with the recommended choices, on 2026-12-31. The text file, its script and its tests are written.
-130 of the 132 chapters are open, and two (13 and 14) wait for his decision on the misprints: [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md). He approved step 2 the same day: the screens are written. On the phone, only saving the counter is confirmed.** Requirements: "Phase 3" in
+130 of the 132 chapters are open, and two (13 and 14) wait for his decision on the misprints: [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md). He approved step 2 the same day: the screens are written. Steps 3 to 5 (hourly notification, widget, Now Bar button) are written too, one after the other at his request, with the phone tests at the end. On the phone, only saving the counter is confirmed.** Requirements: "Phase 3" in
 [PRD.md](PRD.md). The Phase 1 and 2 phone tests are still open.
 
 ## What it does
@@ -68,6 +68,7 @@ counts, and only some of the adhkar. It stays the source for Phase 5, and can he
   It does not depend on the location. It has its own channel and ID, is never promoted, and can be turned off in the settings.
 - **Widget:** a new `WidgetKind`. The drawing code of the ayah widget (`AyahViews.kt`) becomes shared by both.
 - **Now Bar:** the pill and its countdown do not change. The offer is a button on the notification, which opens the right chapter.
+  It sets no alarm: the 5-minute refresh shows and removes it, so it can be some minutes late. After-prayer adhkar that are finished start again.
   Whether One UI 9 shows the button in the open Now Bar is **not known** and needs the phone.
 - **Navigation:** the bottom bar left out in Phase 2 comes now, with two items: home and adhkar.
 - No new package.

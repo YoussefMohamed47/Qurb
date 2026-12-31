@@ -236,6 +236,9 @@ The first build used the channel's sound. The rows without a result are for the 
 | The widget looks right at 4x2 and 2x2, and its chapter, source and grading can be read | | |
 | The ayah widget looks as it did before | | |
 | A tap on the widget brings another dhikr, and only on that widget | | |
+| The button shows in the Now Bar or in the shade, 15 to 60 minutes after an adhan | | |
+| The morning button shows until sunrise, and the evening one until Maghrib | | |
+| With the button the Now Bar keeps its look and its countdown. If not, the button is removed | | |
 
 ## Virtue of the prayer
 
