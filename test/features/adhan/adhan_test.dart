@@ -217,6 +217,41 @@ void main() {
       );
     });
 
+    group('after a choice that was not saved', () {
+      final message = find.textContaining('ماقدرناش ننفذ ده');
+
+      Future<void> failToSave(WidgetTester tester) async {
+        when(
+          () => repository.setVoice(any(), isFajr: any(named: 'isFajr')),
+        ).thenAnswer((_) async => Left(NativeFailure('adhan')));
+        await pump(tester);
+        await tester.tap(find.text('عشوائي').first);
+        await tester.pump();
+        expect(message, findsOneWidget);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+        expect(message, findsNothing);
+      }
+
+      testWidgets('playing a voice does not show the error again', (
+        tester,
+      ) async {
+        await failToSave(tester);
+        await tester.tap(find.byTooltip('اسمع الحصري'));
+        await tester.pump();
+        expect(message, findsNothing);
+      });
+
+      testWidgets('a second failure shows the error again', (tester) async {
+        await failToSave(tester);
+        await tester.tap(find.text('عشوائي').first);
+        await tester.pump();
+        expect(message, findsOneWidget);
+        await tester.pump(const Duration(seconds: 4));
+        await tester.pumpAndSettle();
+      });
+    });
+
     testWidgets('says so when the build has no recordings', (tester) async {
       when(repository.getSettings).thenAnswer(
         (_) async => Right(settings.copyWith(voices: const <Voice>[])),

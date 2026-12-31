@@ -38,8 +38,11 @@ class _AdhanPageState extends State<AdhanPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('الأذان')),
       body: BlocConsumer<AdhanCubit, AdhanState>(
+        // Only a new failure: the last one stays in the state while a voice plays or stops.
         listenWhen: (previous, current) =>
-            current.failure != null && current.settings != null,
+            current.failure != null &&
+            current.failure != previous.failure &&
+            current.settings != null,
         listener: (context, _) =>
             Toast.of(context).error('ماقدرناش ننفذ ده. جرّب تاني.'),
         buildWhen: (previous, current) =>
