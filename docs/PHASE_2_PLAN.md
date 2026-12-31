@@ -1,16 +1,16 @@
 # Phase 2 plan: widgets
 
 **Status: Youssef asked to start on 2026-12-31, while the Phase 1 phone tests are still open, and moved all
-S25 FE tests to the end. Steps 1 to 3 are written. The 4x2, ring and list widgets were seen on the A27, before
-step 3 changed their code. The settings screen was seen on the A27. The pill was not seen on any phone. Steps 4 and 5 are not
-started.** The risk: if LockStar does not run the countdown, these sizes change.
+S25 FE tests to the end. Steps 1 to 4 are written. The 4x2, ring and list widgets were seen on the A27, before
+step 3 changed their code. The settings screen was seen on the A27. The pill was not seen on any phone. Step 4 is written and
+was not seen on any phone. Step 5 is not started.** The risk: if LockStar does not run the countdown, these sizes change.
 Requirements: "Phase 2" in [PRD.md](PRD.md). Drawings: the row "الشكل
 الجديد والويدجتس" in the [design](https://claude.ai/artifact/71HaVPbixudZDm8LCQkorT).
 
 ## Still open from Phase 1
 
-These are still needed on the phone, in [DEVICE_TEST_LOG.md](DEVICE_TEST_LOG.md): the result of variants
-A and C, a full day through all five prayers, a reboot, a comparison with a trusted timetable, and battery.
+These are still needed on the phone, in [DEVICE_TEST_LOG.md](DEVICE_TEST_LOG.md): the open checks of
+the adopted Now Bar, a full day through all five prayers, a reboot, a comparison with a trusted timetable, and battery.
 
 ## Widgets
 
@@ -44,13 +44,35 @@ size, text colour, background colour and opacity, corner radius, and which eleme
   redraws a widget.
 
 - The settings screen offers Amiri and IBM Plex Sans Arabic. The drawing also shows Scheherazade New and Noto
-  Kufi Arabic: their files are not in the repo. The drawing's "التاريخ" chip was left out: no widget shows a date.
+  Kufi Arabic: their files are not in the repo. The drawing's one "التاريخ" chip became three, see below.
+
+## The date
+
+Youssef asked for it on 2026-12-31: the day, the Gregorian date and the Hijri date, in Amiri, in the 4x2 widget and on
+the app's home screen. He can show or hide each of the three, per widget and for the home screen. It is part of these
+two features, not a new one. It is not in the Now Bar.
+
+- The text is made in Kotlin only (`DayDate.kt`), with Android's own Umm al-Qura calendar, so no new package.
+- The settings page moves the Hijri date by up to two days, for the widgets and the home screen together.
+- The day changes at midnight, not at Maghrib. The widget follows with its next redraw, so a few minutes later, or
+  when the phone wakes.
+- A 4x2 widget lower than 150 dp does not show the date: there is no room under the five prayers.
+
+## The app's home screen (step 4)
+
+- Drawn from "الرئيسية، شكل جديد". Its sky is painted in Flutter, with a copy of the colours and the skyline of the
+  widgets. A test fails if the copies differ.
+- The bars come from the same Kotlin function as the widgets, so after Isha the page shows the coming day. While the
+  app is open it asks Kotlin again every minute.
+- The drawing's bottom navigation was left out: Quran, adhkar and hadith do not exist yet. Settings opens from an
+  icon at the top. Add the navigation in Phase 3.
 
 ## Steps
 
 1. Sky drawing and lettering in Kotlin, with the 4x2 widget. **Stop**, test on home and lock screen.
 2. The other prayer sizes.
 3. The settings screen.
-4. The new look for the app's home screen.
-5. Ayah widget. It needs the Quran source file with its checksum, and a verse list Youssef has reviewed.
+4. The new look for the app's home screen, and the date.
+5. Ayah widget. The Tanzil files ([ADR-0002](adr/0002-tanzil-quran-text.md)) are in `assets/quran/` with a checksum
+   test. It still needs the comparison with a printed mushaf, and a verse list Youssef has reviewed.
    No ayah is typed by hand.

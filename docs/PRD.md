@@ -54,6 +54,9 @@ Purpose: find out what One UI 9 accepts from a self-built app. Keep it small.
 
 ### Test screen: one button per variant
 
+Done on 2026-12-31: a fourth variant, D, was adopted, and A, B and C were removed
+([ADR-0003](adr/0003-now-bar-uses-samsungs-card.md)). The screen now shows only the status checks. The table stays as a record.
+
 | Variant | What to post |
 |---|---|
 | A. Official | Standard Android Live Update, no Samsung extras |
@@ -168,7 +171,7 @@ Tests: next-prayer selection, rollover after Isha, the 10-minute adhan state, ti
 
 ## Ideas not confirmed yet
 
-Do not build these without asking: qibla, Hijri date (with manual day adjustment), prayer tracking and qada, Ramadan mode, Surah Al-Kahf on Friday.
+Do not build these without asking: qibla, prayer tracking and qada, Ramadan mode, Surah Al-Kahf on Friday.
 
 ---
 

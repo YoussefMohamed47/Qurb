@@ -3,7 +3,7 @@
 What was actually seen on the Galaxy S25 FE. A phase is done only when its results are here.
 Do not write a result that was not seen on the phone.
 
-One UI / Android / build number: _not recorded yet_
+One UI 9.0 / Android 17 (SDK 37) / build S731BXXSCCZL1, read from the phone on 2026-12-31
 
 ## Phase 1: Now Bar variants
 
@@ -15,6 +15,40 @@ Leave the app before looking. Test with no other Live Update (music, timer, call
 | B. Automation extra | | | | | | |
 | C. Samsung custom, attempt 1 | | | | | | |
 | C. Samsung custom, attempt 2 (sky background) | | | | | | |
+| D. Samsung's own card, tinted | | | | | | |
+| D, attempt 2. No icon and no tint | | | | | | |
+| D, attempt 3. The filling pill inside Samsung's card | | | | | | |
+
+Seen on the S25 FE, 2026-12-31, variant B: the system reported it as promoted, and the Now Bar on the lock screen
+showed only the Gemini icon and "قُرب", with no prayer, time or countdown. The notification itself was complete.
+Cause, from the phone's log: Samsung's Now Bar hid the content (`NOWBAR_KEY_HIDE_CONTENT ... return true`). The
+phone's "hide content on the lock screen" setting is on (`lock_screen_allow_private_notifications=0`; it is 1 on the
+A27). Our notification is already `VISIBILITY_PUBLIC`, and the Now Bar ignores that. After the setting was changed, the content showed.
+
+Same phone, same day, variant C: the closed Now Bar showed our view with the name, the countdown and the adhan time.
+The Gemini colours showed around it. Measured on the phone: Samsung's card is 636 px wide and gives our view 558 px,
+so our view cannot cover them. Not seen yet: variant C without the `automation` extra. It needs "Live notifications for
+all apps" in Developer options, which was off; it was turned on over adb the same day at 12:42.
+
+Same phone, same day, variant C after that: the Gemini colours are gone. A dark empty circle covered the hours of the
+countdown and the end of the adhan time. After a fix the
+circle merged into a dark end of the pill, and the countdown and the adhan time were complete. Samsung's card still shows
+around the pill.
+
+Same phone, same day, variant D: Youssef saw it and prefers it to C. No screenshot of it was kept.
+
+Same phone, same day at 13:09, variant D attempt 2, on the lock screen: the card is Samsung's own from edge to edge, with
+the name, the countdown and the adhan time, and no icon or circle. The space of the icon is empty on the left. Nothing shows
+the progress to the adhan. The system reported it as promoted. Not checked: the status bar chip and the Always On Display.
+
+Same phone, same day, variant C: the dark end looked like a separate black patch beside the brown unfilled part. The unfilled
+part was then given the same dark colour. Seen: one dark part and one coloured part, with no patch. Youssef wants the dark part
+lighter and closer to orange.
+
+Same phone, same day at 13:19, variant D attempt 3, on the lock screen: our moon icon in a circle of the prayer's colour, and
+beside it the pill with the name, the countdown, the adhan time and the fill from the right. No black part. Youssef adopted it.
+Not checked: the status bar chip, the Always On Display, light mode, the open card after a tap, and the adhan moment. After the
+other variants were removed, the app was not run again on the phone.
 
 Seen on another phone, Galaxy A27 (SM-A276B, One UI 9), 2026-12-31: variant B showed a card with the
 countdown, "الظُّهْر" and the adhan time, but under the name "Gemini Intelligence". The system reported it as
@@ -84,3 +118,14 @@ resize, lock screen, the adhan state.
 Seen on the Galaxy A27 (SM-A276B, One UI 9), 2026-12-31: the preview matched the widget, all four styles showed in
 the preview of the ring, and one colour was saved and showed on the home screen while the other widgets kept their
 look. Not tested there: a reboot, the phone's widget list.
+
+## Phase 2, step 4: the app's home screen
+
+| Check | Result | Date and notes |
+|---|---|---|
+| Looks like the design, with the last prayer above the navigation bar | | |
+| The adhan state shows, and ends after 10 minutes with the app open | | |
+| After Isha it shows the coming day | | |
+| The date shows in the 4x2 widget and on the home screen, and each part can be hidden | | |
+| The Hijri date is right, also after an adjustment | | |
+| The date changes after midnight | | |
