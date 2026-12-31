@@ -222,7 +222,10 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
 - Always with its source and grading. One graded weak, or without a grading, is left out.
 - The texts come from the source files unchanged. Youssef reviews the list and which prayer each one belongs to. A prayer without a
   text of its own gets a general one about prayer.
-- Not decided: whether it still shows when the adhan of that prayer is switched off.
+- Youssef asked on 2026-12-31 to have the 13 hadiths checked against a trusted source instead of reading them himself. All 13 were found in Dorar
+  with the same words, graded sahih: twelve in al-Bukhari or Muslim, and one (65412) graded by al-Albani. See [VIRTUE_REVIEW.md](VIRTUE_REVIEW.md).
+- Only hadiths for now. No dhikr of Hisn al-Muslim was picked for it.
+- Not decided: whether it still shows when the adhan of that prayer is switched off. For now nothing comes then.
 
 ## Phase 4: Quran and wird
 

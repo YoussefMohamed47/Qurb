@@ -218,3 +218,12 @@ The first build used the channel's sound. The rows without a result are for the 
 | Opened, the Duha one shows the whole hadith, its grading and its source | | |
 | Neither has an adhan, and both follow the phone's silent mode | | |
 | One that is switched off does not come | | |
+
+## Virtue of the prayer
+
+| Check | Result | Notes |
+|---|---|---|
+| Opened, the adhan notification shows the whole hadith, its grading and its source | | |
+| The hadith stays the same when the adhan ends | | |
+| The stop button still works | | |
+| On Friday it is about the Friday prayer | | |

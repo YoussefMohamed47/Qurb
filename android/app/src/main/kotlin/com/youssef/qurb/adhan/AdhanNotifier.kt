@@ -8,6 +8,7 @@ import android.media.AudioManager
 import androidx.core.app.NotificationCompat
 import com.youssef.qurb.MainActivity
 import com.youssef.qurb.R
+import com.youssef.qurb.data.HadithStore
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerTime
@@ -59,15 +60,26 @@ class AdhanNotifier(private val context: Context) {
 
     private fun builder(adhan: PrayerTime, voice: Voice?): NotificationCompat.Builder {
         createChannel()
-        val name = prayerName(adhan.prayer, adhan.at, ZoneId.systemDefault())
+        val zone = ZoneId.systemDefault()
+        val name = prayerName(adhan.prayer, adhan.at, zone)
+        val voiceLine = voice?.let { context.getString(R.string.adhan_voice, it.arabicName) }
+        val virtue = virtueOf(adhan, zone, HadithStore.virtue(context))
+        // The closed notification cuts its text, which could hide the grading, so it only tells of the hadith.
+        val closed = listOfNotNull(voiceLine, virtue?.let { context.getString(R.string.prayer_virtue) })
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_now_bar)
             .setContentTitle(context.getString(R.string.adhan_now, name))
-            .setContentText(voice?.let { context.getString(R.string.adhan_voice, it.arabicName) })
+            .setContentText(closed.joinToString("، ").ifEmpty { null })
+            .setStyle(virtue?.let { NotificationCompat.BigTextStyle().bigText(openText(voiceLine, it)) })
             .setWhen(adhan.at.toEpochMilli())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(MainActivity.openIntent(context))
             .setAutoCancel(true)
+    }
+
+    private fun openText(voiceLine: String?, hadith: Hadith): String {
+        val source = context.getString(R.string.hadith_source, hadith.attribution, hadith.grade)
+        return listOfNotNull(voiceLine, hadith.text, source).joinToString("\n\n")
     }
 
     private fun createChannel() {
