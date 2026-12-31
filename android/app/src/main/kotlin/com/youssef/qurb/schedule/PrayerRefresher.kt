@@ -8,7 +8,8 @@ import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.PrayerTime
 import com.youssef.qurb.prayer.stateAt
 import com.youssef.qurb.prayer.stripAt
-import com.youssef.qurb.widget.PrayerWidget
+import com.youssef.qurb.widget.PrayerViews
+import com.youssef.qurb.widget.PrayerWidgets
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -19,6 +20,11 @@ object PrayerRefresher {
 
     fun currentState(context: Context, now: Instant = Instant.now()): PrayerState? =
         timesAround(context, now)?.let { stateAt(now, it) }
+
+    /** Null while the place is unknown. */
+    fun currentViews(context: Context, now: Instant = Instant.now()): PrayerViews? =
+        timesAround(context, now)
+            ?.let { PrayerViews(context, stateAt(now, it), stripAt(now, it), now) }
 
     private fun timesAround(context: Context, now: Instant): List<PrayerTime>? =
         QurbStore(context).calculator()?.timesAround(now, ZoneId.systemDefault())
@@ -31,7 +37,7 @@ object PrayerRefresher {
         if (times == null) {
             // The place is unknown, so show nothing instead of guessing a city.
             notifier.cancel()
-            PrayerWidget.showNoPlace(context)
+            PrayerWidgets.showNoPlace(context)
             return
         }
         val state = stateAt(now, times)
@@ -50,8 +56,9 @@ object PrayerRefresher {
             RefreshReceiver.progressIntent(context),
         )
         val strip = stripAt(now, times)
+        val views = PrayerViews(context, state, strip, now)
         if (now >= QurbStore(context).hiddenUntil) notifier.post(state, strip)
-        PrayerWidget.show(context, state, strip, now)
+        PrayerWidgets.show(context, views)
     }
 
     fun showAgain(context: Context) {

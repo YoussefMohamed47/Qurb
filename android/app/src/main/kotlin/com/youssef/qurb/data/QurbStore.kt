@@ -8,6 +8,8 @@ import com.youssef.qurb.location.GeoPoint
 import com.youssef.qurb.nowbar.NowBarVariant
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerCalculator
+import com.youssef.qurb.widget.WidgetKind
+import com.youssef.qurb.widget.WidgetSettings
 import java.time.Instant
 
 /** Everything the Now Bar needs while Flutter is not running. */
@@ -62,6 +64,16 @@ class QurbStore(context: Context) {
         get() = Instant.ofEpochMilli(preferences.getLong(HIDDEN_UNTIL, 0))
         set(value) = preferences.edit { putLong(HIDDEN_UNTIL, value.toEpochMilli()) }
 
+    fun widgetSettings(id: Int, kind: WidgetKind): WidgetSettings =
+        preferences.getString(WIDGET + id, null)
+            ?.let { WidgetSettings.fromText(it, kind.defaults) }
+            ?: kind.defaults
+
+    fun saveWidgetSettings(id: Int, settings: WidgetSettings) =
+        preferences.edit { putString(WIDGET + id, settings.toText()) }
+
+    fun removeWidgetSettings(id: Int) = preferences.edit { remove(WIDGET + id) }
+
     fun wasRequested(permission: String): Boolean =
         preferences.getBoolean(REQUESTED + permission, false)
 
@@ -89,6 +101,7 @@ class QurbStore(context: Context) {
         const val OFFSET = "offset_"
         const val VARIANT = "variant"
         const val HIDDEN_UNTIL = "hidden_until"
+        const val WIDGET = "widget_"
         const val REQUESTED = "requested_"
     }
 }

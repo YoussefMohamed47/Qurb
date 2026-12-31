@@ -9,5 +9,11 @@
     <string name="adhan_now_short">حان الآن</string>
     <string name="widget_prayer">مواقيت الصلاة</string>
     <string name="widget_prayer_description">الصلاة التالية والعد التنازلي والصلوات الخمس</string>
+    <string name="widget_ring">دائرة الصلاة التالية</string>
+    <string name="widget_ring_description">دائرة تمتلئ مع اقتراب الأذان</string>
+    <string name="widget_pill">شريط الصلاة التالية</string>
+    <string name="widget_pill_description">شريط يمتلئ مع اقتراب الأذان</string>
+    <string name="widget_list">قائمة المواقيت</string>
+    <string name="widget_list_description">مواقيت الصلوات الخمس</string>
     <string name="widget_no_place">افتح التطبيق لتحديد المكان</string>
 </resources>

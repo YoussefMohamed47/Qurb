@@ -46,4 +46,10 @@
     <color name="moon">#FFF1D0</color>
     <color name="widget_text">#FFFFFF</color>
     <color name="widget_track">#47FFFFFF</color>
+    <!-- Darkens the sky behind white text. -->
+    <color name="widget_shade">#470C1826</color>
+    <!-- The glass style. A widget cannot blur the wallpaper. Its transparency is a setting. -->
+    <color name="glass">#0C1826</color>
+    <color name="glass_edge">#57FFFFFF</color>
+    <color name="glass_row">#33FFFFFF</color>
 </resources>
