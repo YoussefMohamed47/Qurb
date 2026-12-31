@@ -1,18 +1,15 @@
-# qurb
-
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
 # Qurb
+
+قُرب: a personal, offline-first Islamic app for Android. It keeps the next prayer visible in the
+Samsung Now Bar.
+
+**Status:** Phase 1 (Now Bar proof of concept), in development.
+
+- [Requirements](docs/PRD.md)
+- [Phase 1 plan](docs/PHASE_1_PLAN.md)
+- [Design](docs/DESIGN.md)
+- [Build and run](docs/BUILD.md)
+- [Feature map](docs/FEATURE_MAP.md)
+- [Device test log](docs/DEVICE_TEST_LOG.md)
+- [Decisions](docs/adr/README.md)
+- [Glossary](GLOSSARY.md)
