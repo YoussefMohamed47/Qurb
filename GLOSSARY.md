@@ -16,8 +16,10 @@ Use these names in code and docs.
 | Rollover | After Isha, the next prayer is tomorrow's Fajr | `rollover` |
 | Method | The angles used to calculate Fajr and Isha. Default: Egyptian (19.5 / 17.5) | `CalculationMethod` |
 | Offset | Minutes added to or taken from one prayer's calculated time | `offsetMinutes` |
-| Area name | The readable place name shown to the user | `areaName` |
+| Area name | The readable place name shown to the user: the area, then its city | `areaName` |
 | Meaningful move | A move large enough to recalculate the times (value set in the phase plan) | `significantMove` |
+| Widget style | One of sky, glass, one colour, text only | `WidgetStyle` |
+| Widget kind | One of full, ring, pill, list | `WidgetKind` |
 | Wird | A fixed daily portion of Quran | `wird` |
 | Khatmah | One full reading of the Quran | `khatmah` |
 | Riwayah | A transmitted reading, such as Hafs or Warsh. Ayah numbering can differ | `riwayah` |

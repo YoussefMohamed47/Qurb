@@ -54,8 +54,17 @@
 - The bar of the next prayer fills between the adhan before it and its own. It is redrawn about every 5 to
   15 minutes with an alarm that never wakes the phone.
 - Read in SystemUI of the Galaxy A27 (SM-A276B, Android SDK 37) on 2026-12-31: it takes
-  `expandedRemoteView`, `nowbarExpandRemoteView` and `chronometerRemoteView` from the notification. Not
-  known: whether it draws them for this app. Only the phone test answers that.
+  `expandedRemoteView`, `nowbarExpandRemoteView` and `chronometerRemoteView` from the notification. It
+  draws the last two for this app on the A27 (seen 2026-12-31). The first was not seen.
+- **C, attempt 2:** the painted sky behind the open Now Bar, a filling colour behind the closed one
+  (`nowbarRemoteView`) and a coloured status bar chip (`chipBgColor`). All three were seen on the A27.
+  Samsung drew its own two lines and its `chronometerRemoteView` on top of our view. Read in its lock screen
+  app (`com.samsung.android.app.clockpack`): it always shows those lines. So `nowbarPrimaryInfo` and
+  `nowbarSecondaryInfo` are sent with an invisible character, and the countdown view is not sent. That fix
+  was seen on the A27. The open view needs a corner radius of 36dp, the same as Samsung's card. Samsung also leaves a light edge at both sides of the closed view. A and B cannot have a background.
+- **The card in the shade cannot have a background on the A27.** Its notification service removes
+  `expandedRemoteView` from every app that is not on Samsung's own list (read in `services.jar`, and the key was
+  missing from the posted notification). Not checked on the S25 FE.
 - **"Gemini Intelligence" as the app name:** Samsung's framework writes this fixed text on any standard
   notification that has the `automation` extra. The app cannot change it in variant B.
 

@@ -138,8 +138,8 @@ If not, cut it. Don't restate defaults Claude already knows.
   Google Play. Package `com.youssef.qurb`
 - **Requirements:** `docs/PRD.md`. Its "Known and unknown" facts are unverified until
   `docs/DEVICE_TEST_LOG.md` says so
-- **Current phase:** Phase 2, step 1 (the 4x2 widget) is written and waits for the phone test. The Phase 1
-  phone tests are still open. See `docs/PHASE_2_PLAN.md` and `docs/PHASE_1_PLAN.md`
+- **Current phase:** Phase 2. The four prayer widgets and their settings screen (steps 1 to 3) are written. All S25 FE tests, those of
+  Phase 1 included, are left to the end at Youssef's request. See `docs/PHASE_2_PLAN.md` and `docs/PHASE_1_PLAN.md`
 - **Terms:** `GLOSSARY.md`. **Find code:** `docs/FEATURE_MAP.md`. **Commands:** `docs/BUILD.md`
 - **Why decisions:** `docs/adr/`. Never invent a rationale that was not given
 - **App name:** قُرب may change. It lives in one place, `android/app/src/main/res/values/strings.xml`

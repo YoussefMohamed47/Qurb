@@ -1,7 +1,10 @@
 # Phase 2 plan: widgets
 
-**Status: Youssef asked to start on 2026-12-31, while the Phase 1 phone tests are still open. Step 1 is
-written and waits for the phone test. Steps 2-5 are not approved yet.** Requirements: "Phase 2" in [PRD.md](PRD.md). Drawings: the row "الشكل
+**Status: Youssef asked to start on 2026-12-31, while the Phase 1 phone tests are still open, and moved all
+S25 FE tests to the end. Steps 1 to 3 are written. The 4x2, ring and list widgets were seen on the A27, before
+step 3 changed their code. The settings screen was seen on the A27. The pill was not seen on any phone. Steps 4 and 5 are not
+started.** The risk: if LockStar does not run the countdown, these sizes change.
+Requirements: "Phase 2" in [PRD.md](PRD.md). Drawings: the row "الشكل
 الجديد والويدجتس" in the [design](https://claude.ai/artifact/71HaVPbixudZDm8LCQkorT).
 
 ## Still open from Phase 1
@@ -30,7 +33,8 @@ size, text colour, background colour and opacity, corner radius, and which eleme
 - **Lettering:** a widget cannot load our fonts, so names and the sky are drawn to a picture in Kotlin. The
   countdown is the system chronometer, so it keeps the phone's font.
 - **Updates:** `PrayerRefresher.refresh` also updates the widgets. No new alarm.
-- **Settings screen:** Flutter, through the platform channel.
+- **Settings screen:** Flutter, through the `qurb/widgets` channel. Its preview is a picture drawn by the same
+  Kotlin code as the widget, so there is no second drawing in Flutter. A change shows on the widget after "حفظ".
 
 ## Limits
 
@@ -38,6 +42,9 @@ size, text colour, background colour and opacity, corner radius, and which eleme
 - Bars and the ring move about every 5 to 15 minutes. The countdown moves every second.
 - Not known until tested on the phone: whether LockStar shows the countdown running, and how often it
   redraws a widget.
+
+- The settings screen offers Amiri and IBM Plex Sans Arabic. The drawing also shows Scheherazade New and Noto
+  Kufi Arabic: their files are not in the repo. The drawing's "التاريخ" chip was left out: no widget shows a date.
 
 ## Steps
 
