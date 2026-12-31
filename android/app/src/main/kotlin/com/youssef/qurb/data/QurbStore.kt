@@ -75,6 +75,16 @@ class QurbStore(context: Context) {
             putString(HIDDEN_DATE_PARTS, value.joinToString(",") { it.name })
         }
 
+    /** Sunrise and Duha on the app's home screen. None until the user chooses. */
+    var homeExtraTimes: Set<ExtraTime>
+        get() = extraTimes(HOME_EXTRA_TIMES)
+        set(value) = saveExtraTimes(HOME_EXTRA_TIMES, value)
+
+    /** Sunrise and Duha in the Now Bar, which then counts to them. None until the user chooses. */
+    var nowBarExtraTimes: Set<ExtraTime>
+        get() = extraTimes(NOW_BAR_EXTRA_TIMES)
+        set(value) = saveExtraTimes(NOW_BAR_EXTRA_TIMES, value)
+
     private fun extraTimes(key: String): Set<ExtraTime> =
         preferences.getString(key, "")!!.split(",")
             .mapNotNull { name -> ExtraTime.entries.find { it.name == name } }.toSet()
@@ -173,6 +183,8 @@ class QurbStore(context: Context) {
         const val OFFSET = "offset_"
         const val HIJRI_ADJUSTMENT = "hijri_adjustment"
         const val HIDDEN_DATE_PARTS = "hidden_date_parts"
+        const val HOME_EXTRA_TIMES = "home_extra_times"
+        const val NOW_BAR_EXTRA_TIMES = "now_bar_extra_times"
         const val HIDDEN_UNTIL = "hidden_until"
         const val LAST_ANNOUNCED_ADHAN = "last_announced_adhan"
         const val ADHAN_OFF = "adhan_off"

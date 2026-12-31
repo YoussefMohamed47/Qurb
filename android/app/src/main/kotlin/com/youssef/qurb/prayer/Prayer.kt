@@ -10,11 +10,10 @@ enum class Prayer(val arabicName: String) {
     ASR("العَصْر"),
     MAGHRIB("المَغْرِب"),
     ISHA("العِشاء"),
-    ;
-
-    /** Without tashkeel, for small text. */
-    val plainName: String = arabicName.filterNot { it in '\u064B'..'\u0652' }
 }
+
+/** Without tashkeel, for small text. */
+fun plain(name: String): String = name.filterNot { it in '\u064B'..'\u0652' }
 
 data class PrayerTime(val prayer: Prayer, val at: Instant)
 

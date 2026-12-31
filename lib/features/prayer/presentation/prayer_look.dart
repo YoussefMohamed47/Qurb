@@ -10,6 +10,9 @@ extension PrayerLook on Prayer {
     Prayer.isha => 'العِشاء',
   };
 
+  /// The name on one day: Dhuhr of a Friday is الجمعة.
+  String nameOn({required bool isJumuah}) => isJumuah ? 'الجُمُعة' : arabicName;
+
   Color get color => switch (this) {
     Prayer.fajr => const Color(0xFF1F4668),
     Prayer.dhuhr => const Color(0xFF1A6C9E),

@@ -20,10 +20,13 @@ import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.location.LocationUpdater
 import com.youssef.qurb.nowbar.NowBarNotifier
 import com.youssef.qurb.prayer.DatePart
+import com.youssef.qurb.prayer.ExtraTime
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.PrayerTime
 import com.youssef.qurb.prayer.datePartsOf
+import com.youssef.qurb.prayer.extraItemsAt
+import com.youssef.qurb.prayer.isJumuah
 import com.youssef.qurb.schedule.PrayerRefresher
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
@@ -83,6 +86,15 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
                 "setHiddenDateParts" -> {
                     store.hiddenDateParts =
                         (call.arguments as List<*>).map { DatePart.valueOf(it as String) }.toSet()
+                    result.success(null)
+                }
+                "setHomeExtraTimes" -> {
+                    store.homeExtraTimes = extraTimes(call)
+                    result.success(null)
+                }
+                "setNowBarExtraTimes" -> {
+                    store.nowBarExtraTimes = extraTimes(call)
+                    PrayerRefresher.refresh(activity)
                     result.success(null)
                 }
                 "tryAdhan" -> {
@@ -171,23 +183,40 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
         val notifications = activity.getSystemService(NotificationManager::class.java)
         val posted = NowBarNotifier(activity).posted()
         val now = Instant.now()
+        val zone = ZoneId.systemDefault()
+        val strip = PrayerRefresher.currentStrip(activity, now)
         return mapOf(
             "areaName" to store.areaName,
             "hasLocation" to (store.location != null),
-            "strip" to PrayerRefresher.currentStrip(activity, now).map {
+            "strip" to strip.map {
                 mapOf(
                     "prayer" to it.prayer.name,
+                    "isJumuah" to isJumuah(it.prayer, it.at, zone),
                     "at" to it.at.toEpochMilli(),
                     "progress" to it.progress,
                 )
             },
+            "extraTimes" to extraItemsAt(
+                now,
+                strip,
+                PrayerRefresher.extraTimes(activity, strip),
+                store.homeExtraTimes,
+            ).map {
+                mapOf(
+                    "extra" to it.extra.name,
+                    "at" to it.at.toEpochMilli(),
+                    "progress" to it.progress,
+                )
+            },
+            "homeExtraTimes" to store.homeExtraTimes.map { it.name },
+            "nowBarExtraTimes" to store.nowBarExtraTimes.map { it.name },
             "date" to datePartsOf(
-                now.atZone(ZoneId.systemDefault()).toLocalDate(),
+                now.atZone(zone).toLocalDate(),
                 store.hijriAdjustment,
             ).mapKeys { it.key.name },
             "hiddenDateParts" to store.hiddenDateParts.map { it.name },
             "hijriAdjustment" to store.hijriAdjustment,
-            "state" to PrayerRefresher.currentState(activity, now)?.let(::stateMap),
+            "state" to PrayerRefresher.currentState(activity, now)?.let { stateMap(it, zone) },
             "method" to store.method.name,
             // OTHER has no angles of its own.
             "methods" to CalculationMethod.entries.filter { it != CalculationMethod.OTHER }.map { it.name },
@@ -211,7 +240,12 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
         )
     }
 
-    private fun stateMap(state: PrayerState): Map<String, Any?> = mapOf(
+    private fun extraTimes(call: MethodCall): Set<ExtraTime> =
+        (call.arguments as List<*>).map { ExtraTime.valueOf(it as String) }.toSet()
+
+    private fun stateMap(state: PrayerState, zone: ZoneId): Map<String, Any?> = mapOf(
+        "isJumuah" to isJumuah(state.shown.prayer, state.shown.at, zone),
+        "isNextJumuah" to isJumuah(state.next.prayer, state.next.at, zone),
         "current" to (state as? PrayerState.AdhanNow)?.current?.prayer?.name,
         "next" to state.next.prayer.name,
         "nextAt" to state.next.at.toEpochMilli(),

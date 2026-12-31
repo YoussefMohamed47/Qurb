@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:qurb/core/error/failure.dart';
+import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/widgets/data/widget_mapper.dart';
 import 'package:qurb/features/widgets/domain/widget_repository.dart';
 import 'package:qurb/features/widgets/domain/widget_settings.dart';
@@ -26,6 +27,7 @@ const _nativeSettings = {
   'transparency': '0',
   'cornerRadius': '28',
   'hidden': 'AREA,BARS',
+  'extraTimes': '',
 };
 
 Map<Object?, Object?> _nativeWidget(int id, String kind) => {
@@ -165,6 +167,32 @@ void main() {
     expect(find.text('لون الخلفية'), findsOneWidget);
   });
 
+  test('chosen sunrise and Duha go to the native side and back', () {
+    final chosen = full.settings
+        .toggleExtraTime(ExtraTime.sunrise)
+        .toggleExtraTime(ExtraTime.duha);
+    expect(settingsToMap(chosen)['extraTimes'], 'SUNRISE,DUHA');
+    expect(settingsFromMap(settingsToMap(chosen)), chosen);
+  });
+
+  for (final kind in ['FULL', 'RING', 'PILL', 'LIST']) {
+    testWidgets('$kind offers sunrise and Duha, both off', (tester) async {
+      final widget = widgetFromMap({
+        ..._nativeWidget(4, kind),
+        'elements': <Object?>[],
+      });
+      when(repository.getWidgets).thenAnswer((_) async => Right([widget]));
+      await pumpPage(tester);
+      await tester.scrollUntilVisible(find.text('الضحى'), 100);
+      expect(
+        tester
+            .widgetList<FilterChip>(find.byType(FilterChip))
+            .map((chip) => chip.selected),
+        [false, false],
+      );
+    });
+  }
+
   testWidgets('an ayah offers no font and nothing to hide', (tester) async {
     final ayah = widgetFromMap({
       ..._nativeWidget(3, 'AYAH'),
@@ -175,6 +203,7 @@ void main() {
     expect(find.text('لون الكلام'), findsOneWidget);
     expect(find.text('خط اسم الصلاة'), findsNothing);
     expect(find.text('اللي يظهر'), findsNothing);
+    expect(find.text('الشروق'), findsNothing);
   });
 
   testWidgets('without widgets the page says how to add one', (tester) async {

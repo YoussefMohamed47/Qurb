@@ -35,6 +35,8 @@ void setUpDependencies() {
     ..registerFactory(() => SetOffsetUseCase(getIt()))
     ..registerFactory(() => SetHijriAdjustmentUseCase(getIt()))
     ..registerFactory(() => SetHiddenDatePartsUseCase(getIt()))
+    ..registerFactory(() => SetHomeExtraTimesUseCase(getIt()))
+    ..registerFactory(() => SetNowBarExtraTimesUseCase(getIt()))
     ..registerFactory(() => RequestAccessUseCase(getIt()))
     ..registerFactory(() => TryAdhanUseCase(getIt()))
     ..registerFactory(() => CheckLocationUseCase(getIt()))
@@ -49,6 +51,8 @@ void setUpDependencies() {
         setOffset: getIt(),
         setHijriAdjustment: getIt(),
         setHiddenDateParts: getIt(),
+        setHomeExtraTimes: getIt(),
+        setNowBarExtraTimes: getIt(),
         requestAccess: getIt(),
         tryAdhan: getIt(),
         checkLocation: getIt(),

@@ -14,6 +14,9 @@ import com.youssef.qurb.prayer.ExtraTimeAt
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.PrayerTime
 import com.youssef.qurb.prayer.StripItem
+import com.youssef.qurb.prayer.extraCountdownAt
+import com.youssef.qurb.prayer.extraItemsAt
+import com.youssef.qurb.prayer.nowBarChangesAt
 import com.youssef.qurb.prayer.stateAt
 import com.youssef.qurb.prayer.stripAt
 import com.youssef.qurb.widget.PrayerViews
@@ -36,11 +39,13 @@ object PrayerRefresher {
 
     /** Null while the place is unknown. */
     fun currentViews(context: Context, now: Instant = Instant.now()): PrayerViews? =
-        timesAround(context, now)
-            ?.let { PrayerViews(context, stateAt(now, it), stripAt(now, it), now) }
+        timesAround(context, now)?.let {
+            val strip = stripAt(now, it)
+            PrayerViews(context, stateAt(now, it), strip, extraTimes(context, strip), now)
+        }
 
     /** Sunrise and Duha of the day in [strip]. Empty while the place is unknown. */
-    private fun extraTimes(context: Context, strip: List<StripItem>): List<ExtraTimeAt> =
+    fun extraTimes(context: Context, strip: List<StripItem>): List<ExtraTimeAt> =
         if (strip.isEmpty()) {
             emptyList()
         } else {
@@ -69,17 +74,23 @@ object PrayerRefresher {
         val state = stateAt(now, times)
         val strip = stripAt(now, times)
         val extras = extraTimes(context, strip)
-        val nextNotice = nextExtraNotice(now, extras, store.extraNoticeOff) ?: state.changesAt
+        val nowBarExtra =
+            extraCountdownAt(now, state, extraItemsAt(now, strip, extras, store.nowBarExtraTimes))
+        val nextChange = nowBarChangesAt(state, nowBarExtra)
+        val nextNotice = nextExtraNotice(now, extras, store.extraNoticeOff) ?: nextChange
         // The alarm comes first: a failed notification must not break the chain.
         val alarms = context.getSystemService(AlarmManager::class.java)
         alarms.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
-            minOf(state.changesAt, nextNotice).toEpochMilli(),
+            minOf(nextChange, nextNotice).toEpochMilli(),
             RefreshReceiver.alarmIntent(context),
         )
         setProgressAlarm(context, now)
-        val views = PrayerViews(context, state, strip, now)
-        if (now >= store.hiddenUntil) notifier.post(state, strip, views)
+        val views = PrayerViews(context, state, strip, extras, now)
+        if (now >= store.hiddenUntil) {
+            val nowBarViews = PrayerViews(context, state, strip, extras, now, nowBarExtra)
+            notifier.post(state, strip, nowBarViews, nowBarExtra)
+        }
         PrayerWidgets.show(context, views, now)
         announceAdhan(context, now, times, withAdhanSound)
         announceExtra(context, now, extras)

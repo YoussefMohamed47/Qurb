@@ -15,6 +15,8 @@ abstract class NowBarRepository {
   Future<Either<Failure, Unit>> setOffset(Prayer prayer, int minutes);
   Future<Either<Failure, Unit>> setHijriAdjustment(int days);
   Future<Either<Failure, Unit>> setHiddenDateParts(Set<DatePart> parts);
+  Future<Either<Failure, Unit>> setHomeExtraTimes(Set<ExtraTime> extras);
+  Future<Either<Failure, Unit>> setNowBarExtraTimes(Set<ExtraTime> extras);
   Future<Either<Failure, Unit>> requestAccess(Access access);
 
   /// Posts the adhan notification of [prayer] now, to test it.

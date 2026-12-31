@@ -10,9 +10,12 @@ import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.youssef.qurb.MainActivity
 import com.youssef.qurb.R
+import com.youssef.qurb.prayer.ExtraItem
 import com.youssef.qurb.prayer.PrayerState
+import com.youssef.qurb.prayer.PrayerTime
 import com.youssef.qurb.prayer.StripItem
 import com.youssef.qurb.prayer.clock
+import com.youssef.qurb.prayer.prayerName
 import com.youssef.qurb.schedule.RefreshReceiver
 import com.youssef.qurb.widget.PrayerViews
 import java.time.Instant
@@ -21,10 +24,11 @@ import java.time.ZoneId
 class NowBarNotifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
-    fun post(state: PrayerState, strip: List<StripItem>, views: PrayerViews) {
+    /** With an [extra] it counts to sunrise or Duha instead of the next prayer. */
+    fun post(state: PrayerState, strip: List<StripItem>, views: PrayerViews, extra: ExtraItem?) {
         if (!manager.areNotificationsEnabled()) return
         createChannel()
-        val builder = builder(state, strip)
+        val builder = builder(state, strip, extra)
         if (!SamsungExtras.isSamsung) {
             manager.notify(NOTIFICATION_ID, builder.build())
             return
@@ -69,7 +73,11 @@ class NowBarNotifier(private val context: Context) {
     fun posted(): Notification? =
         manager.activeNotifications.firstOrNull { it.id == NOTIFICATION_ID }?.notification
 
-    private fun builder(state: PrayerState, strip: List<StripItem>): NotificationCompat.Builder {
+    private fun builder(
+        state: PrayerState,
+        strip: List<StripItem>,
+        extra: ExtraItem?,
+    ): NotificationCompat.Builder {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_now_bar)
             .setOngoing(true)
@@ -81,26 +89,28 @@ class NowBarNotifier(private val context: Context) {
             .setStyle(progress(strip))
         when (state) {
             is PrayerState.Countdown -> builder
-                .setContentTitle(state.next.prayer.arabicName)
-                .setContentText(context.getString(R.string.adhan_at, clock(state.next.at)))
-                .setWhen(state.next.at.toEpochMilli())
+                .setContentTitle(extra?.extra?.arabicName ?: name(state.next))
+                .setContentText(
+                    // Sunrise and Duha have no adhan.
+                    extra?.let { clock(it.at) }
+                        ?: context.getString(R.string.adhan_at, clock(state.next.at)),
+                )
+                .setWhen((extra?.at ?: state.next.at).toEpochMilli())
                 .setShowWhen(true)
                 .setUsesChronometer(true)
                 .setChronometerCountDown(true)
 
             is PrayerState.AdhanNow -> builder
-                .setContentTitle(
-                    context.getString(R.string.adhan_now, state.current.prayer.arabicName),
-                )
+                .setContentTitle(context.getString(R.string.adhan_now, name(state.current)))
                 .setContentText(
                     context.getString(
                         R.string.next_prayer_at,
-                        state.next.prayer.arabicName,
+                        name(state.next),
                         clock(state.next.at),
                     ),
                 )
                 .setShowWhen(false)
-                .setShortCriticalText(state.current.prayer.arabicName)
+                .setShortCriticalText(name(state.current))
         }
         return builder
     }
@@ -144,6 +154,8 @@ class NowBarNotifier(private val context: Context) {
         }
         manager.createNotificationChannel(channel)
     }
+
+    private fun name(time: PrayerTime): String = prayerName(time.prayer, time.at, ZoneId.systemDefault())
 
     private fun clock(at: Instant): String = clock(at, ZoneId.systemDefault())
 

@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
+import 'package:qurb/features/prayer/presentation/prayer_look.dart';
 import 'package:qurb/features/prayer/presentation/widgets/prayer_title.dart';
 
 /// The empty frame around the title. Ink in it would touch the text above or below.
@@ -17,10 +18,12 @@ void main() {
     await font.load();
   });
 
-  for (final prayer in Prayer.values) {
-    testWidgets('the marks of ${prayer.name} stay inside the title', (
-      tester,
-    ) async {
+  final names = {
+    for (final prayer in Prayer.values) prayer.name: prayer.arabicName,
+    'jumuah': Prayer.dhuhr.nameOn(isJumuah: true),
+  };
+  for (final MapEntry(key: id, value: name) in names.entries) {
+    testWidgets('the marks of $id stay inside the title', (tester) async {
       final key = GlobalKey();
       await tester.pumpWidget(
         Directionality(
@@ -30,7 +33,7 @@ void main() {
               key: key,
               child: Padding(
                 padding: const EdgeInsets.all(_margin * 1.0),
-                child: PrayerTitle(prayer),
+                child: PrayerTitle(name),
               ),
             ),
           ),

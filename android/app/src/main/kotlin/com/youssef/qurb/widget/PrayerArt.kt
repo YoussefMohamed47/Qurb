@@ -134,15 +134,15 @@ class PrayerArt(private val context: Context) {
         drawRect(edge, 0f, size.width, size.height, paint)
     }
 
-    /** The prayer name. All names get the same height, so they share one baseline. */
-    fun title(prayer: Prayer, font: WidgetFont, sp: Float, textColor: Int): Bitmap {
+    /** The [name] of a prayer or an extra time. The prayers get the same height, so they share one baseline. */
+    fun title(name: String, font: WidgetFont, sp: Float, textColor: Int): Bitmap {
         val paint = textPaint(font, sp, textColor)
-        val all = Prayer.entries.map { boundsOf(it, paint) }
+        val all = (Prayer.entries.map { it.arabicName } + name).map { boundsOf(it, paint) }
         val top = all.minOf { it.top } - EDGE
         val bottom = all.maxOf { it.bottom } + EDGE
-        val own = boundsOf(prayer, paint)
+        val own = boundsOf(name, paint)
         val bitmap = newBitmap(own.width() + 2f * EDGE, (bottom - top).toFloat())
-        Canvas(bitmap).drawText(prayer.arabicName, EDGE - own.left.toFloat(), -top.toFloat(), paint)
+        Canvas(bitmap).drawText(name, EDGE - own.left.toFloat(), -top.toFloat(), paint)
         return bitmap
     }
 
@@ -205,8 +205,8 @@ class PrayerArt(private val context: Context) {
             color = textColor
         }
 
-    private fun boundsOf(prayer: Prayer, paint: Paint) = Rect().also {
-        paint.getTextBounds(prayer.arabicName, 0, prayer.arabicName.length, it)
+    private fun boundsOf(name: String, paint: Paint) = Rect().also {
+        paint.getTextBounds(name, 0, name.length, it)
     }
 
     private fun crescent(x: Float, y: Float) = Path().apply {

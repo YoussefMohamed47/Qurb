@@ -47,6 +47,8 @@ NowBarStatus _status({String? current}) => statusFromMap(
     state: {
       'current': current,
       'next': 'MAGHRIB',
+      'isJumuah': false,
+      'isNextJumuah': false,
       'nextAt': 2000,
       'changesAt': 1600,
     },
@@ -134,6 +136,83 @@ void main() {
     await _open(tester, _status(current: 'ASR'));
     expect(_sky(Prayer.asr), findsOneWidget);
     expect(find.text('حان الآن وقت'), findsOneWidget);
+  });
+
+  group('on a Friday morning', () {
+    final fajr = StripItem(
+      prayer: Prayer.fajr,
+      isJumuah: false,
+      at: DateTime(2027, 1, 1, 5, 18),
+      progress: 100,
+    );
+    final jumuah = StripItem(
+      prayer: Prayer.dhuhr,
+      isJumuah: true,
+      at: DateTime(2027, 1, 1, 11, 58),
+      progress: 10,
+    );
+    final status = _status().copyWith(
+      strip: [fajr, jumuah],
+      prayer: CurrentPrayer(
+        current: null,
+        next: Prayer.dhuhr,
+        isJumuah: true,
+        isNextJumuah: true,
+        nextAt: jumuah.at,
+        changesAt: jumuah.at,
+      ),
+    );
+
+    testWidgets('Dhuhr is called الجمعة in the title and in its row', (
+      tester,
+    ) async {
+      await _open(tester, status);
+      expect(find.text('الجُمُعة'), findsNWidgets(2));
+      expect(find.text('الظُّهْر'), findsNothing);
+    });
+
+    testWidgets('sunrise and Duha stay out until they are chosen', (
+      tester,
+    ) async {
+      await _open(tester, status);
+      expect(find.text('الشروق'), findsNothing);
+      expect(find.text('الضحى'), findsNothing);
+    });
+
+    testWidgets('chosen, they sit between Fajr and Dhuhr with their bars', (
+      tester,
+    ) async {
+      await _open(
+        tester,
+        status.copyWith(
+          extraTimes: [
+            ExtraItem(
+              extra: ExtraTime.sunrise,
+              at: DateTime(2027, 1, 1, 6, 50),
+              progress: 100,
+            ),
+            ExtraItem(
+              extra: ExtraTime.duha,
+              at: DateTime(2027, 1, 1, 7, 15),
+              progress: 60,
+            ),
+          ],
+        ),
+      );
+      final tops = [
+        for (final time in ['٥:١٨ ص', '٦:٥٠ ص', '٧:١٥ ص', '١١:٥٨ ص'])
+          tester.getTopLeft(find.text(time)).dy,
+      ];
+      expect(tops, [...tops]..sort());
+      expect(
+        tester
+            .widgetList<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .map((bar) => bar.value),
+        [1, 1, .6, .1],
+      );
+    });
   });
 
   testWidgets('without a place the page asks for it', (tester) async {

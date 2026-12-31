@@ -19,6 +19,8 @@ class NowBarCubit extends Cubit<NowBarState> {
     required this._setOffset,
     required this._setHijriAdjustment,
     required this._setHiddenDateParts,
+    required this._setHomeExtraTimes,
+    required this._setNowBarExtraTimes,
     required this._requestAccess,
     required this._tryAdhan,
     required this._checkLocation,
@@ -34,6 +36,8 @@ class NowBarCubit extends Cubit<NowBarState> {
   final SetOffsetUseCase _setOffset;
   final SetHijriAdjustmentUseCase _setHijriAdjustment;
   final SetHiddenDatePartsUseCase _setHiddenDateParts;
+  final SetHomeExtraTimesUseCase _setHomeExtraTimes;
+  final SetNowBarExtraTimesUseCase _setNowBarExtraTimes;
   final RequestAccessUseCase _requestAccess;
   final TryAdhanUseCase _tryAdhan;
   final CheckLocationUseCase _checkLocation;
@@ -71,6 +75,21 @@ class NowBarCubit extends Cubit<NowBarState> {
       ),
     );
   }
+
+  Future<void> toggleHomeExtraTime(ExtraTime extra) async {
+    final chosen = state.status?.homeExtraTimes;
+    if (chosen == null) return;
+    await _run(() => _setHomeExtraTimes(_toggled(chosen, extra)));
+  }
+
+  Future<void> toggleNowBarExtraTime(ExtraTime extra) async {
+    final chosen = state.status?.nowBarExtraTimes;
+    if (chosen == null) return;
+    await _run(() => _setNowBarExtraTimes(_toggled(chosen, extra)));
+  }
+
+  Set<ExtraTime> _toggled(Set<ExtraTime> chosen, ExtraTime extra) =>
+      chosen.contains(extra) ? chosen.difference({extra}) : {...chosen, extra};
 
   Future<void> requestAccess(Access access) =>
       _run(() => _requestAccess(access));

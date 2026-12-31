@@ -200,6 +200,15 @@ The first build used the channel's sound. The rows without a result are for the 
 | A prayer that is switched off has no notification at its time | | |
 | The choices are kept after the app is closed | | |
 
+## Friday, sunrise and Duha
+
+| Check | Result | Notes |
+|---|---|---|
+| The bars of sunrise and Duha look right | Yes | 2026-12-31, Youssef. He did not say on which screens |
+| After Isha on Thursday, Dhuhr is called الجمعة | | |
+| The Now Bar counts to sunrise, then Duha, then Dhuhr, and stays visible | | |
+| Sunrise and Duha fit in the 4x2, the ring, the pill and the list | | |
+
 ## Sunrise and Duha notification
 
 | Check | Result | Notes |

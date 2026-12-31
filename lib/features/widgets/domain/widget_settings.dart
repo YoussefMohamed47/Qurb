@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 
 part 'widget_settings.freezed.dart';
 
@@ -11,6 +12,9 @@ enum WidgetKind {
 
   /// The list has no large name, and an ayah is always in Amiri.
   bool get hasFont => this != list && this != ayah;
+
+  /// Sunrise and Duha belong to the prayer widgets.
+  bool get hasExtraTimes => this != ayah;
 }
 
 enum WidgetStyle { sky, glass, color, text }
@@ -44,6 +48,9 @@ abstract class WidgetSettings with _$WidgetSettings {
     required int transparency,
     required int cornerRadius,
     required Set<WidgetElement> hidden,
+
+    /// Off until chosen, unlike the elements.
+    required Set<ExtraTime> extraTimes,
   }) = _WidgetSettings;
 
   const WidgetSettings._();
@@ -62,6 +69,12 @@ abstract class WidgetSettings with _$WidgetSettings {
     hidden: hidden.contains(element)
         ? hidden.difference({element})
         : {...hidden, element},
+  );
+
+  WidgetSettings toggleExtraTime(ExtraTime extra) => copyWith(
+    extraTimes: extraTimes.contains(extra)
+        ? extraTimes.difference({extra})
+        : {...extraTimes, extra},
   );
 
   bool get hasBackground => style != WidgetStyle.text;

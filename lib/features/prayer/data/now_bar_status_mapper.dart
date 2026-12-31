@@ -9,6 +9,10 @@ DateTime _time(Object? millis) =>
 NowBarStatus statusFromMap(Map<Object?, Object?> map) {
   bool flag(String key) => map[key]! as bool;
   Map<Object?, Object?> child(String key) => map[key]! as Map<Object?, Object?>;
+  Set<ExtraTime> extraTimes(String key) => {
+    for (final extra in map[key]! as List<Object?>)
+      _byName(ExtraTime.values, extra),
+  };
   final state = map['state'] as Map<Object?, Object?>?;
   return NowBarStatus(
     areaName: map['areaName'] as String?,
@@ -18,10 +22,23 @@ NowBarStatus statusFromMap(Map<Object?, Object?> map) {
           in (map['strip']! as List<Object?>).cast<Map<Object?, Object?>>())
         StripItem(
           prayer: _byName(Prayer.values, item['prayer']),
+          isJumuah: item['isJumuah']! as bool,
           at: _time(item['at']),
           progress: item['progress']! as int,
         ),
     ],
+    extraTimes: [
+      for (final item
+          in (map['extraTimes']! as List<Object?>)
+              .cast<Map<Object?, Object?>>())
+        ExtraItem(
+          extra: _byName(ExtraTime.values, item['extra']),
+          at: _time(item['at']),
+          progress: item['progress']! as int,
+        ),
+    ],
+    homeExtraTimes: extraTimes('homeExtraTimes'),
+    nowBarExtraTimes: extraTimes('nowBarExtraTimes'),
     date: {
       for (final MapEntry(:key, :value) in child('date').entries)
         _byName(DatePart.values, key): value! as String,
@@ -38,6 +55,8 @@ NowBarStatus statusFromMap(Map<Object?, Object?> map) {
                 ? null
                 : _byName(Prayer.values, state['current']),
             next: _byName(Prayer.values, state['next']),
+            isJumuah: state['isJumuah']! as bool,
+            isNextJumuah: state['isNextJumuah']! as bool,
             nextAt: _time(state['nextAt']),
             changesAt: _time(state['changesAt']),
           ),

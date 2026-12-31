@@ -38,6 +38,14 @@ class NowBarRepositoryImpl implements NowBarRepository {
       _send('setHiddenDateParts', parts.map(nativeName).toList());
 
   @override
+  Future<Either<Failure, Unit>> setHomeExtraTimes(Set<ExtraTime> extras) =>
+      _send('setHomeExtraTimes', extras.map(nativeName).toList());
+
+  @override
+  Future<Either<Failure, Unit>> setNowBarExtraTimes(Set<ExtraTime> extras) =>
+      _send('setNowBarExtraTimes', extras.map(nativeName).toList());
+
+  @override
   Future<Either<Failure, Unit>> requestAccess(Access access) =>
       _send('request', access.name);
 

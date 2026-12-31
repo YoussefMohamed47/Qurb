@@ -1,5 +1,6 @@
 package com.youssef.qurb.widget
 
+import com.youssef.qurb.prayer.ExtraTime
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -14,6 +15,7 @@ class WidgetSettingsTest {
         transparency = 40,
         cornerRadius = 12,
         hidden = setOf(WidgetElement.AREA, WidgetElement.BARS),
+        extraTimes = setOf(ExtraTime.DUHA),
     )
 
     @Test
@@ -27,6 +29,13 @@ class WidgetSettingsTest {
     @Test
     fun `a value that cannot be read becomes the default`() =
         assertEquals(default, WidgetSettings.fromText("style=NEON;fontPercent=big", default))
+
+    @Test
+    fun `a widget saved before sunrise and duha existed stays without them`() =
+        assertEquals(
+            emptySet<ExtraTime>(),
+            WidgetSettings.fromText("style=SKY;hidden=AREA", default).extraTimes,
+        )
 
     @Test
     fun `sizes stay inside their limits`() {

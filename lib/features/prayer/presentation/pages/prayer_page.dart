@@ -34,8 +34,21 @@ class PrayerPage extends StatelessWidget {
                 ),
                 children: [
                   _Hero(status: status, shown: shown),
-                  for (final item in status.strip)
-                    _PrayerRow(item: item, isShown: item.prayer == shown),
+                  for (final item in status.strip) ...[
+                    if (item.prayer == Prayer.dhuhr)
+                      for (final extra in status.extraTimes)
+                        _TimeRow(
+                          name: extra.extra.title,
+                          at: extra.at,
+                          progress: extra.progress,
+                        ),
+                    _TimeRow(
+                      name: item.prayer.nameOn(isJumuah: item.isJumuah),
+                      at: item.at,
+                      progress: item.progress,
+                      isShown: item.prayer == shown,
+                    ),
+                  ],
                   if (status.missingAccess.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
@@ -131,8 +144,14 @@ class _NextPrayer extends StatelessWidget {
     return Column(
       children: [
         if (current != null) const Text('حان الآن وقت'),
-        FittedBox(child: PrayerTitle(current ?? prayer.next, size: 92)),
-        if (current != null) Text('التالية: ${prayer.next.arabicName}'),
+        FittedBox(
+          child: PrayerTitle(
+            (current ?? prayer.next).nameOn(isJumuah: prayer.isJumuah),
+            size: 92,
+          ),
+        ),
+        if (current != null)
+          Text('التالية: ${prayer.next.nameOn(isJumuah: prayer.isNextJumuah)}'),
         CountdownText(
           until: prayer.nextAt,
           onDone: context.read<NowBarCubit>().load,
@@ -180,11 +199,18 @@ class _NoLocation extends StatelessWidget {
   }
 }
 
-/// The name, a bar that fills until the adhan, and the time.
-class _PrayerRow extends StatelessWidget {
-  const _PrayerRow({required this.item, required this.isShown});
+/// The name, a bar that fills until the time comes, and the time.
+class _TimeRow extends StatelessWidget {
+  const _TimeRow({
+    required this.name,
+    required this.at,
+    required this.progress,
+    this.isShown = false,
+  });
 
-  final StripItem item;
+  final String name;
+  final DateTime at;
+  final int progress;
   final bool isShown;
 
   @override
@@ -200,14 +226,14 @@ class _PrayerRow extends StatelessWidget {
       child: Row(
         spacing: 14,
         children: [
-          // Fixed widths keep the five bars the same length.
+          // Fixed widths keep the bars the same length.
           SizedBox(
             width: 84,
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
               child: Text(
-                item.prayer.arabicName,
+                name,
                 style: const TextStyle(
                   fontFamily: AppFonts.display,
                   fontWeight: FontWeight.w700,
@@ -221,7 +247,7 @@ class _PrayerRow extends StatelessWidget {
           Expanded(
             child: ExcludeSemantics(
               child: LinearProgressIndicator(
-                value: item.progress / 100,
+                value: progress / 100,
                 minHeight: 5,
                 borderRadius: BorderRadius.circular(3),
                 backgroundColor: Colors.white.withValues(alpha: .2),
@@ -235,7 +261,7 @@ class _PrayerRow extends StatelessWidget {
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerEnd,
               child: Text(
-                formatClock(item.at),
+                formatClock(at),
                 style: TextStyle(
                   fontSize: 17,
                   fontWeight: isShown ? FontWeight.w600 : FontWeight.w400,

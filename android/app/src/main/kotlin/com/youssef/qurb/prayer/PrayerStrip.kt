@@ -21,7 +21,7 @@ fun stripAt(now: Instant, times: List<PrayerTime>): List<StripItem> {
     }
 }
 
-private fun progress(now: Instant, from: Instant?, to: Instant): Int = when {
+internal fun progress(now: Instant, from: Instant?, to: Instant): Int = when {
     now >= to -> 100
     from == null || now <= from -> 0
     else -> (Duration.between(from, now).toMillis() * 100 / Duration.between(from, to).toMillis()).toInt()

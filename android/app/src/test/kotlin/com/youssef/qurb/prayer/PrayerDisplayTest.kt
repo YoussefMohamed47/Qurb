@@ -23,7 +23,7 @@ class PrayerDisplayTest {
     fun `small names have no tashkeel`() =
         assertEquals(
             listOf("الفجر", "الظهر", "العصر", "المغرب", "العشاء"),
-            Prayer.entries.map { it.plainName },
+            Prayer.entries.map { plain(it.arabicName) },
         )
 
     @Test

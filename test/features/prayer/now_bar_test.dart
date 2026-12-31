@@ -34,9 +34,22 @@ Map<Object?, Object?> nativeStatus({
   'areaName': 'القاهرة',
   'hasLocation': true,
   'strip': <Object?>[
-    <Object?, Object?>{'prayer': 'ASR', 'at': 1000, 'progress': 100},
-    <Object?, Object?>{'prayer': 'MAGHRIB', 'at': 2000, 'progress': 40},
+    <Object?, Object?>{
+      'prayer': 'ASR',
+      'isJumuah': false,
+      'at': 1000,
+      'progress': 100,
+    },
+    <Object?, Object?>{
+      'prayer': 'MAGHRIB',
+      'isJumuah': false,
+      'at': 2000,
+      'progress': 40,
+    },
   ],
+  'extraTimes': <Object?>[],
+  'homeExtraTimes': <Object?>[],
+  'nowBarExtraTimes': <Object?>[],
   'date': <Object?, Object?>{
     'DAY': 'الخميس',
     'GREGORIAN': '٣١ ديسمبر ٢٠٢٦',
@@ -68,6 +81,8 @@ NowBarCubit buildCubit(NowBarRepository repository) => NowBarCubit(
   setOffset: SetOffsetUseCase(repository),
   setHijriAdjustment: SetHijriAdjustmentUseCase(repository),
   setHiddenDateParts: SetHiddenDatePartsUseCase(repository),
+  setHomeExtraTimes: SetHomeExtraTimesUseCase(repository),
+  setNowBarExtraTimes: SetNowBarExtraTimesUseCase(repository),
   requestAccess: RequestAccessUseCase(repository),
   tryAdhan: TryAdhanUseCase(repository),
   checkLocation: CheckLocationUseCase(repository),
@@ -83,6 +98,8 @@ void main() {
           state: {
             'current': 'ASR',
             'next': 'MAGHRIB',
+            'isJumuah': false,
+            'isNextJumuah': false,
             'nextAt': 2000,
             'changesAt': 1600,
           },
@@ -97,11 +114,13 @@ void main() {
       expect(statusFromMap(nativeStatus()).strip, [
         StripItem(
           prayer: Prayer.asr,
+          isJumuah: false,
           at: DateTime.fromMillisecondsSinceEpoch(1000),
           progress: 100,
         ),
         StripItem(
           prayer: Prayer.maghrib,
+          isJumuah: false,
           at: DateTime.fromMillisecondsSinceEpoch(2000),
           progress: 40,
         ),
@@ -112,6 +131,24 @@ void main() {
       expect(statusFromMap(nativeStatus()).shownDate, [
         'الخميس',
         '٢٢ رجب ١٤٤٨',
+      ]);
+    });
+
+    test('reads the chosen sunrise with its bar', () {
+      final status = statusFromMap({
+        ...nativeStatus(),
+        'extraTimes': <Object?>[
+          <Object?, Object?>{'extra': 'SUNRISE', 'at': 300, 'progress': 40},
+        ],
+        'homeExtraTimes': <Object?>['SUNRISE'],
+      });
+      expect(status.homeExtraTimes, {ExtraTime.sunrise});
+      expect(status.extraTimes, [
+        ExtraItem(
+          extra: ExtraTime.sunrise,
+          at: DateTime.fromMillisecondsSinceEpoch(300),
+          progress: 40,
+        ),
       ]);
     });
 
@@ -200,6 +237,35 @@ void main() {
       await cubit.load();
       await cubit.toggleDatePart(DatePart.gregorian);
       verify(() => repository.setHiddenDateParts(const {})).called(1);
+    });
+
+    test('a choice for the Now Bar does not change the home screen', () async {
+      const chosen = {ExtraTime.sunrise};
+      when(
+        () => repository.setNowBarExtraTimes(chosen),
+      ).thenAnswer((_) async => const Right(unit));
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load();
+      await cubit.toggleNowBarExtraTime(ExtraTime.sunrise);
+      verify(() => repository.setNowBarExtraTimes(chosen)).called(1);
+      verifyNever(() => repository.setHomeExtraTimes(chosen));
+    });
+
+    test('choosing Duha keeps sunrise', () async {
+      const both = {ExtraTime.sunrise, ExtraTime.duha};
+      when(repository.getStatus).thenAnswer(
+        (_) async =>
+            Right(status.copyWith(homeExtraTimes: {ExtraTime.sunrise})),
+      );
+      when(
+        () => repository.setHomeExtraTimes(both),
+      ).thenAnswer((_) async => const Right(unit));
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load();
+      await cubit.toggleHomeExtraTime(ExtraTime.duha);
+      verify(() => repository.setHomeExtraTimes(both)).called(1);
     });
 
     blocTest<NowBarCubit, NowBarState>(
@@ -331,6 +397,31 @@ void main() {
     await tester.tap(find.text('الإشعار متبعت'));
     await tester.pump();
     verify(repository.showAgain).called(1);
+  });
+
+  testWidgets('the settings start with sunrise and Duha off', (tester) async {
+    tester.view
+      ..physicalSize = const Size(384, 2400)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _MockRepository();
+    when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+    when(
+      repository.getStatus,
+    ).thenAnswer((_) async => Right(statusFromMap(nativeStatus())));
+    await tester.pumpWidget(
+      BlocProvider(
+        create: (_) => buildCubit(repository)..load(),
+        child: const MaterialApp(home: SettingsPage()),
+      ),
+    );
+    await tester.pump();
+    expect(
+      tester
+          .widgetList<CheckboxListTile>(find.byType(CheckboxListTile))
+          .map((tile) => tile.value),
+      [false, false, false, false],
+    );
   });
 
   group('the navigation bar does not cover the end of', () {

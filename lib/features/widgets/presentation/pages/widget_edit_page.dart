@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qurb/core/format/arabic_format.dart';
 import 'package:qurb/core/theme/app_theme.dart';
 import 'package:qurb/core/widgets/toast.dart';
+import 'package:qurb/features/prayer/domain/now_bar_status.dart';
+import 'package:qurb/features/prayer/presentation/prayer_look.dart';
 import 'package:qurb/features/widgets/domain/widget_settings.dart';
 import 'package:qurb/features/widgets/presentation/cubit/widget_edit_cubit.dart';
 import 'package:qurb/features/widgets/presentation/cubit/widget_edit_state.dart';
@@ -175,7 +177,7 @@ class _Editor extends StatelessWidget {
                       cubit.change(settings.copyWith(backgroundColor: color)),
                 ),
               ],
-              if (widget.elements.isNotEmpty) ...[
+              if (widget.elements.isNotEmpty || widget.kind.hasExtraTimes) ...[
                 const _Heading('اللي يظهر'),
                 Wrap(
                   spacing: 8,
@@ -188,6 +190,14 @@ class _Editor extends StatelessWidget {
                         onSelected: (_) =>
                             cubit.change(settings.toggle(element)),
                       ),
+                    if (widget.kind.hasExtraTimes)
+                      for (final extra in ExtraTime.values)
+                        FilterChip(
+                          label: Text(extra.title),
+                          selected: settings.extraTimes.contains(extra),
+                          onSelected: (_) =>
+                              cubit.change(settings.toggleExtraTime(extra)),
+                        ),
                   ],
                 ),
               ],

@@ -5,6 +5,7 @@ import android.util.SizeF
 import android.widget.RemoteViews
 import androidx.annotation.ColorRes
 import com.youssef.qurb.R
+import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.widget.PrayerViews
 import com.youssef.qurb.widget.WidgetElement
@@ -23,11 +24,13 @@ val Prayer.color: Int
 
 /** The custom views of the Now Bar, drawn like the widgets. The open size was measured on a Galaxy A27. */
 class NowBarViews(private val context: Context, private val views: PrayerViews) {
+    private val extraTimes = QurbStore(context).nowBarExtraTimes
+
     /** The closed Now Bar until [full] covers it, and the card in the shade, where the five prayers show. */
     fun plain(): RemoteViews = RemoteViews(context.packageName, R.layout.now_bar_content).apply {
         removeAllViews(R.id.card)
         addView(R.id.card, views.nowBarPlain(PLAIN, WidgetSettings(fontPercent = 65)))
-        views.fillStrip(this, WidgetSettings(fontPercent = 85))
+        views.fillStrip(this, WidgetSettings(fontPercent = 85, extraTimes = extraTimes))
     }
 
     /** The closed Now Bar over the whole card. */
@@ -36,7 +39,11 @@ class NowBarViews(private val context: Context, private val views: PrayerViews) 
     /** The Now Bar after a tap: the painted sky with the five prayers. */
     fun open(): RemoteViews = RemoteViews(context.packageName, R.layout.now_bar_card).apply {
         removeAllViews(R.id.card)
-        val settings = WidgetSettings(cornerRadius = OPEN_RADIUS, hidden = WidgetElement.DATE)
+        val settings = WidgetSettings(
+            cornerRadius = OPEN_RADIUS,
+            hidden = WidgetElement.DATE,
+            extraTimes = extraTimes,
+        )
         addView(R.id.card, views.of(WidgetKind.FULL, OPEN, settings))
     }
 

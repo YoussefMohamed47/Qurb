@@ -1,4 +1,5 @@
 import 'package:qurb/core/native/native_call.dart';
+import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/widgets/domain/widget_settings.dart';
 
 T _byName<T extends Enum>(List<T> values, Object? name) =>
@@ -17,7 +18,10 @@ PlacedWidget widgetFromMap(Map<Object?, Object?> map) => PlacedWidget(
 /// Every value is text, the same as in `WidgetSettings.kt`.
 WidgetSettings settingsFromMap(Map<Object?, Object?> map) {
   String text(String key) => map[key]! as String;
-  final hidden = text('hidden');
+  Set<T> names<T extends Enum>(String key, List<T> values) => {
+    if (text(key).isNotEmpty)
+      for (final name in text(key).split(',')) _byName(values, name),
+  };
   final background = text('backgroundColor');
   return WidgetSettings(
     style: _byName(WidgetStyle.values, map['style']),
@@ -29,11 +33,8 @@ WidgetSettings settingsFromMap(Map<Object?, Object?> map) {
         : int.parse(background).toUnsigned(32),
     transparency: int.parse(text('transparency')),
     cornerRadius: int.parse(text('cornerRadius')),
-    hidden: {
-      if (hidden.isNotEmpty)
-        for (final name in hidden.split(','))
-          _byName(WidgetElement.values, name),
-    },
+    hidden: names('hidden', WidgetElement.values),
+    extraTimes: names('extraTimes', ExtraTime.values),
   );
 }
 
@@ -47,4 +48,5 @@ Map<String, String> settingsToMap(WidgetSettings settings) => {
   'transparency': '${settings.transparency}',
   'cornerRadius': '${settings.cornerRadius}',
   'hidden': settings.hidden.map(nativeName).join(','),
+  'extraTimes': settings.extraTimes.map(nativeName).join(','),
 };

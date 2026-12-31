@@ -67,6 +67,19 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            _ExtraTimesCard(
+              title: 'أوقات زيادة في الشاشة الرئيسية',
+              chosen: status.homeExtraTimes,
+              onToggle: context.read<NowBarCubit>().toggleHomeExtraTime,
+            ),
+            const SizedBox(height: 16),
+            _ExtraTimesCard(
+              title: 'أوقات زيادة في الـNow Bar',
+              note: 'العدّاد هيعدّ لها كمان، من غير أذان',
+              chosen: status.nowBarExtraTimes,
+              onToggle: context.read<NowBarCubit>().toggleNowBarExtraTime,
+            ),
+            const SizedBox(height: 16),
             _DateCard(status: status),
             const SizedBox(height: 16),
             Card(
@@ -138,6 +151,50 @@ class SettingsPage extends StatelessWidget {
       ),
     );
     if (method != null) await cubit.selectMethod(method);
+  }
+}
+
+class _ExtraTimesCard extends StatelessWidget {
+  const _ExtraTimesCard({
+    required this.title,
+    required this.chosen,
+    required this.onToggle,
+    this.note,
+  });
+
+  final String title;
+  final String? note;
+  final Set<ExtraTime> chosen;
+  final ValueChanged<ExtraTime> onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final note = this.note;
+    return Card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 0),
+            child: Text(
+              title,
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            ),
+          ),
+          if (note != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Text(note, style: const TextStyle(color: AppColors.muted)),
+            ),
+          for (final extra in ExtraTime.values)
+            CheckboxListTile(
+              title: Text(extra.title),
+              value: chosen.contains(extra),
+              onChanged: (_) => onToggle(extra),
+            ),
+        ],
+      ),
+    );
   }
 }
 

@@ -28,6 +28,10 @@ abstract class CurrentPrayer with _$CurrentPrayer {
     /// Set only during the ten minutes after an adhan.
     required Prayer? current,
     required Prayer next,
+
+    /// Dhuhr of a Friday, for the prayer on screen and for the next one.
+    required bool isJumuah,
+    required bool isNextJumuah,
     required DateTime nextAt,
     required DateTime changesAt,
   }) = _CurrentPrayer;
@@ -38,9 +42,20 @@ abstract class CurrentPrayer with _$CurrentPrayer {
 abstract class StripItem with _$StripItem {
   const factory StripItem({
     required Prayer prayer,
+    required bool isJumuah,
     required DateTime at,
     required int progress,
   }) = _StripItem;
+}
+
+/// Sunrise or Duha. Its bar goes from 0 at Fajr, or at the chosen time before it, to 100 at its own.
+@freezed
+abstract class ExtraItem with _$ExtraItem {
+  const factory ExtraItem({
+    required ExtraTime extra,
+    required DateTime at,
+    required int progress,
+  }) = _ExtraItem;
 }
 
 /// A snapshot of what the native side holds and shows.
@@ -52,6 +67,15 @@ abstract class NowBarStatus with _$NowBarStatus {
 
     /// Fajr to Isha of the day being shown. Empty while the place is unknown.
     required List<StripItem> strip,
+
+    /// Those of [homeExtraTimes], on the day being shown. Empty while the place is unknown.
+    required List<ExtraItem> extraTimes,
+
+    /// Chosen for the home screen. Each widget has its own choice.
+    required Set<ExtraTime> homeExtraTimes,
+
+    /// Chosen for the Now Bar, which then counts to them.
+    required Set<ExtraTime> nowBarExtraTimes,
     required Map<DatePart, String> date,
 
     /// Left out of the home screen. Each widget has its own choice.

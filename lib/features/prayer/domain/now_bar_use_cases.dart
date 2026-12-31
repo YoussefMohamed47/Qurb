@@ -56,6 +56,22 @@ class SetHiddenDatePartsUseCase {
       _repository.setHiddenDateParts(parts);
 }
 
+class SetHomeExtraTimesUseCase {
+  const SetHomeExtraTimesUseCase(this._repository);
+  final NowBarRepository _repository;
+
+  Future<Either<Failure, Unit>> call(Set<ExtraTime> extras) =>
+      _repository.setHomeExtraTimes(extras);
+}
+
+class SetNowBarExtraTimesUseCase {
+  const SetNowBarExtraTimesUseCase(this._repository);
+  final NowBarRepository _repository;
+
+  Future<Either<Failure, Unit>> call(Set<ExtraTime> extras) =>
+      _repository.setNowBarExtraTimes(extras);
+}
+
 class RequestAccessUseCase {
   const RequestAccessUseCase(this._repository);
   final NowBarRepository _repository;
