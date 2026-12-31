@@ -42,6 +42,9 @@ extension WidgetElementLook on WidgetElement {
     WidgetElement.time => 'وقت الأذان',
     WidgetElement.prayers => 'الخمس صلوات',
     WidgetElement.bars => 'الشرايط',
+    WidgetElement.day => 'اليوم',
+    WidgetElement.gregorian => 'التاريخ الميلادي',
+    WidgetElement.hijri => 'التاريخ الهجري',
   };
 }
 

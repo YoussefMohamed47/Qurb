@@ -5,7 +5,13 @@ enum class WidgetStyle { SKY, GLASS, COLOR, TEXT }
 enum class WidgetFont { AMIRI, PLEX }
 
 /** A part of a widget that the user can hide. */
-enum class WidgetElement { NAME, COUNTDOWN, AREA, TIME, PRAYERS, BARS }
+enum class WidgetElement {
+    NAME, COUNTDOWN, AREA, TIME, PRAYERS, BARS, DAY, GREGORIAN, HIJRI;
+
+    companion object {
+        val DATE = setOf(DAY, GREGORIAN, HIJRI)
+    }
+}
 
 /**
  * How one placed widget looks. [backgroundColor] is null for the colour of the prayer on screen.

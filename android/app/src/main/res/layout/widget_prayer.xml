@@ -78,5 +78,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal" />
+
+        <!-- The day with its two dates, drawn in our lettering. The height is also in PrayerViews.kt. -->
+        <ImageView
+            android:id="@+id/date"
+            android:layout_width="match_parent"
+            android:layout_height="22dp"
+            android:paddingTop="4dp"
+            android:scaleType="centerInside"
+            android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>

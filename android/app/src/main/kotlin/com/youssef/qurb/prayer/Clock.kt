@@ -16,6 +16,6 @@ fun clock(at: Instant, zone: ZoneId): String = CLOCK.format(at.atZone(zone))
 fun shortClock(at: Instant, zone: ZoneId): String = SHORT_CLOCK.format(at.atZone(zone))
 
 /** The locale alone does not change the digits. */
-private fun arabic(pattern: String): DateTimeFormatter =
+internal fun arabic(pattern: String): DateTimeFormatter =
     DateTimeFormatter.ofPattern(pattern, Locale.forLanguageTag("ar-EG"))
         .withDecimalStyle(DecimalStyle.STANDARD.withZeroDigit('٠'))

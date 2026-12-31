@@ -7,6 +7,7 @@ import androidx.annotation.ColorRes
 import com.youssef.qurb.R
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.widget.PrayerViews
+import com.youssef.qurb.widget.WidgetElement
 import com.youssef.qurb.widget.WidgetKind
 import com.youssef.qurb.widget.WidgetSettings
 
@@ -31,7 +32,8 @@ class NowBarViews(private val context: Context, private val views: PrayerViews) 
     /** The Now Bar after a tap: the painted sky with the five prayers. */
     fun open(): RemoteViews = RemoteViews(context.packageName, R.layout.now_bar_card).apply {
         removeAllViews(R.id.card)
-        addView(R.id.card, views.of(WidgetKind.FULL, OPEN, WidgetSettings(cornerRadius = OPEN_RADIUS)))
+        val settings = WidgetSettings(cornerRadius = OPEN_RADIUS, hidden = WidgetElement.DATE)
+        addView(R.id.card, views.of(WidgetKind.FULL, OPEN, settings))
     }
 
     private companion object {
