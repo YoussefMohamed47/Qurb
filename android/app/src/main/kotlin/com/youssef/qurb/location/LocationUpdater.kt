@@ -96,7 +96,7 @@ class LocationUpdater(private val context: Context) {
                 },
             )
             answer.get(GEOCODER_TIMEOUT_SECONDS, TimeUnit.SECONDS).firstOrNull()
-                ?.let { it.locality ?: it.subAdminArea ?: it.adminArea }
+                ?.let { areaNameOf(it.subLocality, it.locality, it.subAdminArea, it.adminArea) }
         } catch (_: Exception) {
             null
         }

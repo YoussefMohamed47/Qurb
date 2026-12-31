@@ -29,4 +29,8 @@ class PrayerDisplayTest {
     @Test
     fun `the short clock uses the given time zone and twelve hours`() =
         assertEquals("٢:٠٠", shortClock(adhan, ZoneId.of("Africa/Cairo")))
+
+    @Test
+    fun `the clock marks the afternoon`() =
+        assertEquals("٢:٠٠ م", clock(adhan, ZoneId.of("Africa/Cairo")))
 }

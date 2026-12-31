@@ -10,12 +10,11 @@ import com.youssef.qurb.R
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.StripItem
+import com.youssef.qurb.prayer.clock
 import com.youssef.qurb.prayer.shortClock
 import com.youssef.qurb.schedule.RefreshReceiver
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class NowBarNotifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
@@ -114,12 +113,10 @@ class NowBarNotifier(private val context: Context) {
         manager.createNotificationChannel(channel)
     }
 
-    private fun clock(at: Instant): String = CLOCK.format(at.atZone(ZoneId.systemDefault()))
+    private fun clock(at: Instant): String = clock(at, ZoneId.systemDefault())
 
     private companion object {
         const val CHANNEL_ID = "now_bar"
         const val NOTIFICATION_ID = 1
-        val CLOCK: DateTimeFormatter =
-            DateTimeFormatter.ofPattern("h:mm a", Locale.forLanguageTag("ar-EG"))
     }
 }

@@ -82,7 +82,8 @@ class QurbStore(context: Context) {
         const val LATITUDE = "latitude"
         const val LONGITUDE = "longitude"
         const val AREA_NAME = "area_name"
-        const val AREA_PENDING = "area_name_pending"
+        // A new key, so a name saved before the city was added is looked up again once.
+        const val AREA_PENDING = "area_and_city_pending"
         const val LOCATION_CHECKED_AT = "location_checked_at"
         const val METHOD = "method"
         const val OFFSET = "offset_"
