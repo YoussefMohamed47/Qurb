@@ -6,7 +6,7 @@ A pointer map to find code fast. Update the row when a feature is added or moved
 |---|---|---|---|---|
 | App shell and theme | 1 | `lib/main.dart`, `lib/home_shell.dart` (the bottom bar), `lib/core/` | `MainActivity.kt` | Written |
 | Prayer times and state | 1 | `features/prayer/domain/` (display only) | `prayer/` | Written, unit tested |
-| Now Bar notification | 1 | — | `nowbar/` (Samsung keys only in `SamsungExtras.kt`) | One form, D (ADR-0003). It draws with the widget code: `nowbar/NowBarViews.kt`. The five bars are in `prayer/PrayerStrip.kt`. The closed card was seen on the S25 FE; the rest of its tests are open |
+| Now Bar notification | 1 | — | `nowbar/` (Samsung keys only in `SamsungExtras.kt`) | One form (ADR-0005). `NowBarService` changes the card when the screen goes on or off. It draws with the widget code: `nowbar/NowBarViews.kt`. The five bars are in `prayer/PrayerStrip.kt`. The closed card was seen on the S25 FE; the rest of its tests are open |
 | Day, Gregorian and Hijri date | 2 | `prayer_page.dart`, `settings_page.dart` | `prayer/DayDate.kt`, shown by `widget/PrayerViews.kt` | Written, unit tested. Not seen on a phone |
 | Alarms and receivers | 1 | — | `schedule/` (`PrayerRefresher.refresh` is the one update path) | Written |
 | Location and area name | 1 | — | `location/` | Written |

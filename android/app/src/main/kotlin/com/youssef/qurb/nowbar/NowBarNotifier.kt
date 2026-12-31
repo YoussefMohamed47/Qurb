@@ -4,6 +4,9 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
 import androidx.core.app.NotificationCompat
 import com.youssef.qurb.MainActivity
 import com.youssef.qurb.R
@@ -21,20 +24,52 @@ class NowBarNotifier(private val context: Context) {
     fun post(state: PrayerState, strip: List<StripItem>, views: PrayerViews) {
         if (!manager.areNotificationsEnabled()) return
         createChannel()
-        manager.notify(NOTIFICATION_ID, build(state, strip, views))
+        val builder = builder(state, strip)
+        if (!SamsungExtras.isSamsung) {
+            manager.notify(NOTIFICATION_ID, builder.build())
+            return
+        }
+        val nowBar = NowBarViews(context, views)
+        addPlainCard(builder, views, nowBar)
+        val plain = builder.build()
+        builder.addExtras(SamsungExtras.fullCard(context.getColor(R.color.now_bar_card), nowBar.full()))
+        cards = Cards(plain, full = builder.build())
+        val isOn = context.getSystemService(PowerManager::class.java).isInteractive
+        if (isOn && isFull) show(full = true) else screenChanged(isOn)
+        NowBarService.start(context)
     }
 
-    fun cancel() = manager.cancel(NOTIFICATION_ID)
+    /**
+     * Samsung builds its card again each time the screen goes on, and draws a dark circle over it if the
+     * full card is already there. So the plain card waits while the screen is off, and the full card
+     * covers it a moment after the screen goes on.
+     */
+    fun screenChanged(isOn: Boolean) {
+        handler.removeCallbacksAndMessages(null)
+        show(full = false)
+        // Without the service, nothing would bring the plain card back when the screen goes off.
+        if (isOn) handler.postDelayed({ if (NowBarService.isRunning) show(full = true) }, FULL_CARD_DELAY)
+    }
+
+    private fun show(full: Boolean) {
+        val cards = cards ?: return
+        isFull = full
+        manager.notify(NOTIFICATION_ID, if (full) cards.full else cards.plain)
+    }
+
+    fun cancel() {
+        handler.removeCallbacksAndMessages(null)
+        cards = null
+        isFull = false
+        NowBarService.stop(context)
+        manager.cancel(NOTIFICATION_ID)
+    }
 
     /** The notification as the system holds it now, or null if it is not showing. */
     fun posted(): Notification? =
         manager.activeNotifications.firstOrNull { it.id == NOTIFICATION_ID }?.notification
 
-    private fun build(
-        state: PrayerState,
-        strip: List<StripItem>,
-        prayerViews: PrayerViews,
-    ): Notification {
+    private fun builder(state: PrayerState, strip: List<StripItem>): NotificationCompat.Builder {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_now_bar)
             .setOngoing(true)
@@ -67,21 +102,20 @@ class NowBarNotifier(private val context: Context) {
                 .setShowWhen(false)
                 .setShortCriticalText(state.current.prayer.arabicName)
         }
-        if (SamsungExtras.isSamsung) addSamsungExtras(builder, prayerViews)
-        return builder.build()
+        return builder
     }
 
-    private fun addSamsungExtras(
+    private fun addPlainCard(
         builder: NotificationCompat.Builder,
         prayerViews: PrayerViews,
+        nowBar: NowBarViews,
     ) {
         // The extra opens the Now Bar to any app, but it also draws the Gemini colours around our card.
         if (!SamsungExtras.allAppsAllowed(context)) {
             builder.addExtras(SamsungExtras.automation(context.packageName))
         }
-        val views = NowBarViews(context, prayerViews)
         builder.addExtras(
-            SamsungExtras.customViews(views.color, closed = views.closed(), open = views.open()),
+            SamsungExtras.plainCard(prayerViews.chip(), nowBar.plain(), nowBar.open()),
         )
     }
 
@@ -113,8 +147,20 @@ class NowBarNotifier(private val context: Context) {
 
     private fun clock(at: Instant): String = clock(at, ZoneId.systemDefault())
 
-    private companion object {
-        const val CHANNEL_ID = "now_bar"
+    private class Cards(val plain: Notification, val full: Notification)
+
+    companion object {
+        private const val CHANNEL_ID = "now_bar"
         const val NOTIFICATION_ID = 1
+
+        /** In milliseconds. Samsung's card was ready within 0.2 s on the S25 FE. */
+        private const val FULL_CARD_DELAY = 300L
+
+        private val handler = Handler(Looper.getMainLooper())
+        private var cards: Cards? = null
+        private var isFull = false
+
+        /** The card on the screen now, or null. */
+        val shown: Notification? get() = cards?.let { if (isFull) it.full else it.plain }
     }
 }

@@ -50,6 +50,19 @@ beside it the pill with the name, the countdown, the adhan time and the fill fro
 Not checked: the status bar chip, the Always On Display, light mode, the open card after a tap, and the adhan moment. After the
 other variants were removed, the app was not run again on the phone.
 
+Same phone, same day at 19:40, after a new install: the card in the shade showed the pill with the name, the countdown and the
+adhan time, and the five prayers with their bars and times under it. The closed Now Bar on the lock screen showed only the pill, as before.
+Not checked: the adhan moment in the shade, light mode, and the card in the shade when it is collapsed.
+
+Same phone, same day at 19:48: the status bar chip showed "الفجر" with the countdown, in the colour of the prayer. Before that it
+showed only the moon. Not checked: the chip at the adhan moment, and with many icons in the status bar.
+
+Same phone, same day at 20:39, the full card of ADR-0005, dark mode, while charging: after the screen was off for 4 s (twice) and 9 s, the
+closed Now Bar filled the whole card, with no icon and no dark circle. `am kill` did not end the app while its service ran; without the
+service it did, and the circle came back. The shade showed the name, the countdown and the five bars, without the second bar. In a
+trial build, the circle showed for a moment after the screen was off for 1 s. Not checked: the adhan moment, light mode, the Always On
+Display, the status bar chip with this card, a swipe on the notification, a reboot, a whole day, and the battery.
+
 Seen on another phone, Galaxy A27 (SM-A276B, One UI 9), 2026-12-31: variant B showed a card with the
 countdown, "الظُّهْر" and the adhan time, but under the name "Gemini Intelligence". The system reported it as
 promoted. Which surface the screenshot shows was not confirmed.

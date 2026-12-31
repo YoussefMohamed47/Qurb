@@ -6,4 +6,8 @@
     <color name="asr">#9E500D</color>
     <color name="maghrib">#97304A</color>
     <color name="isha">#2B2A55</color>
+
+    <!-- The closed Now Bar: Samsung's card, and the light that fills it until the adhan. -->
+    <color name="now_bar_card">#12121C</color>
+    <color name="now_bar_fill">#B38A93B5</color>
 </resources>

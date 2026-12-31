@@ -3,9 +3,11 @@ package com.youssef.qurb.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
+import android.graphics.Shader
 import android.graphics.Typeface
 import android.util.SizeF
 import android.util.TypedValue
@@ -25,10 +27,6 @@ class PrayerArt(private val context: Context) {
 
     /** A solid colour for [prayer], from its sky. White text is readable on it. */
     fun color(prayer: Prayer): Int = context.resources.getIntArray(prayer.sky)[1]
-
-    /** Between the dark ground of [prayer] and its [color], for a lighter unfilled part. */
-    fun unfilled(prayer: Prayer): Int =
-        ColorUtils.blendARGB(context.resources.getIntArray(prayer.sky).last(), color(prayer), .5f)
 
     /** The background of the sky style. [size] and [extraGround], room for the date, are in dp. */
     fun background(
@@ -126,6 +124,14 @@ class PrayerArt(private val context: Context) {
     fun fill(color: Int, progress: Int, size: SizeF): Bitmap = draw(size) { paint ->
         paint.color = color
         drawRect(size.width * (100 - progress) / 100, 0f, size.width, size.height, paint)
+    }
+
+    /** Like [fill], but it fades out to the right, where Samsung cuts the closed Now Bar. */
+    fun fadingFill(color: Int, progress: Int, size: SizeF): Bitmap = draw(size) { paint ->
+        val edge = size.width * (100 - progress) / 100
+        val clear = ColorUtils.setAlphaComponent(color, 0)
+        paint.shader = LinearGradient(edge, 0f, size.width, 0f, color, clear, Shader.TileMode.CLAMP)
+        drawRect(edge, 0f, size.width, size.height, paint)
     }
 
     /** The prayer name. All names get the same height, so they share one baseline. */

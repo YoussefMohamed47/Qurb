@@ -43,13 +43,30 @@ class PrayerViews(
         WidgetKind.AYAH -> AyahViews(context, shown, now).of(size, settings)
     }
 
-    /** The pill inside Samsung's own closed card. */
-    fun nowBarPill(size: SizeF, settings: WidgetSettings): RemoteViews =
-        pill(size, settings).apply {
+    /** The name and the countdown on Samsung's own card, without a background. */
+    fun nowBarPlain(size: SizeF, settings: WidgetSettings): RemoteViews =
+        pill(size, settings.copy(style = WidgetStyle.TEXT)).apply {
             val padding = (NOW_BAR_PADDING * context.resources.displayMetrics.density).toInt()
             setViewPadding(R.id.content, padding, 0, padding, 0)
-            setImageViewBitmap(R.id.sky, art.plain(art.unfilled(shown)))
         }
+
+    /** The closed Now Bar over the whole card, which fills from the right until the adhan. */
+    fun nowBarFull(size: SizeF): RemoteViews =
+        RemoteViews(context.packageName, R.layout.now_bar_full).apply {
+            val fill = context.getColor(R.color.now_bar_fill)
+            setImageViewBitmap(R.id.progress, art.fadingFill(fill, progress, size))
+            val textColor = context.getColor(R.color.widget_text)
+            setImageViewBitmap(R.id.title, art.title(shown, WidgetFont.AMIRI, 30f, textColor))
+            setContentDescription(R.id.title, shown.arabicName)
+            setTextViewText(R.id.time, clock(state.shown.at, zone))
+            countdown(visible = true)
+        }
+
+    /** The chip in the status bar: the name with its countdown, on Samsung's own background. */
+    fun chip(): RemoteViews = RemoteViews(context.packageName, R.layout.now_bar_chip).apply {
+        setTextViewText(R.id.name, shown.plainName)
+        countdown(visible = true)
+    }
 
     private fun full(size: SizeF, settings: WidgetSettings): RemoteViews {
         val date = if (size.height < MIN_HEIGHT_WITH_DATE) "" else dateText(settings)
@@ -67,20 +84,25 @@ class PrayerViews(
             styleText(R.id.area, 13f, settings)
             show(R.id.area, WidgetElement.AREA !in settings.hidden)
             show(R.id.strip, WidgetElement.PRAYERS !in settings.hidden)
-            removeAllViews(R.id.strip)
-            for (item in strip) {
-                val column = nameAndTime(R.layout.widget_prayer_item, item, 13f, settings)
-                column.setProgressBar(R.id.bar, 100, item.progress, false)
-                column.show(R.id.bar, WidgetElement.BARS !in settings.hidden)
-                val color =
-                    if (item.prayer == shown) context.getColor(R.color.sun) else settings.textColor
-                column.setColorStateList(
-                    R.id.bar,
-                    "setProgressTintList",
-                    ColorStateList.valueOf(color),
-                )
-                addView(R.id.strip, column)
-            }
+            fillStrip(this, settings)
+        }
+    }
+
+    /** Puts the five prayers, each with its bar and time, in the `strip` of [views]. */
+    fun fillStrip(views: RemoteViews, settings: WidgetSettings) {
+        views.removeAllViews(R.id.strip)
+        for (item in strip) {
+            val column = nameAndTime(R.layout.widget_prayer_item, item, 13f, settings)
+            column.setProgressBar(R.id.bar, 100, item.progress, false)
+            column.show(R.id.bar, WidgetElement.BARS !in settings.hidden)
+            val color =
+                if (item.prayer == shown) context.getColor(R.color.sun) else settings.textColor
+            column.setColorStateList(
+                R.id.bar,
+                "setProgressTintList",
+                ColorStateList.valueOf(color),
+            )
+            views.addView(R.id.strip, column)
         }
     }
 
@@ -139,12 +161,15 @@ class PrayerViews(
         setContentDescription(R.id.title, shown.arabicName)
         show(R.id.title, WidgetElement.NAME !in settings.hidden)
 
-        val counting = state is PrayerState.Countdown
-        val visible = WidgetElement.COUNTDOWN !in settings.hidden
-        show(R.id.countdown, visible && counting)
-        show(R.id.adhan_now, visible && !counting)
         styleText(R.id.countdown, countdownSp, settings)
         styleText(R.id.adhan_now, countdownSp - 2, settings)
+        countdown(visible = WidgetElement.COUNTDOWN !in settings.hidden)
+    }
+
+    private fun RemoteViews.countdown(visible: Boolean) {
+        val counting = state is PrayerState.Countdown
+        show(R.id.countdown, visible && counting)
+        show(R.id.adhan_now, visible && !counting)
         val left = state.next.at.toEpochMilli() - now.toEpochMilli()
         setChronometerCountDown(R.id.countdown, true)
         setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + left, null, counting)
@@ -180,8 +205,8 @@ class PrayerViews(
         /** Also in `widget_prayer.xml`. */
         const val DATE_HEIGHT = 22f
 
-        /** The end of the closed Now Bar without the icon, in dp. The same as in `widget_pill.xml`. */
-        const val NOW_BAR_PADDING = 16f
+        /** The space at both ends of the plain closed Now Bar, in dp. */
+        const val NOW_BAR_PADDING = 4f
 
         /** A lower widget has no room for the date under the five prayers. */
         const val MIN_HEIGHT_WITH_DATE = 150f

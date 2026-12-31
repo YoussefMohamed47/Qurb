@@ -84,5 +84,6 @@ object PrayerRefresher {
     /** Called when the user swipes the notification away. */
     fun hideUntilNextAdhan(context: Context) {
         currentState(context)?.let { QurbStore(context).hiddenUntil = it.next.at }
+        NowBarNotifier(context).cancel()
     }
 }

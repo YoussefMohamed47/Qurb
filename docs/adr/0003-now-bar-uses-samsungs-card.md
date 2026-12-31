@@ -1,6 +1,6 @@
 # ADR-0003: The closed Now Bar is a pill inside Samsung's own card
 
-**Accepted 2026-12-31 by Youssef**, after seeing it on the S25 FE.
+**Superseded 2026-12-31 by [ADR-0005](0005-now-bar-fills-the-whole-card.md).** Accepted the same day by Youssef, after seeing it on the S25 FE.
 
 ## Decision
 

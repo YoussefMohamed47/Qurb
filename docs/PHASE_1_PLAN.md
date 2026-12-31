@@ -87,6 +87,26 @@
 - **The card in the shade cannot have a background on the A27.** Its notification service removes
   `expandedRemoteView` from every app that is not on Samsung's own list (read in `services.jar`, and the key was
   missing from the posted notification). Not checked on the S25 FE.
+  Seen on the S25 FE too, 2026-12-31: `expandedRemoteView` was missing from the posted notification.
+- **The card in the shade draws our closed view** (read in the S25 FE's SystemUI, 2026-12-31): with
+  `chronometerRemoteViewPosition` 1, `chronometerRemoteView` takes the place of the title. The same view goes to the
+  closed Now Bar, which cuts it at 60dp. So `now_bar_content.xml` has the pill in the first 60dp and the five prayers
+  under it, and only the shade shows them. Youssef asked for the name, the time left and the bars there.
+- **The status bar chip** (read in the S25 FE's SystemUI, 2026-12-31): Samsung looks for a countdown inside
+  `chronometerRemoteView`, finds none it can use in our pill, and shows only the icon. So `chipExpandedView` is sent with the
+  name and the countdown. It takes the place of the icon. It can be 120dp wide at most, and the icon comes back when there is no room.
+- **The space at the end of the closed Now Bar** (S25 FE, 2026-12-31) is 21dp, and 12dp before the icon. Samsung's layout
+  leaves 6.6% of the card and a 6dp margin there, and cuts what goes over it. `nowbarRemoteView` reaches further, but with it
+  Samsung draws a dark circle with no icon on top, as in C. So the pill stays as it is.
+  Read again the same day: the dark circle is Samsung's own icon holder. With `nowbarRemoteView` its code hides only the text, and
+  returns before it colours that holder. It is made clear only with the `automation` extra, on the path without a custom view and
+  with the Gemini icon. `nowbarRemoteView` would not fill the card either: its area ends 6.6% before the edge. Only Samsung's own
+  tint (`chipBgColor`) covers the whole card. No public project that was found and could be opened uses `nowbarRemoteView`.
+- **The whole card without the circle** (S25 FE, 2026-12-31): Samsung clears the icon holder while it draws a card with a clear
+  `chipBgColor` and icon. If `nowbarRemoteView` comes after that, on the same card, the holder stays clear. Samsung builds the card
+  again at every waking, so this must be repeated each time. In the full card, `chipBgColor` can be dark without a circle, and
+  `nowbarChronometerPosition` 2 keeps `chronometerRemoteView` out of the closed card while the shade still shows it. Negative margins
+  do not help: Samsung cuts them. Adopted in [ADR-0005](adr/0005-now-bar-fills-the-whole-card.md).
 - **The Gemini colours around the closed Now Bar** are a layer that Samsung draws for any notification with the
   `automation` extra (read in the S25 FE's SystemUI and `com.samsung.android.app.aodservice`, 2026-12-31). SystemUI
   needs that extra only for apps outside Samsung's list, and not at all when "Live notifications for all apps" is on
