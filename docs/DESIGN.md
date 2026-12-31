@@ -1,7 +1,7 @@
 # Design
 
 All planned screens: [Qurb app design](https://claude.ai/artifact/71HaVPbixudZDm8LCQkorT) (private).
-Only the Phase 1 screens and the four prayer widgets are built. The others are drawings until their phase starts.
+Only the Phase 1 screens and the widgets are built. The others are drawings until their phase starts.
 
 **The rule:** the app takes the colour of the next prayer, like the sky at that time.
 
@@ -23,4 +23,4 @@ Only the Phase 1 screens and the four prayer widgets are built. The others are d
 - The sky colours of the widgets are in `res/values/sky.xml`. The skyline is `res/drawable/skyline.xml`.
   The app's home screen has a copy of both, in `prayer_look.dart` and `sky_painter.dart`. Change them together.
 - The closed Now Bar is Samsung's own card: our icon in a circle of the prayer's colour, and a filling pill with our lettering beside it.
-- Quran text gets its own Mushaf font in Phase 4.
+- The ayah widget uses Amiri Bold, always. Quran text gets its own Mushaf font in Phase 4.

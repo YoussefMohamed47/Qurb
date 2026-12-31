@@ -21,7 +21,10 @@ Use these names in code and docs.
 | Hijri date | The calculated Umm al-Qura date. It changes at midnight | `DatePart.HIJRI` |
 | Hijri adjustment | Days, from -2 to 2, added to the calculated Hijri date to match the local moon sighting | `hijriAdjustment` |
 | Widget style | One of sky, glass, one colour, text only | `WidgetStyle` |
-| Widget kind | One of full, ring, pill, list | `WidgetKind` |
+| Widget kind | One of full, ring, pill, list, ayah | `WidgetKind` |
+| Ayah reference | Surah and ayah number, such as 2:152. The code holds these, never the text | `AyahRef` |
+| Hourly dhikr | The normal notification with one dhikr every hour. Not part of the Now Bar | `hourlyDhikr` |
+| Listed | A dhikr whose footnote only points to a book of sound hadiths, without a grading in words | `listed` |
 | Wird | A fixed daily portion of Quran | `wird` |
 | Khatmah | One full reading of the Quran | `khatmah` |
 | Riwayah | A transmitted reading, such as Hafs or Warsh. Ayah numbering can differ | `riwayah` |

@@ -145,6 +145,16 @@ Tests: next-prayer selection, rollover after Isha, the 10-minute adhan state, ti
 - Morning, evening, sleep, after prayer, and the rest of Hisn al-Muslim.
 - A counter per dhikr, with its source and grading shown under it.
 - Now Bar: after the adhan state it can offer "أذكار بعد الصلاة", then morning adhkar after Fajr and evening adhkar after Asr.
+- **Hourly dhikr notification** (asked by Youssef on 2026-12-31): one dhikr every hour, 24 hours a day.
+  - A local notification: made on the phone, with no internet and no server. The adhkar are stored in the app.
+  - The text of the dhikr shows on the lock screen. The phone's own "hide content on the lock screen" setting can still hide it.
+  - A normal notification with its own channel, separate from the Now Bar and never promoted, so it does not compete with it.
+  - Sound or vibration follows the phone: its ringer mode and Do Not Disturb decide, also at night. No sound setting of our own.
+  - A new one replaces the last one, so there is never more than one.
+  - It draws from all the adhkar whose authenticity is established (المُثبتة). One graded weak, or without a grading, is left out.
+  - Native Kotlin. Its alarm is set by the same single reschedule function, so it comes back after a reboot.
+- **Adhkar widget** (asked the same day): a dhikr with its source, for the home screen, and for the lock screen through
+  Good Lock like the other widgets. Resized freely, and it changes by itself and with a tap, like the ayah widget.
 - Ready-made Hisn al-Muslim JSON files are volunteer work. Check them against the book before use.
 
 ## Phase 4: Quran and wird

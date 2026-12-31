@@ -14,8 +14,9 @@ A pointer map to find code fast. Update the row when a feature is added or moved
 | Flutter bridge | 1 | `features/prayer/data/` | `channel/NowBarChannel.kt` | Written |
 | Screens: home, settings, Now Bar status | 1 | `features/prayer/presentation/pages/`, the painted sky in `widgets/sky_painter.dart` | — | Written. The new home screen was not seen on a phone |
 | Widgets | 2 | `features/widgets/` (the settings screen) | `widget/` (`WidgetKind.kt` lists the kinds, `PrayerViews.kt` builds them, `PrayerArt.kt` draws, `PrayerWidgets.kt` fills the placed ones, `WidgetSettings.kt` is the look of one), `channel/WidgetChannel.kt`, `res/values/sky.xml` | 4x2, ring, list and the settings screen seen on the A27. Pill not seen on a phone. Nothing tested on the S25 FE |
-| Adhkar | 3 | — | — | Not started |
-| Quran, wird, tafsir, reciters | 4 | — | — | Not started. The Tanzil files are in `assets/quran/`, checked by `quran/QuranFilesTest.kt` |
+| Ayah widget | 2 | `features/widgets/` (settings), the Tanzil credit in `settings_page.dart` | `quran/` (the list, the choice by time, reading the files), `data/AyahStore.kt`, `widget/AyahViews.kt` | Written, unit tested. Shows no ayah until the list is reviewed (`AyahList.kt`). Not seen on a phone |
+| Adhkar, with the hourly notification and the widget | 3 | — | — | Step 1 of [the plan](PHASE_3_PLAN.md): the text is in `assets/adhkar/hisn.json`, made by `tool/build_hisn.py` and checked by `HisnFileTest.kt` and `hisn_file_test.dart`. Waiting for the review. The app does not use it yet |
+| Quran, wird, tafsir, reciters | 4 | — | — | Not started. The Tanzil files are in `assets/quran/`, checked by `quran/QuranFilesTest.kt`. The ayah widget reads them |
 | Hadith and fasting | 5 | — | — | Not started |
 
 Kotlin paths are under `android/app/src/main/kotlin/com/youssef/qurb/`. Flutter paths are under `lib/`.

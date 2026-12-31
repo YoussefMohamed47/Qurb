@@ -129,3 +129,16 @@ look. Not tested there: a reboot, the phone's widget list.
 | The date shows in the 4x2 widget and on the home screen, and each part can be hidden | | |
 | The Hijri date is right, also after an adjustment | | |
 | The date changes after midnight | | |
+
+## Phase 2, step 5: the ayah widget
+
+| Check | Result | Date and notes |
+|---|---|---|
+| The list was compared with a printed Madinah Mushaf | | |
+| Every mark sits correctly and none is cut, at 4x2 and 2x2 | | |
+| The longest ayah of each size can be read | | |
+| The text grows when the widget is made larger | | |
+| The ayah changes about every 5 minutes, and after the phone wakes | | |
+| A tap shows another ayah, on the home and lock screen, and only on that widget | | |
+| Looks right on the lock screen through LockStar | | |
+| The Tanzil link opens from the settings | | |
