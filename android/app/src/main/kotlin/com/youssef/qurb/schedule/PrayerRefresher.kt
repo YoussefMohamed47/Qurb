@@ -57,7 +57,7 @@ object PrayerRefresher {
         )
         val strip = stripAt(now, times)
         val views = PrayerViews(context, state, strip, now)
-        if (now >= QurbStore(context).hiddenUntil) notifier.post(state, strip)
+        if (now >= QurbStore(context).hiddenUntil) notifier.post(state, strip, views)
         PrayerWidgets.show(context, views)
     }
 

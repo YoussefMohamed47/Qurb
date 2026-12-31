@@ -13,19 +13,20 @@ object SamsungExtras {
     private const val AUTOMATION_PACKAGE = "android.ongoingActivityNoti.automationPackage"
 
     private const val STYLE = "android.ongoingActivityNoti.style"
+
+    /** The card in the shade. One UI 9 removes it unless the app is on Samsung's own list. */
     private const val EXPANDED_VIEW = "android.ongoingActivityNoti.expandedRemoteView"
     private const val NOW_BAR_EXPANDED_VIEW = "android.ongoingActivityNoti.nowbarExpandRemoteView"
-    private const val COUNTDOWN_VIEW = "android.ongoingActivityNoti.chronometerRemoteView"
-    private const val COUNTDOWN_POSITION = "android.ongoingActivityNoti.chronometerRemoteViewPosition"
-    private const val COUNTDOWN_TAG = "android.ongoingActivityNoti.chronometerRemoteViewTag"
-    private const val NOW_BAR_COUNTDOWN_POSITION =
-        "android.ongoingActivityNoti.nowbarChronometerPosition"
+    private const val NOW_BAR_VIEW = "android.ongoingActivityNoti.nowbarRemoteView"
+    private const val NOW_BAR_MAIN_TEXT = "android.ongoingActivityNoti.nowbarPrimaryInfo"
+    private const val NOW_BAR_SUB_TEXT = "android.ongoingActivityNoti.nowbarSecondaryInfo"
+    private const val CHIP_COLOR = "android.ongoingActivityNoti.chipBgColor"
+
+    /** A zero-width space. An empty text makes Samsung use the title of the notification instead. */
+    private const val INVISIBLE = "\u200B"
 
     /** The only style value known to be accepted. */
     private const val CARD_STYLE = 1
-
-    /** The countdown takes the place of the main text. */
-    private const val MAIN_TEXT = 1
 
     val isSamsung: Boolean get() = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
@@ -34,16 +35,17 @@ object SamsungExtras {
         putString(AUTOMATION_PACKAGE, packageName)
     }
 
-    /** [countdown] is null while there is nothing to count down to. */
-    fun customViews(strip: RemoteViews, countdown: RemoteViews?): Bundle = Bundle().apply {
+    /**
+     * [closed] has its own text and countdown, but the Now Bar also draws Samsung's two lines on top
+     * of it. So those lines are sent as invisible, and Samsung's `chronometerRemoteView` is not sent.
+     */
+    fun customViews(color: Int, closed: RemoteViews, open: RemoteViews): Bundle = Bundle().apply {
         putInt(STYLE, CARD_STYLE)
-        putParcelable(EXPANDED_VIEW, strip)
-        putParcelable(NOW_BAR_EXPANDED_VIEW, strip)
-        if (countdown != null) {
-            putParcelable(COUNTDOWN_VIEW, countdown)
-            putInt(COUNTDOWN_POSITION, MAIN_TEXT)
-            putInt(NOW_BAR_COUNTDOWN_POSITION, MAIN_TEXT)
-            putString(COUNTDOWN_TAG, "countdown")
-        }
+        putInt(CHIP_COLOR, color)
+        putParcelable(NOW_BAR_VIEW, closed)
+        putString(NOW_BAR_MAIN_TEXT, INVISIBLE)
+        putString(NOW_BAR_SUB_TEXT, INVISIBLE)
+        putParcelable(EXPANDED_VIEW, open)
+        putParcelable(NOW_BAR_EXPANDED_VIEW, open)
     }
 }

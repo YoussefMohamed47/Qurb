@@ -8,6 +8,6 @@ enum class NowBarVariant {
     /** B: variant A plus Samsung's automation extra. */
     AUTOMATION,
 
-    /** C: variant B plus Samsung's custom views: five columns with names, bars and times. */
+    /** C: variant B plus Samsung's custom views: the painted sky and the five prayers. */
     CUSTOM,
 }

@@ -11,18 +11,18 @@ import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.StripItem
 import com.youssef.qurb.prayer.clock
-import com.youssef.qurb.prayer.shortClock
 import com.youssef.qurb.schedule.RefreshReceiver
+import com.youssef.qurb.widget.PrayerViews
 import java.time.Instant
 import java.time.ZoneId
 
 class NowBarNotifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
 
-    fun post(state: PrayerState, strip: List<StripItem>) {
+    fun post(state: PrayerState, strip: List<StripItem>, views: PrayerViews) {
         if (!manager.areNotificationsEnabled()) return
         createChannel()
-        manager.notify(NOTIFICATION_ID, build(state, strip))
+        manager.notify(NOTIFICATION_ID, build(state, strip, views))
     }
 
     fun cancel() = manager.cancel(NOTIFICATION_ID)
@@ -31,7 +31,11 @@ class NowBarNotifier(private val context: Context) {
     fun posted(): Notification? =
         manager.activeNotifications.firstOrNull { it.id == NOTIFICATION_ID }?.notification
 
-    private fun build(state: PrayerState, strip: List<StripItem>): Notification {
+    private fun build(
+        state: PrayerState,
+        strip: List<StripItem>,
+        prayerViews: PrayerViews,
+    ): Notification {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_now_bar)
             .setOngoing(true)
@@ -64,25 +68,24 @@ class NowBarNotifier(private val context: Context) {
                 .setShowWhen(false)
                 .setShortCriticalText(state.current.prayer.arabicName)
         }
-        if (SamsungExtras.isSamsung) addSamsungExtras(builder, state, strip)
+        if (SamsungExtras.isSamsung) addSamsungExtras(builder, prayerViews)
         return builder.build()
     }
 
     private fun addSamsungExtras(
         builder: NotificationCompat.Builder,
-        state: PrayerState,
-        strip: List<StripItem>,
+        prayerViews: PrayerViews,
     ) {
         val variant = QurbStore(context).variant
         if (variant == NowBarVariant.OFFICIAL) return
         builder.addExtras(SamsungExtras.automation(context.packageName))
         if (variant != NowBarVariant.CUSTOM) return
-        val views = PrayerStripViews(context)
+        val views = NowBarViews(context, prayerViews)
         builder.addExtras(
             SamsungExtras.customViews(
-                strip = views.strip(strip) { shortClock(it, ZoneId.systemDefault()) },
-                countdown = (state as? PrayerState.Countdown)
-                    ?.let { views.countdown(it.next, Instant.now()) },
+                color = views.color,
+                closed = views.closed(),
+                open = views.open(),
             ),
         )
     }
