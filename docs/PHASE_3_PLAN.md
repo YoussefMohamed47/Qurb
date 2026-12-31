@@ -47,8 +47,8 @@ counts, and only some of the adhkar. It stays the source for Phase 5, and can he
 - A checksum test, as for the Quran files.
 - **Grading** has four values in the file, and the weakest footnote decides:
   - `sahihayn` (126): the source is al-Bukhari's or Muslim's Sahih;
-  - `graded` (68): the footnote says that it was graded sahih or hasan;
-  - `listed` (58): the footnote only points to a book such as Sahih al-Tirmidhi by al-Albani;
+  - `graded` (69): the footnote says that it was graded sahih or hasan;
+  - `listed` (57): the footnote only points to a book such as Sahih al-Tirmidhi by al-Albani;
   - `none` (15): no grading. No footnote calls a dhikr weak.
 - "Established" means `sahihayn` or `graded`. Whether `listed` counts too is decision 5.
 - The screens show the footnote as printed. Where it has no grading, they say so. The hourly notification and the widget use only "established".
@@ -107,6 +107,6 @@ Each step ends with a **stop** for Youssef.
 4. **Start the code before the S25 FE tests?** Recommended: step 1 only, since it has nothing to test on the phone.
 5. **Do the `listed` adhkar count as established?** Those books hold what al-Albani judged sound, but the footnote does not say it in words.
    Until Youssef decides, they do not.
-6. **Which text where the two editions differ?** See the table in [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md).
+6. **What does the app show for the two misprints of the book**, in adhkar 20 and 21? See [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md).
 
-Decisions 1 to 4 were taken as recommended.
+Decisions 1 to 4 were taken as recommended. Where the two editions differ, the file follows the 42nd (ADR-0004).

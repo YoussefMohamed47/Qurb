@@ -3,7 +3,8 @@
 
 Usage: python3 -I tool/build_hisn.py FOLDER
 FOLDER holds the pages as 1.html to 151.html. The text is copied as it is: only the page breaks are joined, and
-each footnote mark becomes ⟦n⟧, with n counted inside its own dhikr. See docs/PHASE_3_PLAN.md.
+each footnote mark becomes ⟦n⟧, with n counted inside its own dhikr. Only the adhkar in EDITION_42 differ from
+Shamela. See docs/adr/0004-hisn-al-muslim-text.md.
 """
 import html
 import json
@@ -19,7 +20,7 @@ DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
 # dhikr, or that is told inside a hadith, stays in the text, and the count is 1.
 COUNTS = {
     33: 3, 41: 3, 72: 10, 76: 3, 80: 4, 82: 3, 83: 7, 86: 3, 87: 3, 91: 100, 92: 10, 93: 100, 94: 3,
-    96: 100, 97: 3, 98: 10, 99: 3, 130: 3, 148: 7,
+    96: 100, 97: 3, 98: 10, 99: 3, 104: 3, 130: 3, 148: 7,
 }
 
 # The Quran inside a dhikr, as [surah, first ayah, last ayah]. "part" means that only a part is said.
@@ -29,6 +30,44 @@ QURAN = {
     74: [[3, 159, 159, "part"]], 75: [[2, 255, 255]], 76: LAST_THREE, 99: LAST_THREE,
     100: [[2, 255, 255]], 101: [[2, 285, 286]], 135: [[57, 3, 3]], 206: [[43, 13, 14, "part"]],
     207: [[43, 13, 14, "part"]], 235: [[2, 201, 201, "part"]], 236: [[2, 158, 158, "part"]],
+}
+
+# Where the 42nd edition differs, copied from its printed pages exactly as they are, misprints included:
+# id: (changes in the text, changes in the notes, new notes by their place). Never add one without the page.
+EDITION_42 = {
+    18: (  # Page 21.
+        [("((بِسْمِ اللَّهِ وَلَجْنَا", "((اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ الْمَوْلَجِ وَخَيْرَ المَخْرَجِ، بِسْمِ اللَّهِ وَلَجْنَا")],
+        [("٤/ ٣٢٥، ٥٠٩٦", "٤/ ٣٢٥، برقم ٥٠٩٦")],
+        {},
+    ),
+    20: (  # Page 24.
+        [
+            ("⟦5⟧", "⟦6⟧"),
+            ("((اللَّهُمَّ افْتَحْ لِي", "((اللَّهُمَّ [أَغْفِرْ لِي ذَنوبي وَ] ⟦5⟧ افْتَحْ لِي"),
+        ],
+        [("ص ٦٠٧", "ص ٧٠٦")],
+        {5: "ابن ماجه برقم ٧٧١، وصححه الألباني في صحيح ابن ماجه ١/ ١٢٨."},
+    ),
+    21: (  # Page 24.
+        [
+            ("⟦2⟧", "⟦3⟧"),
+            ("بِسْمِ اللَّهِ وَالصّلَاةُ", "بِسْمِ اللَّهِ، وَالصَّلَاةُ"),
+            (
+                "رَسُولِ اللَّهِ، اللَّهُمَّ إِنِّي",
+                "رَسُولِ اللَّهِ، [اللَّهُمَّ اغْفِرْ لِي ذَنُوبِي] ⟦2⟧، اللَّهُمَّ إِنِّي",
+            ),
+            ("فَضْلِك،", "فَضْلِكَ،"),
+        ],
+        [],
+        {2: "ابن ماجه، برقم ٧٧١، وصححه الألباني في صحيح ابن ماجه، ١/ ١٢٨."},
+    ),
+    104: (  # Page 73.
+        [("عِبَادَكَ)) ⟦2⟧", "عِبَادَكَ)) (ثلاثَ مِرَار) ⟦2⟧")],
+        [("برقم ٣٣٩٨، وانظر", "برقم ٣٣٩٨، وصححه لغيره محققو المسند، ٤٤/ ٦٥، برقم ٢٦٤٦٤، وانظر")],
+        {},
+    ),
+    159: ([("فِي حَسَنَاتِهِ", "فِي إِحْسَانِهِ")], [], {}),  # Page 100.
+    229: ([("بِاللَّهِ مِنْهُنَّ؛", "بِاللَّهِ مِنَ الشَّيطَانِ؛")], [], {}),  # Page 132.
 }
 
 SOURCE = re.compile(
@@ -99,6 +138,19 @@ def read_page(path):
     return page, text, notes
 
 
+def follow_edition_42(dhikr):
+    """Each change must fit exactly once, so a change in the source is noticed."""
+    in_text, in_notes, new_notes = EDITION_42[dhikr["id"]]
+    for old, new in in_text:
+        assert dhikr["text"].count(old) == 1, f"{dhikr['id']}: {old}"
+        dhikr["text"] = dhikr["text"].replace(old, new)
+    for old, new in in_notes:
+        assert sum(note.count(old) for note in dhikr["notes"]) == 1, f"{dhikr['id']}: {old}"
+        dhikr["notes"] = [note.replace(old, new) for note in dhikr["notes"]]
+    for place, note in new_notes.items():
+        dhikr["notes"].insert(place - 1, note)
+
+
 def build(folder):
     chapters, adhkar, notes, current = [], [], {}, None
     for index in range(1, LAST_ID + 1):
@@ -132,6 +184,8 @@ def build(folder):
         entry["text"] = entry["text"].strip()
         entry["notes"] = [notes.pop((int(page), int(mark))) for page, mark in found]
     for dhikr in adhkar:
+        if dhikr["id"] in EDITION_42:
+            follow_edition_42(dhikr)
         # Its place in the chapter, which the screen shows by itself. It stays where it counts parts of one dhikr.
         if not re.search(r"[\n ]\([٠-٩]+\) \(\(", dhikr["text"]):
             dhikr["text"] = re.sub(r"^\([٠-٩]+\) ", "", dhikr["text"])
@@ -150,6 +204,7 @@ def build(folder):
         "author": "د. سعيد بن علي بن وهف القحطاني",
         "publisher": "مطبعة سفير، الرياض",
         "textFrom": "https://shamela.ws/book/31307",
+        "edition42": sorted(EDITION_42),
         "chapters": chapters,
     }
 

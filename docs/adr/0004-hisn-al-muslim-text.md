@@ -5,7 +5,8 @@
 ## Decision
 
 The adhkar, their sources and their gradings come from Hisn al-Muslim by Said al-Qahtani. The text is copied by
-`tool/build_hisn.py` from [Shamela](https://shamela.ws/book/31307) into `assets/adhkar/hisn.json`, whole and unchanged. A checksum
+`tool/build_hisn.py` from [Shamela](https://shamela.ws/book/31307) into `assets/adhkar/hisn.json`. Where it was found to differ from the 42nd edition,
+the file follows the 42nd: six adhkar, kept in `EDITION_42` in the script and copied from the scanned pages as printed. A checksum
 test fails if it changes. No chapter shows in the app before Youssef has compared it with the book.
 
 ## Why
@@ -19,6 +20,7 @@ test fails if it changes. No chapter shows in the app before Youssef has compare
 ## Consequences
 
 - The app names the book and its author, and shows "وقف لله تعالى".
-- Shamela does not name its edition. Its text differs from the 42nd in at least six adhkar, listed in
-  [ADHKAR_REVIEW.md](../ADHKAR_REVIEW.md). Which text to follow there is still open.
+- Shamela does not name its edition. The words were compared with the 42nd, but not the vowel marks or the footnotes, so more differences
+  can turn up in the review: [ADHKAR_REVIEW.md](../ADHKAR_REVIEW.md).
+- Youssef chose the 42nd for these six because its number and date are known, it carries the permission, and it is the fuller one.
 - `grading` in the file is worked out from the words of the footnote by the script. It is not a scholar's judgement.

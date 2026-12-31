@@ -44,5 +44,5 @@ flutter run
 ## Sources
 
 - Quran text: [Tanzil Project](https://tanzil.net), CC BY 3.0, unchanged.
-- Adhkar: حصن المسلم, د. سعيد بن علي بن وهف القحطاني, unchanged, copied from [Shamela](https://shamela.ws/book/31307). وقف لله تعالى.
+- Adhkar: حصن المسلم, د. سعيد بن علي بن وهف القحطاني, copied from [Shamela](https://shamela.ws/book/31307), with six adhkar from the 42nd edition. وقف لله تعالى.
 - Fonts: Amiri and IBM Plex Sans Arabic, SIL Open Font License.
