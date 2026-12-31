@@ -14,8 +14,11 @@ class StatusView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<NowBarCubit, NowBarState>(
+      // Only a new failure: the last one stays in the state while the app looks for the place.
       listenWhen: (previous, current) =>
-          current.failure != null && current.status != null,
+          current.failure != null &&
+          current.failure != previous.failure &&
+          current.status != null,
       listener: (context, _) =>
           Toast.of(context).error('ماقدرناش ننفذ ده. جرّب تاني.'),
       builder: (context, state) {

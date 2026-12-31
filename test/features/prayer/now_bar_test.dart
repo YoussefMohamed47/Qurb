@@ -20,6 +20,7 @@ import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
 import 'package:qurb/features/prayer/presentation/pages/now_bar_status_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/settings_page.dart';
+import 'package:qurb/features/prayer/presentation/widgets/status_view.dart';
 
 class _MockRepository extends Mock implements NowBarRepository {}
 
@@ -397,6 +398,62 @@ void main() {
     await tester.tap(find.text('الإشعار متبعت'));
     await tester.pump();
     verify(repository.showAgain).called(1);
+  });
+
+  group('after a command that failed', () {
+    final message = find.textContaining('ماقدرناش ننفذ ده');
+
+    Future<NowBarCubit> failOnce(WidgetTester tester) async {
+      final repository = _MockRepository();
+      when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+      when(
+        repository.getStatus,
+      ).thenAnswer((_) async => Right(statusFromMap(nativeStatus())));
+      when(
+        repository.showAgain,
+      ).thenAnswer((_) async => Left(NativeFailure('now_bar')));
+      // Still looking for the place.
+      when(
+        repository.checkLocation,
+      ).thenAnswer((_) => Completer<Either<Failure, bool>>().future);
+      final cubit = buildCubit(repository);
+      addTearDown(cubit.close);
+      await cubit.load();
+      await tester.pumpWidget(
+        BlocProvider.value(
+          value: cubit,
+          child: MaterialApp(
+            home: StatusView(builder: (_, _) => const SizedBox()),
+          ),
+        ),
+      );
+      await cubit.showAgain();
+      await tester.pump();
+      expect(message, findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(message, findsNothing);
+      return cubit;
+    }
+
+    testWidgets('looking for the place does not show the error again', (
+      tester,
+    ) async {
+      final cubit = await failOnce(tester);
+      unawaited(cubit.locate());
+      await tester.pump();
+      await tester.pump();
+      expect(message, findsNothing);
+    });
+
+    testWidgets('a second failure shows the error again', (tester) async {
+      final cubit = await failOnce(tester);
+      await cubit.showAgain();
+      await tester.pump();
+      expect(message, findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+    });
   });
 
   testWidgets('the settings start with sunrise and Duha off', (tester) async {
