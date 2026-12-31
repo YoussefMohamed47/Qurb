@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qurb/core/format/arabic_format.dart';
 import 'package:qurb/core/routing/routes.dart';
 import 'package:qurb/core/theme/app_theme.dart';
+import 'package:qurb/core/widgets/toast.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/prayer_look.dart';
@@ -103,11 +104,9 @@ class SettingsPage extends StatelessWidget {
   }
 
   Future<void> _openQuranSource(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final toast = Toast.of(context);
     if (await context.read<NowBarCubit>().openQuranSource()) return;
-    messenger.showSnackBar(
-      const SnackBar(content: Text('ماقدرناش نفتح الموقع.')),
-    );
+    toast.error('ماقدرناش نفتح الموقع.');
   }
 
   Future<void> _pickMethod(BuildContext context, NowBarStatus status) async {

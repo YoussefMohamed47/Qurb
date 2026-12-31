@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:qurb/core/widgets/toast.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
@@ -15,9 +16,8 @@ class StatusView extends StatelessWidget {
     return BlocConsumer<NowBarCubit, NowBarState>(
       listenWhen: (previous, current) =>
           current.failure != null && current.status != null,
-      listener: (context, _) => ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('ماقدرناش ننفذ ده. جرّب تاني.')),
-      ),
+      listener: (context, _) =>
+          Toast.of(context).error('ماقدرناش ننفذ ده. جرّب تاني.'),
       builder: (context, state) {
         final status = state.status;
         if (status != null) return builder(context, status);

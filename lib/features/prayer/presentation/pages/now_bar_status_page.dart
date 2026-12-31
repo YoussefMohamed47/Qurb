@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qurb/core/theme/app_theme.dart';
+import 'package:qurb/core/widgets/toast.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/widgets/access_list.dart';
@@ -108,12 +109,10 @@ class NowBarStatusPage extends StatelessWidget {
   }
 
   Future<void> _openPromotionSettings(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final toast = Toast.of(context);
     final opened = await context.read<NowBarCubit>().openPromotionSettings();
     if (!opened) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('الشاشة دي مش موجودة على الموبايل ده.')),
-      );
+      toast.error('الشاشة دي مش موجودة على الموبايل ده.');
     }
   }
 }

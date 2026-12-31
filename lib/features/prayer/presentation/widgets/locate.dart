@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:qurb/core/widgets/toast.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
 
@@ -25,7 +26,7 @@ class LocateButton extends StatelessWidget {
 
 /// Looks for the place, or asks for what blocks it, and says how it ended.
 Future<void> locate(BuildContext context) async {
-  final messenger = ScaffoldMessenger.of(context);
+  final toast = Toast.of(context);
   final result = await context.read<NowBarCubit>().locate();
   final message = switch (result) {
     LocateResult.asked => null,
@@ -35,7 +36,6 @@ Future<void> locate(BuildContext context) async {
     LocateResult.failed =>
       'حصلت مشكلة في التطبيق نفسه، مش في مكانك. اقفله وشغّله من جديد.',
   };
-  if (message != null) {
-    messenger.showSnackBar(SnackBar(content: Text(message)));
-  }
+  if (message == null) return;
+  result == LocateResult.found ? toast.success(message) : toast.error(message);
 }

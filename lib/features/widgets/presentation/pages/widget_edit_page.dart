@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qurb/core/format/arabic_format.dart';
 import 'package:qurb/core/theme/app_theme.dart';
+import 'package:qurb/core/widgets/toast.dart';
 import 'package:qurb/features/widgets/domain/widget_settings.dart';
 import 'package:qurb/features/widgets/presentation/cubit/widget_edit_cubit.dart';
 import 'package:qurb/features/widgets/presentation/cubit/widget_edit_state.dart';
@@ -209,11 +210,9 @@ class _Editor extends StatelessWidget {
   }
 
   Future<void> _save(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final toast = Toast.of(context);
     final isSaved = await context.read<WidgetEditCubit>().save();
-    messenger.showSnackBar(
-      SnackBar(content: Text(isSaved ? 'اتحفظ' : 'ماقدرناش نحفظ. جرّب تاني.')),
-    );
+    isSaved ? toast.success('اتحفظ') : toast.error('ماقدرناش نحفظ. جرّب تاني.');
   }
 }
 
