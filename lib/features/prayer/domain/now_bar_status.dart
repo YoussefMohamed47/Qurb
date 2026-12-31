@@ -4,9 +4,6 @@ part 'now_bar_status.freezed.dart';
 
 enum Prayer { fajr, dhuhr, asr, maghrib, isha }
 
-/// The notification types compared in Phase 1.
-enum NowBarVariant { official, automation, custom }
-
 /// A part of the date that can be hidden.
 enum DatePart { day, gregorian, hijri }
 
@@ -63,7 +60,6 @@ abstract class NowBarStatus with _$NowBarStatus {
     required String method,
     required List<String> methods,
     required Map<Prayer, int> offsets,
-    required NowBarVariant variant,
     required bool canPostPromoted,
     required bool isPosted,
     required bool hasPromotable,

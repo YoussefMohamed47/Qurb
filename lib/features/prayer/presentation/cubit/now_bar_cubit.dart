@@ -14,7 +14,7 @@ class NowBarCubit extends Cubit<NowBarState> {
   NowBarCubit({
     required this._getStatus,
     required WatchNowBarChangesUseCase watchChanges,
-    required this._setVariant,
+    required this._showAgain,
     required this._setMethod,
     required this._setOffset,
     required this._setHijriAdjustment,
@@ -27,7 +27,7 @@ class NowBarCubit extends Cubit<NowBarState> {
   }
 
   final GetNowBarStatusUseCase _getStatus;
-  final SetVariantUseCase _setVariant;
+  final ShowAgainUseCase _showAgain;
   final SetMethodUseCase _setMethod;
   final SetOffsetUseCase _setOffset;
   final SetHijriAdjustmentUseCase _setHijriAdjustment;
@@ -48,8 +48,7 @@ class NowBarCubit extends Cubit<NowBarState> {
     );
   }
 
-  Future<void> selectVariant(NowBarVariant variant) =>
-      _run(() => _setVariant(variant));
+  Future<void> showAgain() => _run(_showAgain.call);
 
   Future<void> selectMethod(String method) => _run(() => _setMethod(method));
 

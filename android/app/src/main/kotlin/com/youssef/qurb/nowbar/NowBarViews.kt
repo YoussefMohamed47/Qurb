@@ -21,13 +21,16 @@ val Prayer.color: Int
         Prayer.ISHA -> R.color.isha
     }
 
-/** The custom views of variant C, drawn like the widgets. Sizes were measured on a Galaxy A27. */
+/** The custom views of the Now Bar, drawn like the widgets. The open size was measured on a Galaxy A27. */
 class NowBarViews(private val context: Context, private val views: PrayerViews) {
     val color: Int get() = views.color
 
-    /** The Now Bar before a tap: the name and the countdown on a background that fills. */
-    fun closed(): RemoteViews =
-        views.of(WidgetKind.PILL, CLOSED, WidgetSettings(fontPercent = 65, cornerRadius = 30))
+    /** The Now Bar before a tap: the filling pill beside the icon, inside Samsung's own card. */
+    fun closed(): RemoteViews = RemoteViews(context.packageName, R.layout.now_bar_content).apply {
+        removeAllViews(R.id.card)
+        val settings = WidgetSettings(fontPercent = 65, cornerRadius = 24)
+        addView(R.id.card, views.nowBarPill(CLOSED, settings))
+    }
 
     /** The Now Bar after a tap: the painted sky with the five prayers. */
     fun open(): RemoteViews = RemoteViews(context.packageName, R.layout.now_bar_card).apply {
@@ -40,7 +43,11 @@ class NowBarViews(private val context: Context, private val views: PrayerViews) 
         /** The radius of Samsung's own card. Samsung does not cut our corners. */
         const val OPEN_RADIUS = 36
 
-        val CLOSED = SizeF(225f, 59f)
+        /**
+         * Measured on the S25 FE. Samsung gives 60dp of height, and `now_bar_content.xml` leaves 6dp
+         * above and below.
+         */
+        val CLOSED = SizeF(154f, 48f)
 
         /** The height is also in `now_bar_card.xml`. */
         val OPEN = SizeF(340f, 160f)

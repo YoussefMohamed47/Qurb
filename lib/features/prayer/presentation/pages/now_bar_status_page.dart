@@ -7,46 +7,22 @@ import 'package:qurb/features/prayer/presentation/widgets/access_list.dart';
 import 'package:qurb/features/prayer/presentation/widgets/locate.dart';
 import 'package:qurb/features/prayer/presentation/widgets/status_view.dart';
 
-class NowBarTestPage extends StatelessWidget {
-  const NowBarTestPage({super.key});
+class NowBarStatusPage extends StatelessWidget {
+  const NowBarStatusPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('تجربة الـNow Bar')),
+      appBar: AppBar(title: const Text('حالة الـNow Bar')),
       body: StatusView(
         builder: (context, status) => ListView(
           padding: pagePadding(context),
           children: [
-            _VariantButton(
-              letter: 'A',
-              title: 'رسمي',
-              detail: 'Live Update من غير إضافات سامسونج',
-              variant: NowBarVariant.official,
-              selected: status.variant,
-            ),
-            const SizedBox(height: 10),
-            _VariantButton(
-              letter: 'B',
-              title: 'رسمي + automation',
-              detail: 'الأقرب إنه يشتغل على One UI 9',
-              variant: NowBarVariant.automation,
-              selected: status.variant,
-            ),
-            const SizedBox(height: 10),
-            _VariantButton(
-              letter: 'C',
-              title: 'الخمس صلوات',
-              detail: 'الاسم والشريط والميعاد. تجربة أولى',
-              variant: NowBarVariant.custom,
-              selected: status.variant,
-            ),
-            const SizedBox(height: 16),
             Card(child: Column(children: _checks(context, status))),
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 16),
               child: Text(
-                'اختار نوع، واقفل الشاشة وبص على الـNow Bar وشاشة القفل والإشعارات. '
+                'اقفل الشاشة وبص على الـNow Bar وشاشة القفل والإشعارات. '
                 'ممكن مايظهرش طول ما التطبيق مفتوح.',
                 style: TextStyle(color: AppColors.muted, fontSize: 15),
               ),
@@ -92,7 +68,7 @@ class NowBarTestPage extends StatelessWidget {
       ),
       NotPostedReason.dismissed => (
         'الإشعار اتمسح. دوس عشان يظهر تاني.',
-        () => cubit.selectVariant(status.variant),
+        cubit.showAgain,
       ),
     };
     void openSettings() => _openPromotionSettings(context);
@@ -112,7 +88,7 @@ class NowBarTestPage extends StatelessWidget {
       _Check(
         'الإشعار مستوفي الشروط',
         passed: status.hasPromotable,
-        reason: whyNotPosted ?? 'النظام رفض شكل الإشعار. جرّب النوع التاني.',
+        reason: whyNotPosted ?? 'النظام رفض شكل الإشعار.',
         onFix: fixPosting,
       ),
       _Check(
@@ -139,56 +115,6 @@ class NowBarTestPage extends StatelessWidget {
         const SnackBar(content: Text('الشاشة دي مش موجودة على الموبايل ده.')),
       );
     }
-  }
-}
-
-class _VariantButton extends StatelessWidget {
-  const _VariantButton({
-    required this.letter,
-    required this.title,
-    required this.detail,
-    required this.variant,
-    required this.selected,
-  });
-
-  final String letter;
-  final String title;
-  final String detail;
-  final NowBarVariant variant;
-  final NowBarVariant selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
-    final isSelected = variant == selected;
-    return Semantics(
-      selected: isSelected,
-      child: Card(
-        color: isSelected
-            ? Color.lerp(Colors.white, accent, .12)
-            : Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: isSelected ? accent : AppColors.line,
-            width: 2,
-          ),
-        ),
-        child: ListTile(
-          leading: CircleAvatar(
-            backgroundColor: isSelected ? accent : AppColors.line,
-            foregroundColor: isSelected ? Colors.white : AppColors.ink,
-            child: Text(letter),
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(detail),
-          onTap: () => context.read<NowBarCubit>().selectVariant(variant),
-        ),
-      ),
-    );
   }
 }
 

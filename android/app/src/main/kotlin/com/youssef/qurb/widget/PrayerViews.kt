@@ -19,7 +19,7 @@ import com.youssef.qurb.prayer.shortClock
 import java.time.Instant
 import java.time.ZoneId
 
-/** Draws one moment for the widgets and for variant C of the Now Bar. */
+/** Draws one moment for the widgets and for the Now Bar. */
 class PrayerViews(
     private val context: Context,
     private val state: PrayerState,
@@ -40,6 +40,14 @@ class PrayerViews(
         WidgetKind.PILL -> pill(size, settings)
         WidgetKind.LIST -> list(size, settings)
     }
+
+    /** The pill inside Samsung's own closed card. */
+    fun nowBarPill(size: SizeF, settings: WidgetSettings): RemoteViews =
+        pill(size, settings).apply {
+            val padding = (NOW_BAR_PADDING * context.resources.displayMetrics.density).toInt()
+            setViewPadding(R.id.content, padding, 0, padding, 0)
+            setImageViewBitmap(R.id.sky, art.plain(art.unfilled(shown)))
+        }
 
     private fun full(size: SizeF, settings: WidgetSettings): RemoteViews {
         val date = if (size.height < MIN_HEIGHT_WITH_DATE) "" else dateText(settings)
@@ -200,6 +208,9 @@ class PrayerViews(
     private companion object {
         /** Also in `widget_prayer.xml`. */
         const val DATE_HEIGHT = 22f
+
+        /** The end of the closed Now Bar without the icon, in dp. The same as in `widget_pill.xml`. */
+        const val NOW_BAR_PADDING = 16f
 
         /** A lower widget has no room for the date under the five prayers. */
         const val MIN_HEIGHT_WITH_DATE = 150f

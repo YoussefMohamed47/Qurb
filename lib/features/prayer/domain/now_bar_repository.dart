@@ -7,7 +7,10 @@ abstract class NowBarRepository {
   Stream<void> get changes;
 
   Future<Either<Failure, NowBarStatus>> getStatus();
-  Future<Either<Failure, Unit>> setVariant(NowBarVariant variant);
+
+  /// Brings back a notification that was swiped away.
+  Future<Either<Failure, Unit>> showAgain();
+
   Future<Either<Failure, Unit>> setMethod(String method);
   Future<Either<Failure, Unit>> setOffset(Prayer prayer, int minutes);
   Future<Either<Failure, Unit>> setHijriAdjustment(int days);

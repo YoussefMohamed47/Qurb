@@ -18,7 +18,6 @@ import com.batoulapps.adhan2.CalculationMethod
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.location.LocationUpdater
 import com.youssef.qurb.nowbar.NowBarNotifier
-import com.youssef.qurb.nowbar.NowBarVariant
 import com.youssef.qurb.prayer.DatePart
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerState
@@ -57,8 +56,7 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
         try {
             when (call.method) {
                 "getStatus" -> result.success(status())
-                "setVariant" -> {
-                    store.variant = NowBarVariant.valueOf(call.arguments as String)
+                "showAgain" -> {
                     PrayerRefresher.showAgain(activity)
                     result.success(null)
                 }
@@ -179,7 +177,6 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
             // OTHER has no angles of its own.
             "methods" to CalculationMethod.entries.filter { it != CalculationMethod.OTHER }.map { it.name },
             "offsets" to Prayer.entries.associate { it.name to store.offset(it) },
-            "variant" to store.variant.name,
             "canPostPromoted" to notifications.canPostPromotedNotifications(),
             "isPosted" to (posted != null),
             "hasPromotable" to (posted?.hasPromotableCharacteristics() == true),

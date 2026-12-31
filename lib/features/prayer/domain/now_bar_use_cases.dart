@@ -17,12 +17,11 @@ class WatchNowBarChangesUseCase {
   Stream<void> call() => _repository.changes;
 }
 
-class SetVariantUseCase {
-  const SetVariantUseCase(this._repository);
+class ShowAgainUseCase {
+  const ShowAgainUseCase(this._repository);
   final NowBarRepository _repository;
 
-  Future<Either<Failure, Unit>> call(NowBarVariant variant) =>
-      _repository.setVariant(variant);
+  Future<Either<Failure, Unit>> call() => _repository.showAgain();
 }
 
 class SetMethodUseCase {

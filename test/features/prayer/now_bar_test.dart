@@ -17,7 +17,7 @@ import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/domain/now_bar_use_cases.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
-import 'package:qurb/features/prayer/presentation/pages/now_bar_test_page.dart';
+import 'package:qurb/features/prayer/presentation/pages/now_bar_status_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/settings_page.dart';
 
@@ -48,7 +48,6 @@ Map<Object?, Object?> nativeStatus({
   'method': 'EGYPTIAN',
   'methods': <Object?>['EGYPTIAN', 'KARACHI'],
   'offsets': <Object?, Object?>{'ASR': 2},
-  'variant': 'AUTOMATION',
   'canPostPromoted': true,
   'isPosted': true,
   'hasPromotable': true,
@@ -64,7 +63,7 @@ Map<Object?, Object?> nativeStatus({
 NowBarCubit buildCubit(NowBarRepository repository) => NowBarCubit(
   getStatus: GetNowBarStatusUseCase(repository),
   watchChanges: WatchNowBarChangesUseCase(repository),
-  setVariant: SetVariantUseCase(repository),
+  showAgain: ShowAgainUseCase(repository),
   setMethod: SetMethodUseCase(repository),
   setOffset: SetOffsetUseCase(repository),
   setHijriAdjustment: SetHijriAdjustmentUseCase(repository),
@@ -90,7 +89,6 @@ void main() {
       expect(status.prayer?.current, Prayer.asr);
       expect(status.prayer?.nextAt, DateTime.fromMillisecondsSinceEpoch(2000));
       expect(status.offsets, {Prayer.asr: 2});
-      expect(status.variant, NowBarVariant.automation);
     });
 
     test('reads the five bars in order', () {
@@ -196,12 +194,12 @@ void main() {
       'keeps the last status when a command fails',
       build: () {
         when(
-          () => repository.setVariant(NowBarVariant.official),
+          repository.showAgain,
         ).thenAnswer((_) async => const Left(NativeFailure('x')));
         return build();
       },
       seed: () => NowBarState(status: status),
-      act: (cubit) => cubit.selectVariant(NowBarVariant.official),
+      act: (cubit) => cubit.showAgain(),
       expect: () => [
         isA<NowBarState>()
             .having((s) => s.status, 'status', status)
@@ -292,7 +290,7 @@ void main() {
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => buildCubit(repository)..load(),
-        child: const MaterialApp(home: NowBarTestPage()),
+        child: const MaterialApp(home: NowBarStatusPage()),
       ),
     );
     await tester.pump();
@@ -301,12 +299,34 @@ void main() {
     verify(repository.checkLocation).called(1);
   });
 
+  testWidgets('tapping the check of a dismissed notification shows it again', (
+    tester,
+  ) async {
+    final repository = _MockRepository();
+    when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+    when(repository.getStatus).thenAnswer(
+      (_) async =>
+          Right(statusFromMap(nativeStatus()).copyWith(isPosted: false)),
+    );
+    when(repository.showAgain).thenAnswer((_) async => const Right(unit));
+    await tester.pumpWidget(
+      BlocProvider(
+        create: (_) => buildCubit(repository)..load(),
+        child: const MaterialApp(home: NowBarStatusPage()),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('الإشعار متبعت'));
+    await tester.pump();
+    verify(repository.showAgain).called(1);
+  });
+
   group('the navigation bar does not cover the end of', () {
     const barHeight = 48.0;
     for (final page in const <Widget>[
       PrayerPage(),
       SettingsPage(),
-      NowBarTestPage(),
+      NowBarStatusPage(),
     ]) {
       testWidgets('${page.runtimeType}', (tester) async {
         tester.view
@@ -335,7 +355,7 @@ void main() {
           await tester.pump();
         }
         final lastItem = tester.getRect(
-          find.byType(page is NowBarTestPage ? OutlinedButton : Card).last,
+          find.byType(page is NowBarStatusPage ? OutlinedButton : Card).last,
         );
         expect(lastItem.bottom, lessThanOrEqualTo(500 - barHeight));
       });

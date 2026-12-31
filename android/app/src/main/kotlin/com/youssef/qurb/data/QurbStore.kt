@@ -5,7 +5,6 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.batoulapps.adhan2.CalculationMethod
 import com.youssef.qurb.location.GeoPoint
-import com.youssef.qurb.nowbar.NowBarVariant
 import com.youssef.qurb.prayer.DatePart
 import com.youssef.qurb.prayer.MAX_HIJRI_ADJUSTMENT
 import com.youssef.qurb.prayer.Prayer
@@ -55,11 +54,6 @@ class QurbStore(context: Context) {
     fun saveOffset(prayer: Prayer, minutes: Int) = preferences.edit {
         putInt(OFFSET + prayer.name, minutes.coerceIn(-MAX_OFFSET, MAX_OFFSET))
     }
-
-    var variant: NowBarVariant
-        get() = NowBarVariant.entries.find { it.name == preferences.getString(VARIANT, null) }
-            ?: NowBarVariant.AUTOMATION
-        set(value) = preferences.edit { putString(VARIANT, value.name) }
 
     /** Days added to the calculated Hijri date. */
     var hijriAdjustment: Int
@@ -116,7 +110,6 @@ class QurbStore(context: Context) {
         const val LOCATION_CHECKED_AT = "location_checked_at"
         const val METHOD = "method"
         const val OFFSET = "offset_"
-        const val VARIANT = "variant"
         const val HIJRI_ADJUSTMENT = "hijri_adjustment"
         const val HIDDEN_DATE_PARTS = "hidden_date_parts"
         const val HIDDEN_UNTIL = "hidden_until"

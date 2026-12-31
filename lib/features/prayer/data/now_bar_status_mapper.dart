@@ -47,7 +47,6 @@ NowBarStatus statusFromMap(Map<Object?, Object?> map) {
       for (final MapEntry(:key, :value) in child('offsets').entries)
         _byName(Prayer.values, key): value! as int,
     },
-    variant: _byName(NowBarVariant.values, map['variant']),
     canPostPromoted: flag('canPostPromoted'),
     isPosted: flag('isPosted'),
     hasPromotable: flag('hasPromotable'),

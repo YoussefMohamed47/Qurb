@@ -10,7 +10,7 @@ import 'package:qurb/core/theme/app_theme.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
-import 'package:qurb/features/prayer/presentation/pages/now_bar_test_page.dart';
+import 'package:qurb/features/prayer/presentation/pages/now_bar_status_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/settings_page.dart';
 import 'package:qurb/features/prayer/presentation/prayer_look.dart';
@@ -88,7 +88,7 @@ class _QurbAppState extends State<QurbApp> {
         home: const PrayerPage(),
         routes: {
           Routes.settings: (_) => const SettingsPage(),
-          Routes.nowBarTest: (_) => const NowBarTestPage(),
+          Routes.nowBarStatus: (_) => const NowBarStatusPage(),
           Routes.widgets: (_) => BlocProvider(
             create: (_) => getIt<WidgetEditCubit>()..load(),
             child: const WidgetEditPage(),

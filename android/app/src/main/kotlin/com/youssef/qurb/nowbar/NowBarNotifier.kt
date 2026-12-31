@@ -7,7 +7,6 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import com.youssef.qurb.MainActivity
 import com.youssef.qurb.R
-import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.StripItem
 import com.youssef.qurb.prayer.clock
@@ -76,17 +75,13 @@ class NowBarNotifier(private val context: Context) {
         builder: NotificationCompat.Builder,
         prayerViews: PrayerViews,
     ) {
-        val variant = QurbStore(context).variant
-        if (variant == NowBarVariant.OFFICIAL) return
-        builder.addExtras(SamsungExtras.automation(context.packageName))
-        if (variant != NowBarVariant.CUSTOM) return
+        // The extra opens the Now Bar to any app, but it also draws the Gemini colours around our card.
+        if (!SamsungExtras.allAppsAllowed(context)) {
+            builder.addExtras(SamsungExtras.automation(context.packageName))
+        }
         val views = NowBarViews(context, prayerViews)
         builder.addExtras(
-            SamsungExtras.customViews(
-                color = views.color,
-                closed = views.closed(),
-                open = views.open(),
-            ),
+            SamsungExtras.customViews(views.color, closed = views.closed(), open = views.open()),
         )
     }
 

@@ -19,8 +19,7 @@ class NowBarRepositoryImpl implements NowBarRepository {
       guardNative(() async => statusFromMap(await _source.getStatus()));
 
   @override
-  Future<Either<Failure, Unit>> setVariant(NowBarVariant variant) =>
-      _send('setVariant', nativeName(variant));
+  Future<Either<Failure, Unit>> showAgain() => _send('showAgain');
 
   @override
   Future<Either<Failure, Unit>> setMethod(String method) =>

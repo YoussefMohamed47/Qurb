@@ -25,6 +25,10 @@ class PrayerArt(private val context: Context) {
     /** A solid colour for [prayer], from its sky. White text is readable on it. */
     fun color(prayer: Prayer): Int = context.resources.getIntArray(prayer.sky)[1]
 
+    /** Between the dark ground of [prayer] and its [color], for a lighter unfilled part. */
+    fun unfilled(prayer: Prayer): Int =
+        ColorUtils.blendARGB(context.resources.getIntArray(prayer.sky).last(), color(prayer), .5f)
+
     /** The background of the sky style. [size] and [extraGround], room for the date, are in dp. */
     fun background(
         kind: WidgetKind,
