@@ -66,6 +66,8 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
+            _DateCard(status: status),
+            const SizedBox(height: 16),
             Card(
               child: ListTile(
                 title: const Text('الويدجتس'),
@@ -114,6 +116,68 @@ class SettingsPage extends StatelessWidget {
   }
 }
 
+class _DateCard extends StatelessWidget {
+  const _DateCard({required this.status});
+
+  final NowBarStatus status;
+
+  @override
+  Widget build(BuildContext context) {
+    final cubit = context.read<NowBarCubit>();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'التاريخ في الشاشة الرئيسية',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final part in DatePart.values)
+                  FilterChip(
+                    label: Text(part.title),
+                    selected: !status.hiddenDateParts.contains(part),
+                    onSelected: (_) => cubit.toggleDatePart(part),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'تعديل الهجري بالأيام',
+                        style: TextStyle(fontSize: 16),
+                      ),
+                      Text(
+                        status.date[DatePart.hijri] ?? '',
+                        style: const TextStyle(color: AppColors.muted),
+                      ),
+                    ],
+                  ),
+                ),
+                _Stepper(
+                  value: status.hijriAdjustment,
+                  unit: 'يوم',
+                  onChanged: cubit.changeHijriAdjustment,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _OffsetRow extends StatelessWidget {
   const _OffsetRow({required this.prayer, required this.minutes});
 
@@ -123,7 +187,6 @@ class _OffsetRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<NowBarCubit>();
-    final sign = minutes > 0 ? '+' : '';
     return Row(
       children: [
         CircleAvatar(radius: 6, backgroundColor: prayer.color),
@@ -139,24 +202,52 @@ class _OffsetRow extends StatelessWidget {
             ),
           ),
         ),
+        _Stepper(
+          value: minutes,
+          unit: 'دقيقة',
+          onChanged: (value) => cubit.changeOffset(prayer, value),
+        ),
+      ],
+    );
+  }
+}
+
+/// A signed number between two buttons.
+class _Stepper extends StatelessWidget {
+  const _Stepper({
+    required this.value,
+    required this.unit,
+    required this.onChanged,
+  });
+
+  final int value;
+  final String unit;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final sign = value > 0 ? '+' : '';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         IconButton(
-          tooltip: 'زوّد دقيقة',
+          tooltip: 'زوّد $unit',
           icon: const Icon(Icons.add),
-          onPressed: () => cubit.changeOffset(prayer, minutes + 1),
+          onPressed: () => onChanged(value + 1),
         ),
         SizedBox(
           width: 36,
           child: Text(
-            '$sign${arabicDigits(minutes)}',
+            '$sign${arabicDigits(value)}',
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
         ),
         IconButton(
-          tooltip: 'نقّص دقيقة',
+          tooltip: 'نقّص $unit',
           icon: const Icon(Icons.remove),
-          onPressed: () => cubit.changeOffset(prayer, minutes - 1),
+          onPressed: () => onChanged(value - 1),
         ),
       ],
     );

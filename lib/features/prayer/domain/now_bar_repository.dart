@@ -10,6 +10,8 @@ abstract class NowBarRepository {
   Future<Either<Failure, Unit>> setVariant(NowBarVariant variant);
   Future<Either<Failure, Unit>> setMethod(String method);
   Future<Either<Failure, Unit>> setOffset(Prayer prayer, int minutes);
+  Future<Either<Failure, Unit>> setHijriAdjustment(int days);
+  Future<Either<Failure, Unit>> setHiddenDateParts(Set<DatePart> parts);
   Future<Either<Failure, Unit>> requestAccess(Access access);
 
   /// False when the phone could not find a place.

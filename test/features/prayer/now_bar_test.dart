@@ -33,7 +33,17 @@ Map<Object?, Object?> nativeStatus({
 }) => {
   'areaName': 'القاهرة',
   'hasLocation': true,
-  'times': <Object?, Object?>{'ASR': 1000, 'MAGHRIB': 2000},
+  'strip': <Object?>[
+    <Object?, Object?>{'prayer': 'ASR', 'at': 1000, 'progress': 100},
+    <Object?, Object?>{'prayer': 'MAGHRIB', 'at': 2000, 'progress': 40},
+  ],
+  'date': <Object?, Object?>{
+    'DAY': 'الخميس',
+    'GREGORIAN': '٣١ ديسمبر ٢٠٢٦',
+    'HIJRI': '٢٢ رجب ١٤٤٨',
+  },
+  'hiddenDateParts': <Object?>['GREGORIAN'],
+  'hijriAdjustment': 0,
   'state': state,
   'method': 'EGYPTIAN',
   'methods': <Object?>['EGYPTIAN', 'KARACHI'],
@@ -57,6 +67,8 @@ NowBarCubit buildCubit(NowBarRepository repository) => NowBarCubit(
   setVariant: SetVariantUseCase(repository),
   setMethod: SetMethodUseCase(repository),
   setOffset: SetOffsetUseCase(repository),
+  setHijriAdjustment: SetHijriAdjustmentUseCase(repository),
+  setHiddenDateParts: SetHiddenDatePartsUseCase(repository),
   requestAccess: RequestAccessUseCase(repository),
   checkLocation: CheckLocationUseCase(repository),
   openPromotionSettings: OpenPromotionSettingsUseCase(repository),
@@ -79,6 +91,28 @@ void main() {
       expect(status.prayer?.nextAt, DateTime.fromMillisecondsSinceEpoch(2000));
       expect(status.offsets, {Prayer.asr: 2});
       expect(status.variant, NowBarVariant.automation);
+    });
+
+    test('reads the five bars in order', () {
+      expect(statusFromMap(nativeStatus()).strip, [
+        StripItem(
+          prayer: Prayer.asr,
+          at: DateTime.fromMillisecondsSinceEpoch(1000),
+          progress: 100,
+        ),
+        StripItem(
+          prayer: Prayer.maghrib,
+          at: DateTime.fromMillisecondsSinceEpoch(2000),
+          progress: 40,
+        ),
+      ]);
+    });
+
+    test('shows only the parts of the date that are not hidden', () {
+      expect(statusFromMap(nativeStatus()).shownDate, [
+        'الخميس',
+        '٢٢ رجب ١٤٤٨',
+      ]);
     });
 
     test('has no prayer while the location is unknown', () {
@@ -146,6 +180,17 @@ void main() {
       act: (_) => changes.add(null),
       expect: () => [NowBarState(status: status)],
     );
+
+    test('showing a hidden part of the date keeps the others', () async {
+      when(
+        () => repository.setHiddenDateParts(const {}),
+      ).thenAnswer((_) async => const Right(unit));
+      final cubit = build();
+      addTearDown(cubit.close);
+      await cubit.load();
+      await cubit.toggleDatePart(DatePart.gregorian);
+      verify(() => repository.setHiddenDateParts(const {})).called(1);
+    });
 
     blocTest<NowBarCubit, NowBarState>(
       'keeps the last status when a command fails',

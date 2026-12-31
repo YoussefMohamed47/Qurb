@@ -41,6 +41,22 @@ class SetOffsetUseCase {
       _repository.setOffset(prayer, minutes);
 }
 
+class SetHijriAdjustmentUseCase {
+  const SetHijriAdjustmentUseCase(this._repository);
+  final NowBarRepository _repository;
+
+  Future<Either<Failure, Unit>> call(int days) =>
+      _repository.setHijriAdjustment(days);
+}
+
+class SetHiddenDatePartsUseCase {
+  const SetHiddenDatePartsUseCase(this._repository);
+  final NowBarRepository _repository;
+
+  Future<Either<Failure, Unit>> call(Set<DatePart> parts) =>
+      _repository.setHiddenDateParts(parts);
+}
+
 class RequestAccessUseCase {
   const RequestAccessUseCase(this._repository);
   final NowBarRepository _repository;

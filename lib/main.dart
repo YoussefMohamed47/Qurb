@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -41,18 +43,34 @@ class QurbApp extends StatefulWidget {
 
 class _QurbAppState extends State<QurbApp> {
   late final AppLifecycleListener _lifecycle;
+  Timer? _refresh;
 
   @override
   void initState() {
     super.initState();
     // Permission dialogs and settings screens change the status outside the app.
     _lifecycle = AppLifecycleListener(
-      onResume: () => context.read<NowBarCubit>().load(),
+      onResume: () {
+        context.read<NowBarCubit>().load();
+        _startRefresh();
+      },
+      onPause: () => _refresh?.cancel(),
+    );
+    _startRefresh();
+  }
+
+  /// While the app is open, the bars move and the adhan state ends without any event from Kotlin.
+  void _startRefresh() {
+    _refresh?.cancel();
+    _refresh = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => context.read<NowBarCubit>().load(),
     );
   }
 
   @override
   void dispose() {
+    _refresh?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }

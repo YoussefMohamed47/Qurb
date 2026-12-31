@@ -13,10 +13,24 @@ NowBarStatus statusFromMap(Map<Object?, Object?> map) {
   return NowBarStatus(
     areaName: map['areaName'] as String?,
     hasLocation: flag('hasLocation'),
-    times: {
-      for (final MapEntry(:key, :value) in child('times').entries)
-        _byName(Prayer.values, key): _time(value),
+    strip: [
+      for (final item
+          in (map['strip']! as List<Object?>).cast<Map<Object?, Object?>>())
+        StripItem(
+          prayer: _byName(Prayer.values, item['prayer']),
+          at: _time(item['at']),
+          progress: item['progress']! as int,
+        ),
+    ],
+    date: {
+      for (final MapEntry(:key, :value) in child('date').entries)
+        _byName(DatePart.values, key): value! as String,
     },
+    hiddenDateParts: {
+      for (final part in map['hiddenDateParts']! as List<Object?>)
+        _byName(DatePart.values, part),
+    },
+    hijriAdjustment: map['hijriAdjustment']! as int,
     prayer: state == null
         ? null
         : CurrentPrayer(

@@ -11,7 +11,7 @@ import 'package:qurb/features/prayer/presentation/widgets/access_list.dart';
 import 'package:qurb/features/prayer/presentation/widgets/countdown_text.dart';
 import 'package:qurb/features/prayer/presentation/widgets/locate.dart';
 import 'package:qurb/features/prayer/presentation/widgets/prayer_title.dart';
-import 'package:qurb/features/prayer/presentation/widgets/sky_arc.dart';
+import 'package:qurb/features/prayer/presentation/widgets/sky_painter.dart';
 import 'package:qurb/features/prayer/presentation/widgets/status_view.dart';
 
 class PrayerPage extends StatelessWidget {
@@ -23,20 +23,28 @@ class PrayerPage extends StatelessWidget {
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
         body: StatusView(
-          builder: (context, status) => ListView(
-            padding: EdgeInsets.only(
-              bottom: MediaQuery.paddingOf(context).bottom + 20,
-            ),
-            children: [
-              _Hero(status: status),
-              if (status.times.isNotEmpty) _TimesList(status: status),
-              if (status.missingAccess.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                  child: AccessList(missing: status.missingAccess),
+          builder: (context, status) {
+            final shown =
+                status.prayer?.current ?? status.prayer?.next ?? Prayer.isha;
+            return ColoredBox(
+              color: shown.sky.last,
+              child: ListView(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.paddingOf(context).bottom + 20,
                 ),
-            ],
-          ),
+                children: [
+                  _Hero(status: status, shown: shown),
+                  for (final item in status.strip)
+                    _PrayerRow(item: item, isShown: item.prayer == shown),
+                  if (status.missingAccess.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                      child: AccessList(missing: status.missingAccess),
+                    ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
@@ -44,18 +52,18 @@ class PrayerPage extends StatelessWidget {
 }
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.status});
+  const _Hero({required this.status, required this.shown});
 
   final NowBarStatus status;
+  final Prayer shown;
 
   @override
   Widget build(BuildContext context) {
-    final accent = Theme.of(context).colorScheme.primary;
     final prayer = status.prayer;
-    return ColoredBox(
-      color: accent,
+    return CustomPaint(
+      painter: SkyPainter(shown),
       child: DefaultTextStyle.merge(
-        style: const TextStyle(color: Colors.white, fontSize: 16),
+        style: const TextStyle(color: Colors.white, fontSize: 15),
         child: Column(
           children: [
             SizedBox(height: MediaQuery.paddingOf(context).top + 4),
@@ -83,14 +91,28 @@ class _Hero extends StatelessWidget {
                 ],
               ),
             ),
+            if (status.shownDate.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    status.shownDate.join('  |  '),
+                    style: const TextStyle(
+                      fontFamily: AppFonts.display,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 19,
+                      height: 1.6,
+                    ),
+                  ),
+                ),
+              ),
             if (prayer == null)
               const _NoLocation()
             else
               _NextPrayer(prayer: prayer),
-            SkyArc(
-              times: status.times.values.toList(),
-              ground: Color.lerp(accent, Colors.black, .3)!,
-            ),
+            // Room for the sun and the skyline.
+            const SizedBox(height: 172),
           ],
         ),
       ),
@@ -108,8 +130,8 @@ class _NextPrayer extends StatelessWidget {
     final current = prayer.current;
     return Column(
       children: [
-        Text(current == null ? 'الصلاة التالية' : 'حان الآن وقت'),
-        FittedBox(child: PrayerTitle(current ?? prayer.next)),
+        if (current != null) const Text('حان الآن وقت'),
+        FittedBox(child: PrayerTitle(current ?? prayer.next, size: 92)),
         if (current != null) Text('التالية: ${prayer.next.arabicName}'),
         CountdownText(
           until: prayer.nextAt,
@@ -119,10 +141,6 @@ class _NextPrayer extends StatelessWidget {
             fontWeight: FontWeight.w600,
             height: 1.25,
           ),
-        ),
-        Text(
-          'الأذان ${formatClock(prayer.nextAt)}',
-          style: const TextStyle(fontSize: 17),
         ),
       ],
     );
@@ -162,83 +180,71 @@ class _NoLocation extends StatelessWidget {
   }
 }
 
-class _TimesList extends StatelessWidget {
-  const _TimesList({required this.status});
+/// The name, a bar that fills until the adhan, and the time.
+class _PrayerRow extends StatelessWidget {
+  const _PrayerRow({required this.item, required this.isShown});
 
-  final NowBarStatus status;
+  final StripItem item;
+  final bool isShown;
 
   @override
   Widget build(BuildContext context) {
-    final active = status.prayer?.current ?? status.prayer?.next;
-    final now = DateTime.now();
-    return ColoredBox(
-      color: Colors.white,
-      child: Column(
-        children: [
-          for (final MapEntry(key: prayer, value: time) in status.times.entries)
-            _TimeRow(
-              prayer: prayer,
-              time: time,
-              // After Isha the next Fajr is tomorrow's, so today's row stays plain.
-              isActive:
-                  prayer == active &&
-                  (status.prayer?.current != null || time.isAfter(now)),
-              isPast: time.isBefore(now),
-            ),
-        ],
+    return Container(
+      constraints: const BoxConstraints(minHeight: 54),
+      margin: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: isShown ? AppColors.skySun.withValues(alpha: .16) : null,
+        borderRadius: BorderRadius.circular(16),
       ),
-    );
-  }
-}
-
-class _TimeRow extends StatelessWidget {
-  const _TimeRow({
-    required this.prayer,
-    required this.time,
-    required this.isActive,
-    required this.isPast,
-  });
-
-  final Prayer prayer;
-  final DateTime time;
-  final bool isActive;
-  final bool isPast;
-
-  @override
-  Widget build(BuildContext context) {
-    final ink = isPast && !isActive ? AppColors.muted : AppColors.ink;
-    return ColoredBox(
-      color: isActive
-          ? prayer.color.withValues(alpha: .12)
-          : Colors.transparent,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
-        child: Row(
-          children: [
-            CircleAvatar(radius: 6, backgroundColor: prayer.color),
-            const SizedBox(width: 14),
-            Expanded(
+      child: Row(
+        spacing: 14,
+        children: [
+          // Fixed widths keep the five bars the same length.
+          SizedBox(
+            width: 84,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
               child: Text(
-                prayer.arabicName,
-                style: TextStyle(
+                item.prayer.arabicName,
+                style: const TextStyle(
                   fontFamily: AppFonts.display,
                   fontWeight: FontWeight.w700,
-                  fontSize: 27,
+                  fontSize: 26,
                   height: 1.8,
-                  color: ink,
+                  color: Colors.white,
                 ),
               ),
             ),
-            Text(
-              formatClock(time),
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                color: isActive ? prayer.color : ink,
+          ),
+          Expanded(
+            child: ExcludeSemantics(
+              child: LinearProgressIndicator(
+                value: item.progress / 100,
+                minHeight: 5,
+                borderRadius: BorderRadius.circular(3),
+                backgroundColor: Colors.white.withValues(alpha: .2),
+                color: AppColors.skySun.withValues(alpha: isShown ? 1 : .6),
               ),
             ),
-          ],
-        ),
+          ),
+          SizedBox(
+            width: 70,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Text(
+                formatClock(item.at),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: isShown ? FontWeight.w600 : FontWeight.w400,
+                  color: isShown ? AppColors.skySun : Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -19,13 +19,15 @@ import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.location.LocationUpdater
 import com.youssef.qurb.nowbar.NowBarNotifier
 import com.youssef.qurb.nowbar.NowBarVariant
+import com.youssef.qurb.prayer.DatePart
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerState
+import com.youssef.qurb.prayer.datePartsOf
 import com.youssef.qurb.schedule.PrayerRefresher
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import java.time.LocalDate
+import java.time.Instant
 import java.time.ZoneId
 import kotlin.concurrent.thread
 
@@ -71,6 +73,16 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
                         call.argument<Int>("minutes")!!,
                     )
                     PrayerRefresher.refresh(activity)
+                    result.success(null)
+                }
+                "setHijriAdjustment" -> {
+                    store.hijriAdjustment = call.arguments as Int
+                    PrayerRefresher.refresh(activity)
+                    result.success(null)
+                }
+                "setHiddenDateParts" -> {
+                    store.hiddenDateParts =
+                        (call.arguments as List<*>).map { DatePart.valueOf(it as String) }.toSet()
                     result.success(null)
                 }
                 "checkLocation" -> checkLocation(result)
@@ -145,12 +157,24 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
     private fun status(): Map<String, Any?> {
         val notifications = activity.getSystemService(NotificationManager::class.java)
         val posted = NowBarNotifier(activity).posted()
+        val now = Instant.now()
         return mapOf(
             "areaName" to store.areaName,
             "hasLocation" to (store.location != null),
-            "times" to store.calculator()?.timesFor(LocalDate.now(ZoneId.systemDefault())).orEmpty()
-                .associate { it.prayer.name to it.at.toEpochMilli() },
-            "state" to PrayerRefresher.currentState(activity)?.let(::stateMap),
+            "strip" to PrayerRefresher.currentStrip(activity, now).map {
+                mapOf(
+                    "prayer" to it.prayer.name,
+                    "at" to it.at.toEpochMilli(),
+                    "progress" to it.progress,
+                )
+            },
+            "date" to datePartsOf(
+                now.atZone(ZoneId.systemDefault()).toLocalDate(),
+                store.hijriAdjustment,
+            ).mapKeys { it.key.name },
+            "hiddenDateParts" to store.hiddenDateParts.map { it.name },
+            "hijriAdjustment" to store.hijriAdjustment,
+            "state" to PrayerRefresher.currentState(activity, now)?.let(::stateMap),
             "method" to store.method.name,
             // OTHER has no angles of its own.
             "methods" to CalculationMethod.entries.filter { it != CalculationMethod.OTHER }.map { it.name },

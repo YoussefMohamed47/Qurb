@@ -17,6 +17,8 @@ class NowBarCubit extends Cubit<NowBarState> {
     required this._setVariant,
     required this._setMethod,
     required this._setOffset,
+    required this._setHijriAdjustment,
+    required this._setHiddenDateParts,
     required this._requestAccess,
     required this._checkLocation,
     required this._openPromotionSettings,
@@ -28,6 +30,8 @@ class NowBarCubit extends Cubit<NowBarState> {
   final SetVariantUseCase _setVariant;
   final SetMethodUseCase _setMethod;
   final SetOffsetUseCase _setOffset;
+  final SetHijriAdjustmentUseCase _setHijriAdjustment;
+  final SetHiddenDatePartsUseCase _setHiddenDateParts;
   final RequestAccessUseCase _requestAccess;
   final CheckLocationUseCase _checkLocation;
   final OpenPromotionSettingsUseCase _openPromotionSettings;
@@ -51,6 +55,19 @@ class NowBarCubit extends Cubit<NowBarState> {
 
   Future<void> changeOffset(Prayer prayer, int minutes) =>
       _run(() => _setOffset(prayer, minutes));
+
+  Future<void> changeHijriAdjustment(int days) =>
+      _run(() => _setHijriAdjustment(days));
+
+  Future<void> toggleDatePart(DatePart part) async {
+    final hidden = state.status?.hiddenDateParts;
+    if (hidden == null) return;
+    await _run(
+      () => _setHiddenDateParts(
+        hidden.contains(part) ? hidden.difference({part}) : {...hidden, part},
+      ),
+    );
+  }
 
   Future<void> requestAccess(Access access) =>
       _run(() => _requestAccess(access));

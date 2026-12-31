@@ -31,6 +31,14 @@ class NowBarRepositoryImpl implements NowBarRepository {
       _send('setOffset', {'prayer': nativeName(prayer), 'minutes': minutes});
 
   @override
+  Future<Either<Failure, Unit>> setHijriAdjustment(int days) =>
+      _send('setHijriAdjustment', days);
+
+  @override
+  Future<Either<Failure, Unit>> setHiddenDateParts(Set<DatePart> parts) =>
+      _send('setHiddenDateParts', parts.map(nativeName).toList());
+
+  @override
   Future<Either<Failure, Unit>> requestAccess(Access access) =>
       _send('request', access.name);
 

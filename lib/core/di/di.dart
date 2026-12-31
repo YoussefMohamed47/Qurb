@@ -23,6 +23,8 @@ void setUpDependencies() {
     ..registerFactory(() => SetVariantUseCase(getIt()))
     ..registerFactory(() => SetMethodUseCase(getIt()))
     ..registerFactory(() => SetOffsetUseCase(getIt()))
+    ..registerFactory(() => SetHijriAdjustmentUseCase(getIt()))
+    ..registerFactory(() => SetHiddenDatePartsUseCase(getIt()))
     ..registerFactory(() => RequestAccessUseCase(getIt()))
     ..registerFactory(() => CheckLocationUseCase(getIt()))
     ..registerFactory(() => OpenPromotionSettingsUseCase(getIt()))
@@ -33,6 +35,8 @@ void setUpDependencies() {
         setVariant: getIt(),
         setMethod: getIt(),
         setOffset: getIt(),
+        setHijriAdjustment: getIt(),
+        setHiddenDateParts: getIt(),
         requestAccess: getIt(),
         checkLocation: getIt(),
         openPromotionSettings: getIt(),
