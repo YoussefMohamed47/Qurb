@@ -10,7 +10,7 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import java.util.concurrent.TimeUnit
 
-/** Checks the approximate location. Also re-posts the Now Bar, in case an alarm was lost. */
+/** Checks the location. Also re-posts the Now Bar, in case an alarm was lost. */
 class LocationWorker(context: Context, parameters: WorkerParameters) : Worker(context, parameters) {
 
     override fun doWork(): Result {

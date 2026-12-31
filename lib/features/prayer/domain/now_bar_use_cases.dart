@@ -92,7 +92,7 @@ class CheckLocationUseCase {
   const CheckLocationUseCase(this._repository);
   final NowBarRepository _repository;
 
-  Future<Either<Failure, bool>> call() => _repository.checkLocation();
+  Future<Either<Failure, LocationCheck>> call() => _repository.checkLocation();
 }
 
 class OpenQuranSourceUseCase {

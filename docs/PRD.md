@@ -114,8 +114,11 @@ Inspired by a video of Glassify. Create our own artwork with a freely licensed A
 
 - Calculate offline with the `adhan` library. Default method: Egyptian. Make the method and per-prayer minute offsets adjustable.
 - Location is automatic, checked about every 30 minutes.
-- Use approximate location, no GPS. Needs `ACCESS_COARSE_LOCATION` and `ACCESS_BACKGROUND_LOCATION`.
-- Recalculate and update the area name only after a meaningful move.
+- Use precise location from Wi-Fi and cell towers. The app never turns the GPS on. Needs `ACCESS_FINE_LOCATION`,
+  `ACCESS_COARSE_LOCATION` and `ACCESS_BACKGROUND_LOCATION`. Changed from approximate on 2026-12-31: Android gives the
+  middle of a 2 km square, and the area name was wrong. With only approximate allowed, the times still work.
+- Recalculate and update the area name only after a meaningful move (1 km), or when the user taps "تحديث".
+  The message then says what really happened: updated, unchanged, or no name found.
 - With no internet, keep the last area name and still calculate the times.
 - Android computes background location only a few times per hour, so 30 minutes is a target and not a guarantee.
 

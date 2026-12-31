@@ -8,7 +8,7 @@ import 'package:qurb/features/prayer/domain/now_bar_use_cases.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
 
 /// [failed] means the native side gave no usable answer, so nothing is known about the place.
-enum LocateResult { asked, found, notFound, failed }
+enum LocateResult { asked, updated, unchanged, unnamed, notFound, failed }
 
 class NowBarCubit extends Cubit<NowBarState> {
   NowBarCubit({
@@ -108,7 +108,12 @@ class NowBarCubit extends Cubit<NowBarState> {
     emit(state.copyWith(isLocating: true));
     final result = (await _checkLocation()).fold(
       (_) => LocateResult.failed,
-      (found) => found ? LocateResult.found : LocateResult.notFound,
+      (check) => switch (check) {
+        LocationCheck.updated => LocateResult.updated,
+        LocationCheck.unchanged => LocateResult.unchanged,
+        LocationCheck.unnamed => LocateResult.unnamed,
+        LocationCheck.missing => LocateResult.notFound,
+      },
     );
     if (isClosed) return result;
     emit(state.copyWith(isLocating: false));

@@ -182,7 +182,7 @@ class _NoLocation extends StatelessWidget {
             style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
           ),
           const Text(
-            'المواقيت بتتحسب على الموبايل من موقعك التقريبي.',
+            'المواقيت بتتحسب على الموبايل من موقعك.',
             textAlign: TextAlign.center,
           ),
           LocateButton(

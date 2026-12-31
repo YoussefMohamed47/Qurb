@@ -30,6 +30,7 @@ class _MockSource extends Mock implements NowBarDataSource {}
 Map<Object?, Object?> nativeStatus({
   Map<String, Object?>? state,
   bool location = true,
+  bool precise = true,
   bool service = true,
 }) => {
   'areaName': 'القاهرة',
@@ -69,6 +70,7 @@ Map<Object?, Object?> nativeStatus({
   'isPromoted': false,
   'notificationsAllowed': true,
   'locationAllowed': location,
+  'preciseLocationAllowed': precise,
   'backgroundLocationAllowed': false,
   'locationServiceOn': service,
   'batteryExempt': true,
@@ -166,6 +168,16 @@ void main() {
         Access.location,
       ]);
     });
+
+    test(
+      'asks for the precise location when only the approximate is allowed',
+      () {
+        expect(
+          statusFromMap(nativeStatus(precise: false)).missingAccess,
+          contains(Access.preciseLocation),
+        );
+      },
+    );
   });
 
   test('the reason for a missing notification follows what blocks it', () {
@@ -192,10 +204,22 @@ void main() {
     test('no answer about the place is a failure, not "not found"', () async {
       final source = _MockSource();
       when(
-        () => source.call<bool>('checkLocation'),
+        () => source.call<String>('checkLocation'),
       ).thenAnswer((_) async => null);
       final result = await NowBarRepositoryImpl(source).checkLocation();
       expect(result.isLeft(), isTrue);
+    });
+
+    test('reads how the search for the place ended', () async {
+      final source = _MockSource();
+      when(
+        () => source.call<String>('checkLocation'),
+      ).thenAnswer((_) async => 'UNCHANGED');
+      final result = await NowBarRepositoryImpl(source).checkLocation();
+      expect(
+        result,
+        const Right<Failure, LocationCheck>(LocationCheck.unchanged),
+      );
     });
   });
 
@@ -290,7 +314,9 @@ void main() {
       when(
         () => repository.requestAccess(Access.locationService),
       ).thenAnswer((_) async => const Right(unit));
-      when(repository.checkLocation).thenAnswer((_) async => const Right(true));
+      when(
+        repository.checkLocation,
+      ).thenAnswer((_) async => const Right(LocationCheck.updated));
     });
 
     Future<LocateResult> locateWith(NowBarStatus status) async {
@@ -319,14 +345,24 @@ void main() {
     test('looks for the place when nothing blocks it', () async {
       expect(
         await locateWith(statusFromMap(nativeStatus())),
-        LocateResult.found,
+        LocateResult.updated,
+      );
+    });
+
+    test('does not say "updated" when nothing changed', () async {
+      when(
+        repository.checkLocation,
+      ).thenAnswer((_) async => const Right(LocationCheck.unchanged));
+      expect(
+        await locateWith(statusFromMap(nativeStatus())),
+        LocateResult.unchanged,
       );
     });
 
     test('says so when the phone finds no place', () async {
       when(
         repository.checkLocation,
-      ).thenAnswer((_) async => const Right(false));
+      ).thenAnswer((_) async => const Right(LocationCheck.missing));
       expect(
         await locateWith(statusFromMap(nativeStatus())),
         LocateResult.notFound,
@@ -356,7 +392,9 @@ void main() {
         ).copyWith(isPosted: false, hasLocation: false),
       ),
     );
-    when(repository.checkLocation).thenAnswer((_) async => const Right(true));
+    when(
+      repository.checkLocation,
+    ).thenAnswer((_) async => const Right(LocationCheck.updated));
     await tester.pumpWidget(
       BlocProvider(
         create: (_) => buildCubit(repository)..load(),
@@ -406,7 +444,7 @@ void main() {
       // Still looking for the place.
       when(
         repository.checkLocation,
-      ).thenAnswer((_) => Completer<Either<Failure, bool>>().future);
+      ).thenAnswer((_) => Completer<Either<Failure, LocationCheck>>().future);
       final cubit = buildCubit(repository);
       addTearDown(cubit.close);
       await cubit.load();

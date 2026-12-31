@@ -8,6 +8,7 @@ import android.location.Address
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
+import android.location.LocationRequest
 import android.os.CancellationSignal
 import android.os.SystemClock
 import com.youssef.qurb.data.QurbStore
@@ -21,15 +22,34 @@ import java.util.concurrent.TimeUnit
 class LocationUpdater(private val context: Context) {
     private val store = QurbStore(context)
 
-    /** Saves the place if it moved, and updates the Now Bar. False if no place was found. */
-    fun update(): Boolean = synchronized(LOCK) {
-        val point = findPlace()
+    /** Saves the place if it moved, and updates the Now Bar. */
+    fun update() = synchronized(LOCK) { update(findPlace(), isAsked = false) }
+
+    /**
+     * The user asked: saves the place even if it is near the old one, and looks its name up again.
+     * It can take [LOCATION_TIMEOUT_SECONDS] and [GEOCODER_TIMEOUT_SECONDS] together.
+     */
+    fun check(): LocationCheck = synchronized(LOCK) {
+        val from = store.location
+        val oldName = store.areaName
+        val to = findPlace(newFirst = hasPrecisePermission(context))
+        update(to, isAsked = true)
+        if (to == null) return LocationCheck.MISSING
+        updateAreaName()
+        locationCheckOf(from, to, oldName, store.areaName.takeUnless { store.areaNamePending })
+    }
+
+    private fun update(point: GeoPoint?, isAsked: Boolean) {
         if (point != null) {
+            val isPrecise = hasPrecisePermission(context)
             store.locationCheckedAt = System.currentTimeMillis()
-            if (isMeaningfulMove(store.location, point)) store.saveLocation(point)
+            // The first precise place replaces an approximate one, however near it is.
+            val isFirstPrecise = isPrecise && !store.isLocationPrecise
+            if (isAsked || isFirstPrecise || isMeaningfulMove(store.location, point)) {
+                store.saveLocation(point, isPrecise)
+            }
         }
         PrayerRefresher.refresh(context)
-        point != null
     }
 
     fun updateAreaName() = synchronized(LOCK) {
@@ -44,15 +64,18 @@ class LocationUpdater(private val context: Context) {
 
     /**
      * With approximate location, Android gives an app a new reading only once every 10 minutes, and
-     * a request in between ends with nothing. So the last known place comes first.
+     * a request in between ends with nothing. So the last known place comes first, unless
+     * [newFirst] is set.
      */
     @SuppressLint("MissingPermission") // Checked on the first line.
-    private fun findPlace(): GeoPoint? {
+    private fun findPlace(newFirst: Boolean = false): GeoPoint? {
         if (!hasPermission(context)) return null
         val manager = context.getSystemService(LocationManager::class.java)
         val known = manager.allProviders.mapNotNull(manager::getLastKnownLocation).map(::toFix)
-        return newestFix(known, FRESH)
+        val recent = newestFix(known, FRESH)
+        return (if (newFirst) null else recent)
             ?: currentPlace(manager)
+            ?: recent
             ?: newestFix(known, OLDEST_USABLE)
     }
 
@@ -63,7 +86,11 @@ class LocationUpdater(private val context: Context) {
         val cancel = CancellationSignal()
         val answer = CompletableFuture<Location?>()
         return try {
-            manager.getCurrentLocation(provider, cancel, Runnable::run) { answer.complete(it) }
+            // Low power: Wi-Fi and cell towers, no GPS.
+            val request = LocationRequest.Builder(0)
+                .setQuality(LocationRequest.QUALITY_LOW_POWER)
+                .build()
+            manager.getCurrentLocation(provider, request, cancel, Runnable::run) { answer.complete(it) }
             answer.get(LOCATION_TIMEOUT_SECONDS, TimeUnit.SECONDS)?.let { toFix(it).point }
         } catch (_: Exception) {
             cancel.cancel()
@@ -110,7 +137,13 @@ class LocationUpdater(private val context: Context) {
         private const val GEOCODER_TIMEOUT_SECONDS = 15L
 
         fun hasPermission(context: Context): Boolean =
-            context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
-                PackageManager.PERMISSION_GRANTED
+            isGranted(context, Manifest.permission.ACCESS_COARSE_LOCATION)
+
+        /** Without it Android gives the middle of a 2 km square, which may be in another area. */
+        fun hasPrecisePermission(context: Context): Boolean =
+            isGranted(context, Manifest.permission.ACCESS_FINE_LOCATION)
+
+        private fun isGranted(context: Context, permission: String): Boolean =
+            context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
     }
 }

@@ -31,11 +31,15 @@ class QurbStore(context: Context) {
         }
 
     /** The area name belongs to an older place until [areaNamePending] is false. */
-    fun saveLocation(point: GeoPoint) = preferences.edit {
+    fun saveLocation(point: GeoPoint, isPrecise: Boolean) = preferences.edit {
         putString(LATITUDE, point.latitude.toString())
         putString(LONGITUDE, point.longitude.toString())
+        putBoolean(LOCATION_PRECISE, isPrecise)
         putBoolean(AREA_PENDING, true)
     }
+
+    /** False for a place saved while only the approximate location was allowed. */
+    val isLocationPrecise: Boolean get() = preferences.getBoolean(LOCATION_PRECISE, false)
 
     val areaName: String? get() = preferences.getString(AREA_NAME, null)
     val areaNamePending: Boolean get() = preferences.getBoolean(AREA_PENDING, true)
@@ -185,6 +189,7 @@ class QurbStore(context: Context) {
         const val MAX_OFFSET = 30
         const val LATITUDE = "latitude"
         const val LONGITUDE = "longitude"
+        const val LOCATION_PRECISE = "location_precise"
         const val AREA_NAME = "area_name"
         // A new key, so a name saved before the city was added is looked up again once.
         const val AREA_PENDING = "area_and_city_pending"

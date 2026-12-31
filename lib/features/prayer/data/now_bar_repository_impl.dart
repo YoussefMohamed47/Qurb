@@ -54,12 +54,15 @@ class NowBarRepositoryImpl implements NowBarRepository {
       _send('request', access.name);
 
   @override
-  Future<Either<Failure, bool>> checkLocation() async {
-    final answer = await guardNative(() => _source.call<bool>('checkLocation'));
+  Future<Either<Failure, LocationCheck>> checkLocation() async {
+    final answer = await guardNative(
+      () => _source.call<String>('checkLocation'),
+    );
     // No answer is not "no place found": the installed native side is older than this code.
     return answer.flatMap(
-      (found) =>
-          found == null ? const Left(NativeFailure('no_answer')) : Right(found),
+      (name) => name == null
+          ? const Left(NativeFailure('no_answer'))
+          : Right(locationCheckFromName(name)),
     );
   }
 

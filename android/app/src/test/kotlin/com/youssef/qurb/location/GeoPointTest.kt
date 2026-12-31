@@ -19,8 +19,8 @@ class GeoPointTest {
     fun `the first location always counts`() = assertTrue(isMeaningfulMove(null, cairo))
 
     @Test
-    fun `a move of about 2 km is ignored`() =
-        assertFalse(isMeaningfulMove(cairo, GeoPoint(30.0624, 31.2357)))
+    fun `a move of about 500 m is ignored`() =
+        assertFalse(isMeaningfulMove(cairo, GeoPoint(30.0489, 31.2357)))
 
     @Test
     fun `the newest known place is used`() {
@@ -34,6 +34,6 @@ class GeoPointTest {
         assertNull(newestFix(listOf(Fix(cairo, Duration.ofMinutes(31))), Duration.ofMinutes(30)))
 
     @Test
-    fun `a move of about 7 km counts`() =
-        assertTrue(isMeaningfulMove(cairo, GeoPoint(30.1074, 31.2357)))
+    fun `a move of about 2 km counts, because the area may have another name`() =
+        assertTrue(isMeaningfulMove(cairo, GeoPoint(30.0624, 31.2357)))
 }

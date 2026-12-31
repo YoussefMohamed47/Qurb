@@ -20,8 +20,7 @@ abstract class NowBarRepository {
   Future<Either<Failure, Unit>> setHourlyDhikr({required bool isOn});
   Future<Either<Failure, Unit>> requestAccess(Access access);
 
-  /// False when the phone could not find a place.
-  Future<Either<Failure, bool>> checkLocation();
+  Future<Either<Failure, LocationCheck>> checkLocation();
 
   /// Opens the site of the Quran text. False when the phone has no browser.
   Future<Either<Failure, bool>> openQuranSource();

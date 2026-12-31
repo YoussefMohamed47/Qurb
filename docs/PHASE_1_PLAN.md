@@ -21,12 +21,14 @@
   day. Switch only if the phone log shows late alarms.
 - **One alarm at a time,** always for the next change: the adhan, or 10 minutes after it. Each alarm
   sets the following one, and the 30-minute location check repairs the chain if one is lost.
-- **Location:** the platform `LocationManager`, coarse, from a 30-minute `WorkManager` job.
+- **Location:** the platform `LocationManager`, from a 30-minute `WorkManager` job. Precise since 2026-12-31, low power
+  (no GPS). See [PRD.md](PRD.md).
 - **Last known place first.** With approximate location, Android gives an app a new reading only once
   every 10 minutes. On the Galaxy A27 (2026-12-31) a second request ended after 30 seconds with nothing,
   while the phone knew its place from 2 minutes before. A new reading is requested only if the last known
   place is older than 30 minutes.
-- **Meaningful move: 5 km.** East-west, that shifts prayer times by roughly 10-15 seconds in Egypt.
+- **Meaningful move: 1 km,** for the area name. It was 5 km until 2026-12-31. East-west, 5 km shifts prayer times by
+  only 10-15 seconds in Egypt, but it kept a wrong name on the screen.
 - **Storage:** `SharedPreferences` on the Kotlin side: last location, area name, method, offsets, variant.
 
 ## Steps
@@ -37,7 +39,7 @@
 3. **Notification.** One builder with variants A and B. Samsung extras in their own file.
 4. **Staying alive.** One `reschedule()` function, called by the alarms and by the boot,
    package-replaced, time and time zone receivers.
-5. **Location.** Permission flow (approximate, then "Allow all the time" from settings), the periodic
+5. **Location.** Permission flow (precise, then "Allow all the time" from settings), the periodic
    check, and the area name with an offline fallback.
 6. **Test screen in Flutter.** A button per variant, the two promotion checks, the promotion settings
    shortcut, battery exemption, the sleeping apps explanation, method and offsets.

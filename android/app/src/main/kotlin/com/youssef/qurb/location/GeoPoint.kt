@@ -7,8 +7,8 @@ import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-/** A shorter move changes the prayer times by seconds only. */
-const val MEANINGFUL_MOVE_KM = 5.0
+/** The prayer times change by seconds only, but the area may have another name. */
+const val MEANINGFUL_MOVE_KM = 1.0
 
 private const val EARTH_RADIUS_KM = 6371.0
 

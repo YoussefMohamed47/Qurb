@@ -248,3 +248,14 @@ The first build used the channel's sound. The rows without a result are for the 
 | The hadith stays the same when the adhan ends | | |
 | The stop button still works | | |
 | On Friday it is about the Friday prayer | | |
+
+## Precise location
+
+Seen on the S25 FE, 2026-12-31, with the approximate location: the saved place was 1.9 km from the real one, and the
+area name was wrong. "تحديث" said the place was updated, and nothing had changed.
+
+| Check | Result | Notes |
+|---|---|---|
+| The app asks for the precise location, and the area name becomes right | Yes | S25 FE, 2026-12-31. Confirmed by Youssef |
+| "تحديث" says "مكانك زي ما هو" when nothing changed | | |
+| Without internet "تحديث" says that the name was not found, and the old name stays | | |

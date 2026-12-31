@@ -75,9 +75,13 @@ NowBarStatus statusFromMap(Map<Object?, Object?> map) {
     access: {
       Access.notifications: flag('notificationsAllowed'),
       Access.location: flag('locationAllowed'),
+      Access.preciseLocation: flag('preciseLocationAllowed'),
       Access.locationService: flag('locationServiceOn'),
       Access.backgroundLocation: flag('backgroundLocationAllowed'),
       Access.battery: flag('batteryExempt'),
     },
   );
 }
+
+LocationCheck locationCheckFromName(String name) =>
+    _byName(LocationCheck.values, name);

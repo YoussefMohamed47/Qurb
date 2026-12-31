@@ -30,12 +30,20 @@ Future<void> locate(BuildContext context) async {
   final result = await context.read<NowBarCubit>().locate();
   final message = switch (result) {
     LocateResult.asked => null,
-    LocateResult.found => 'المكان اتحدّث.',
+    LocateResult.updated => 'المكان اتحدّث.',
+    LocateResult.unchanged => 'اتأكدنا، مكانك زي ما هو.',
+    LocateResult.unnamed =>
+      'المكان اتحفظ، بس مقدرناش نجيب اسم المنطقة. اتأكد من الإنترنت وجرّب تاني.',
     LocateResult.notFound =>
       'الموبايل مقدرش يحدد مكانك. افتح الخرائط لحد ما تلاقيك، وارجع جرّب تاني.',
     LocateResult.failed =>
       'حصلت مشكلة في التطبيق نفسه، مش في مكانك. اقفله وشغّله من جديد.',
   };
   if (message == null) return;
-  result == LocateResult.found ? toast.success(message) : toast.error(message);
+  switch (result) {
+    case LocateResult.updated || LocateResult.unchanged:
+      toast.success(message);
+    default:
+      toast.error(message);
+  }
 }

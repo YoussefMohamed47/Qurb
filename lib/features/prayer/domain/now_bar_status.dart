@@ -14,10 +14,14 @@ enum DatePart { day, gregorian, hijri }
 enum Access {
   notifications,
   location,
+  preciseLocation,
   locationService,
   backgroundLocation,
   battery,
 }
+
+/// How a search for the place ended. [unnamed]: the place is saved, but its name is not known.
+enum LocationCheck { updated, unchanged, unnamed, missing }
 
 /// Why the notification is not showing.
 enum NotPostedReason { notificationsOff, noLocation, dismissed }
@@ -121,11 +125,13 @@ abstract class NowBarStatus with _$NowBarStatus {
     return null;
   }
 
-  /// In the order they should be asked for. Android refuses background location before location.
+  /// In the order they should be asked for. Android refuses background location before location,
+  /// and asks for the precise one together with it.
   List<Access> get missingAccess => [
     for (final item in Access.values)
       if (access[item] != true &&
-          !(item == Access.backgroundLocation &&
+          !((item == Access.backgroundLocation ||
+                  item == Access.preciseLocation) &&
               access[Access.location] != true))
         item,
   ];

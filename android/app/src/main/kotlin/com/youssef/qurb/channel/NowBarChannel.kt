@@ -117,24 +117,27 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
         }
     }
 
-    /** Answers as soon as the place is known. The area name needs internet and follows later. */
+    /** Answers after the area name was looked up, to say what really changed. */
     private fun checkLocation(result: MethodChannel.Result) {
         val updater = LocationUpdater(activity.applicationContext)
         thread {
-            val found = runCatching { updater.update() }
+            val check = runCatching { updater.check() }
             activity.runOnUiThread {
-                found.fold(result::success) {
+                check.fold({ result.success(it.name) }) {
                     result.error("now_bar", it.javaClass.simpleName, null)
                 }
             }
-            updater.updateAreaName()
         }
     }
 
     private fun request(what: String) {
         when (what) {
             "notifications" -> ask(Manifest.permission.POST_NOTIFICATIONS)
-            "location" -> ask(Manifest.permission.ACCESS_COARSE_LOCATION)
+            // Android asks for the precise location only together with the approximate one.
+            "location", "preciseLocation" -> ask(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+            )
             "backgroundLocation" -> ask(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
             "locationService" -> open(Settings.ACTION_LOCATION_SOURCE_SETTINGS)
             "battery" -> askBatteryExemption()
@@ -143,14 +146,14 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
     }
 
     /** After a second refusal Android shows no dialog, so the app's settings page opens instead. */
-    private fun ask(permission: String) {
+    private fun ask(permission: String, vararg others: String) {
         val blocked = store.wasRequested(permission) &&
             !activity.shouldShowRequestPermissionRationale(permission)
         if (blocked) {
             open(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, packageUri())
         } else {
             store.markRequested(permission)
-            activity.requestPermissions(arrayOf(permission), 0)
+            activity.requestPermissions(arrayOf(permission, *others), 0)
         }
     }
 
@@ -230,6 +233,7 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
                 (posted != null && posted.flags and Notification.FLAG_PROMOTED_ONGOING != 0),
             "notificationsAllowed" to notifications.areNotificationsEnabled(),
             "locationAllowed" to LocationUpdater.hasPermission(activity),
+            "preciseLocationAllowed" to LocationUpdater.hasPrecisePermission(activity),
             "backgroundLocationAllowed" to
                 (activity.checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION) ==
                     PackageManager.PERMISSION_GRANTED),

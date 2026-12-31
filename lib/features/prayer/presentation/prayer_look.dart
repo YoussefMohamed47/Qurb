@@ -85,7 +85,8 @@ extension DatePartLook on DatePart {
 extension AccessLook on Access {
   String get title => switch (this) {
     Access.notifications => 'الإشعارات',
-    Access.location => 'الموقع التقريبي',
+    Access.location => 'الموقع',
+    Access.preciseLocation => 'الموقع الدقيق',
     Access.locationService => 'خدمة الموقع في الموبايل',
     Access.backgroundLocation => 'الموقع طول الوقت',
     Access.battery => 'استثناء من توفير البطارية',
@@ -93,7 +94,8 @@ extension AccessLook on Access {
 
   String get reason => switch (this) {
     Access.notifications => 'من غيرها الـNow Bar مش هيظهر',
-    Access.location => 'لحساب المواقيت، من غير GPS',
+    Access.location => 'لحساب المواقيت، من غير GPS. اختار "دقيق"',
+    Access.preciseLocation => 'من غيره اسم المنطقة ممكن يطلع غلط',
     Access.locationService => 'مقفولة دلوقتي من إعدادات الموبايل',
     Access.backgroundLocation =>
       'اختار "السماح طوال الوقت" عشان المواقيت تتحدث لو سافرت',

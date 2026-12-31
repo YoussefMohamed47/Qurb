@@ -60,9 +60,11 @@ class MainActivity : FlutterActivity() {
         super.onResume()
         PrayerRefresher.refresh(this)
         LocationWorker.schedule(this)
-        if (QurbStore(this).location == null && LocationUpdater.hasPermission(this)) {
-            LocationWorker.checkNow(this)
-        }
+        val store = QurbStore(this)
+        val isFirstPlace = store.location == null && LocationUpdater.hasPermission(this)
+        val isFirstPrecise =
+            !store.isLocationPrecise && LocationUpdater.hasPrecisePermission(this)
+        if (isFirstPlace || isFirstPrecise) LocationWorker.checkNow(this)
     }
 
     companion object {
