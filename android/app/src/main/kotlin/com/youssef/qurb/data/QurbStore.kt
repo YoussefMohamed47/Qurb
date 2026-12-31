@@ -83,7 +83,15 @@ class QurbStore(context: Context) {
     fun saveWidgetSettings(id: Int, settings: WidgetSettings) =
         preferences.edit { putString(WIDGET + id, settings.toText()) }
 
-    fun removeWidgetSettings(id: Int) = preferences.edit { remove(WIDGET + id) }
+    /** How often the user tapped the ayah widget [id] for another ayah. */
+    fun ayahTaps(id: Int): Int = preferences.getInt(AYAH_TAPS + id, 0)
+
+    fun addAyahTap(id: Int) = preferences.edit { putInt(AYAH_TAPS + id, ayahTaps(id) + 1) }
+
+    fun removeWidget(id: Int) = preferences.edit {
+        remove(WIDGET + id)
+        remove(AYAH_TAPS + id)
+    }
 
     fun wasRequested(permission: String): Boolean =
         preferences.getBoolean(REQUESTED + permission, false)
@@ -114,6 +122,7 @@ class QurbStore(context: Context) {
         const val HIDDEN_DATE_PARTS = "hidden_date_parts"
         const val HIDDEN_UNTIL = "hidden_until"
         const val WIDGET = "widget_"
+        const val AYAH_TAPS = "ayah_taps_"
         const val REQUESTED = "requested_"
     }
 }

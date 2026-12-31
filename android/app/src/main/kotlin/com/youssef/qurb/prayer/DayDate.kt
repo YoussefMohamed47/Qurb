@@ -33,5 +33,5 @@ private fun hijri(date: HijrahDate): String {
     return "$day $month ${arabicDigits(date.get(ChronoField.YEAR_OF_ERA))}"
 }
 
-private fun arabicDigits(number: Int): String =
+internal fun arabicDigits(number: Int): String =
     number.toString().map { '٠' + (it - '0') }.joinToString("")

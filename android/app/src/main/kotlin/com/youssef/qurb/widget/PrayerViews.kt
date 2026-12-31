@@ -11,6 +11,7 @@ import androidx.annotation.LayoutRes
 import com.youssef.qurb.R
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.prayer.DatePart
+import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.StripItem
 import com.youssef.qurb.prayer.clock
@@ -28,7 +29,7 @@ class PrayerViews(
 ) {
     private val art = PrayerArt(context)
     private val zone = ZoneId.systemDefault()
-    private val shown = state.shown.prayer
+    val shown: Prayer = state.shown.prayer
     private val progress = strip.first { it.prayer == shown }.progress
 
     /** The colour of the prayer on screen. */
@@ -39,6 +40,7 @@ class PrayerViews(
         WidgetKind.RING -> ring(size, settings)
         WidgetKind.PILL -> pill(size, settings)
         WidgetKind.LIST -> list(size, settings)
+        WidgetKind.AYAH -> AyahViews(context, shown, now).of(size, settings)
     }
 
     /** The pill inside Samsung's own closed card. */
@@ -110,7 +112,7 @@ class PrayerViews(
 
     private fun list(size: SizeF, settings: WidgetSettings) =
         RemoteViews(context.packageName, R.layout.widget_list).apply {
-            background(WidgetKind.LIST, size, settings)
+            background(context, art, WidgetKind.LIST, shown, size, settings)
             removeAllViews(R.id.rows)
             for (item in strip) {
                 val row = nameAndTime(R.layout.widget_list_item, item, 15f, settings)
@@ -131,7 +133,7 @@ class PrayerViews(
         countdownSp: Float,
         extraGround: Float = 0f,
     ) = RemoteViews(context.packageName, layout).apply {
-        background(kind, size, settings, extraGround)
+        background(context, art, kind, shown, size, settings, extraGround)
         val sp = titleSp * settings.fontPercent / 100
         setImageViewBitmap(R.id.title, art.title(shown, settings.font, sp, settings.textColor))
         setContentDescription(R.id.title, shown.arabicName)
@@ -146,37 +148,6 @@ class PrayerViews(
         val left = state.next.at.toEpochMilli() - now.toEpochMilli()
         setChronometerCountDown(R.id.countdown, true)
         setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + left, null, counting)
-    }
-
-    private fun RemoteViews.background(
-        kind: WidgetKind,
-        size: SizeF,
-        settings: WidgetSettings,
-        extraGround: Float = 0f,
-    ) {
-        val radius = minOf(settings.cornerRadius.toFloat(), size.width / 2, size.height / 2)
-        setViewOutlinePreferredRadius(
-            android.R.id.background,
-            radius,
-            TypedValue.COMPLEX_UNIT_DIP,
-        )
-        val alpha = 255 * (100 - settings.transparency) / 100
-        show(R.id.sky, settings.style != WidgetStyle.TEXT)
-        when (settings.style) {
-            WidgetStyle.SKY -> {
-                setImageViewBitmap(R.id.sky, art.background(kind, shown, size, extraGround))
-                setInt(R.id.sky, "setImageAlpha", alpha)
-            }
-            WidgetStyle.COLOR -> {
-                setImageViewBitmap(R.id.sky, art.plain(settings.backgroundColor ?: color))
-                setInt(R.id.sky, "setImageAlpha", alpha)
-            }
-            WidgetStyle.GLASS -> {
-                val tint = settings.backgroundColor ?: context.getColor(R.color.glass)
-                setImageViewBitmap(R.id.sky, art.glass(tint, alpha, size, radius))
-            }
-            WidgetStyle.TEXT -> Unit
-        }
     }
 
     private fun RemoteViews.adhanTime(text: String, settings: WidgetSettings) {

@@ -8,6 +8,7 @@ import com.youssef.qurb.widget.WidgetSettings
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.time.Instant
 
 /** The bridge for the widget settings screen. It holds no logic of its own. */
 class WidgetChannel(private val context: Context, messenger: BinaryMessenger) :
@@ -47,10 +48,12 @@ class WidgetChannel(private val context: Context, messenger: BinaryMessenger) :
         )
     }
 
-    /** Null while the place is unknown: there is nothing to draw yet. */
-    private fun picture(call: MethodCall): ByteArray? =
-        PrayerRefresher.currentViews(context)
-            ?.let { PrayerWidgets.picture(context, it, widget(call), settings(call)) }
+    /** Null while the place is unknown and the widget needs it: there is nothing to draw yet. */
+    private fun picture(call: MethodCall): ByteArray? {
+        val now = Instant.now()
+        val prayers = PrayerRefresher.currentViews(context, now)
+        return PrayerWidgets.picture(context, prayers, widget(call), settings(call), now)
+    }
 
     private fun widget(call: MethodCall) =
         PrayerWidgets.placed(context).first { it.id == call.argument<Int>("id") }

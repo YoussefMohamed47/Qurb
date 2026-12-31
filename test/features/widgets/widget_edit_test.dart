@@ -165,6 +165,18 @@ void main() {
     expect(find.text('لون الخلفية'), findsOneWidget);
   });
 
+  testWidgets('an ayah offers no font and nothing to hide', (tester) async {
+    final ayah = widgetFromMap({
+      ..._nativeWidget(3, 'AYAH'),
+      'elements': <Object?>[],
+    });
+    when(repository.getWidgets).thenAnswer((_) async => Right([ayah]));
+    await pumpPage(tester);
+    expect(find.text('لون الكلام'), findsOneWidget);
+    expect(find.text('خط اسم الصلاة'), findsNothing);
+    expect(find.text('اللي يظهر'), findsNothing);
+  });
+
   testWidgets('without widgets the page says how to add one', (tester) async {
     when(repository.getWidgets).thenAnswer((_) async => const Right([]));
     await pumpPage(tester);

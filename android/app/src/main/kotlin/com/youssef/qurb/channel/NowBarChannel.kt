@@ -88,6 +88,7 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
                     request(call.arguments as String)
                     result.success(null)
                 }
+                "openQuranSource" -> result.success(openQuranSource())
                 "openPromotionSettings" -> result.success(openPromotionSettings())
                 else -> result.notImplemented()
             }
@@ -137,11 +138,18 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
     private fun askBatteryExemption() =
         open(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, packageUri())
 
-    private fun openPromotionSettings(): Boolean = try {
-        activity.startActivity(
-            Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
-                .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
-        )
+    private fun openPromotionSettings(): Boolean = tryToOpen(
+        Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
+    )
+
+    /** Tanzil's terms ask for a link to its site. */
+    private fun openQuranSource(): Boolean =
+        tryToOpen(Intent(Intent.ACTION_VIEW, Uri.parse("https://tanzil.net")))
+
+    /** False when the phone has no screen for [intent]. */
+    private fun tryToOpen(intent: Intent): Boolean = try {
+        activity.startActivity(intent)
         true
     } catch (_: ActivityNotFoundException) {
         false

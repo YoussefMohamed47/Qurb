@@ -16,7 +16,9 @@ import com.youssef.qurb.MainActivity
 import com.youssef.qurb.R
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.schedule.PrayerRefresher
+import com.youssef.qurb.schedule.RefreshReceiver
 import java.io.ByteArrayOutputStream
+import java.time.Instant
 
 data class PlacedWidget(val id: Int, val kind: WidgetKind, val size: SizeF)
 
@@ -34,27 +36,42 @@ object PrayerWidgets {
         }
     }
 
-    fun show(context: Context, views: PrayerViews) {
+    /** [prayers] is null while the place is unknown. */
+    fun show(context: Context, prayers: PrayerViews?, now: Instant) {
         val store = QurbStore(context)
-        updateAll(context) { views.of(it.kind, it.size, store.widgetSettings(it.id, it.kind)) }
-        fillPicker(context, views)
+        updateAll(context) {
+            viewsOf(context, prayers, it, store.widgetSettings(it.id, it.kind), now)
+                ?: RemoteViews(context.packageName, R.layout.widget_no_place)
+        }
+        if (prayers != null) fillPicker(context, prayers)
     }
 
-    fun showNoPlace(context: Context) = updateAll(context) {
-        RemoteViews(context.packageName, R.layout.widget_no_place)
-    }
-
-    /** The widget exactly as the phone would draw it with [settings], as a PNG. */
-    fun picture(
+    /** Null when [widget] needs a place and none is known. An ayah needs no place. */
+    private fun viewsOf(
         context: Context,
-        views: PrayerViews,
+        prayers: PrayerViews?,
         widget: PlacedWidget,
         settings: WidgetSettings,
-    ): ByteArray {
+        now: Instant,
+    ): RemoteViews? = when {
+        widget.kind == WidgetKind.AYAH -> AyahViews(context, prayers?.shown, now)
+            .of(widget.size, settings, QurbStore(context).ayahTaps(widget.id))
+        else -> prayers?.of(widget.kind, widget.size, settings)
+    }
+
+    /** The widget as the phone would draw it with [settings], as a PNG. Null as in [viewsOf]. */
+    fun picture(
+        context: Context,
+        prayers: PrayerViews?,
+        widget: PlacedWidget,
+        settings: WidgetSettings,
+        now: Instant,
+    ): ByteArray? {
+        val views = viewsOf(context, prayers, widget, settings, now) ?: return null
         val density = context.resources.displayMetrics.density
         val width = (widget.size.width * density).toInt()
         val height = (widget.size.height * density).toInt()
-        val view = views.of(widget.kind, widget.size, settings).apply(context, FrameLayout(context))
+        val view = views.apply(context, FrameLayout(context))
         view.measure(
             MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
             MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
@@ -81,7 +98,11 @@ object PrayerWidgets {
         val manager = AppWidgetManager.getInstance(context)
         for (widget in placed(context)) {
             val views = build(widget)
-            views.setOnClickPendingIntent(android.R.id.background, MainActivity.openIntent(context))
+            val onTap = when (widget.kind) {
+                WidgetKind.AYAH -> RefreshReceiver.nextAyahIntent(context, widget.id)
+                else -> MainActivity.openIntent(context)
+            }
+            views.setOnClickPendingIntent(android.R.id.background, onTap)
             manager.updateAppWidget(widget.id, views)
         }
     }

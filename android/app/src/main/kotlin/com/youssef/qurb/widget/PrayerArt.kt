@@ -15,6 +15,7 @@ import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withScale
 import com.youssef.qurb.R
 import com.youssef.qurb.prayer.Prayer
+import com.youssef.qurb.quran.linesOf
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
 
@@ -38,6 +39,7 @@ class PrayerArt(private val context: Context) {
     ): Bitmap = when (kind) {
         WidgetKind.FULL -> skyline(prayer, size, extraGround)
         WidgetKind.RING, WidgetKind.LIST -> risingSky(prayer, size)
+        WidgetKind.AYAH -> shadedSky(prayer, size)
         WidgetKind.PILL -> plain(context.resources.getIntArray(prayer.sky).last())
     }
 
@@ -80,9 +82,19 @@ class PrayerArt(private val context: Context) {
 
     /** A sky that rises from the bottom edge. */
     private fun risingSky(prayer: Prayer, size: SizeF): Bitmap = draw(size) { paint ->
+        drawRisingSky(prayer, size, RISING_RINGS, paint)
+    }
+
+    /** The same sky without its lightest ring and darker, because small text covers all of it. */
+    private fun shadedSky(prayer: Prayer, size: SizeF): Bitmap = draw(size) { paint ->
+        drawRisingSky(prayer, size, RISING_RINGS.dropLast(1), paint)
+        drawColor(context.getColor(R.color.widget_shade))
+    }
+
+    private fun Canvas.drawRisingSky(prayer: Prayer, size: SizeF, rings: List<Float>, paint: Paint) {
         val colors = context.resources.getIntArray(prayer.sky)
         drawColor(colors.first())
-        RISING_RINGS.forEachIndexed { index, radius ->
+        rings.forEachIndexed { index, radius ->
             paint.color = colors[index + 1]
             drawCircle(size.width / 2, size.height + SUN_BELOW_EDGE, radius, paint)
         }
@@ -136,6 +148,48 @@ class PrayerArt(private val context: Context) {
         Canvas(bitmap)
             .drawText(text, EDGE - bounds.left.toFloat(), EDGE - bounds.top.toFloat(), paint)
         return bitmap
+    }
+
+    /**
+     * [text] on as many centred lines as it needs, in Amiri. [sp] is the largest size: it gets smaller until
+     * the text fits in [maxWidth] and [maxHeight], in pixels.
+     */
+    fun paragraph(
+        text: String,
+        sp: Float,
+        textColor: Int,
+        maxWidth: Float,
+        maxHeight: Float,
+    ): Bitmap {
+        var size = sp
+        while (true) {
+            val paint = textPaint(WidgetFont.AMIRI, size, textColor)
+            val bounds = Rect()
+            fun widthOf(line: String): Int {
+                paint.getTextBounds(line, 0, line.length, bounds)
+                return bounds.width() + 2 * EDGE
+            }
+            val lines = linesOf(text) { widthOf(it) <= maxWidth }
+            val width = lines.maxOf(::widthOf).toFloat()
+            // The marks above and below a line can pass the limits the font states, so they are measured.
+            val lineBounds = lines.map { line ->
+                Rect().also { paint.getTextBounds(line, 0, line.length, it) }
+            }
+            val top = lineBounds.minOf { it.top }
+            val step = maxOf(paint.fontSpacing, (lineBounds.maxOf { it.bottom } - top).toFloat())
+            val height = step * lines.size + 2 * EDGE
+            // The view shrinks a picture that is still too large, so no part of the text is lost.
+            if ((width <= maxWidth && height <= maxHeight) || size <= MIN_PARAGRAPH_SP) {
+                val bitmap = newBitmap(width, height)
+                val canvas = Canvas(bitmap)
+                lines.forEachIndexed { index, line ->
+                    val x = (width - lineBounds[index].width()) / 2 - lineBounds[index].left
+                    canvas.drawText(line, x, EDGE - top + step * index, paint)
+                }
+                return bitmap
+            }
+            size -= 1
+        }
     }
 
     private fun textPaint(font: WidgetFont, sp: Float, textColor: Int) =
@@ -211,6 +265,8 @@ class PrayerArt(private val context: Context) {
         const val SUN_BELOW_EDGE = 24f
         const val RING_MARGIN = 13f
         const val RING_WIDTH = 6f
+
+        const val MIN_PARAGRAPH_SP = 9f
 
         /** Pixels around the lettering, for its smooth edges. */
         const val EDGE = 2

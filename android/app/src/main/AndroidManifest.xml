@@ -94,6 +94,17 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_list_info" />
         </receiver>
+        <receiver
+            android:name=".widget.AyahWidget"
+            android:exported="false"
+            android:label="@string/widget_ayah">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_ayah_info" />
+        </receiver>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

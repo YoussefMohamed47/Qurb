@@ -71,6 +71,13 @@ class CheckLocationUseCase {
   Future<Either<Failure, bool>> call() => _repository.checkLocation();
 }
 
+class OpenQuranSourceUseCase {
+  const OpenQuranSourceUseCase(this._repository);
+  final NowBarRepository _repository;
+
+  Future<Either<Failure, bool>> call() => _repository.openQuranSource();
+}
+
 class OpenPromotionSettingsUseCase {
   const OpenPromotionSettingsUseCase(this._repository);
   final NowBarRepository _repository;

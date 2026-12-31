@@ -22,7 +22,7 @@ abstract class PrayerWidgetProvider : AppWidgetProvider() {
     ) = PrayerRefresher.refresh(context)
 
     override fun onDeleted(context: Context, ids: IntArray) {
-        ids.forEach(QurbStore(context)::removeWidgetSettings)
+        ids.forEach(QurbStore(context)::removeWidget)
     }
 }
 
@@ -37,3 +37,6 @@ class PillWidget : PrayerWidgetProvider()
 
 /** 2x3: the five times. */
 class ListWidget : PrayerWidgetProvider()
+
+/** 4x2 down to 2x2: one ayah with its source. */
+class AyahWidget : PrayerWidgetProvider()

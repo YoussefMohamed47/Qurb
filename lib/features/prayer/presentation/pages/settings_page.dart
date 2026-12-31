@@ -87,9 +87,26 @@ class SettingsPage extends StatelessWidget {
                 onTap: () => Navigator.pushNamed(context, Routes.nowBarStatus),
               ),
             ),
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
+                title: const Text('مصدر نص القرآن'),
+                subtitle: const Text('مشروع تنزيل، tanzil.net'),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => _openQuranSource(context),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+
+  Future<void> _openQuranSource(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    if (await context.read<NowBarCubit>().openQuranSource()) return;
+    messenger.showSnackBar(
+      const SnackBar(content: Text('ماقدرناش نفتح الموقع.')),
     );
   }
 

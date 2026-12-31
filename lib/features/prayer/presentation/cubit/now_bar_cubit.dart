@@ -21,6 +21,7 @@ class NowBarCubit extends Cubit<NowBarState> {
     required this._setHiddenDateParts,
     required this._requestAccess,
     required this._checkLocation,
+    required this._openQuranSource,
     required this._openPromotionSettings,
   }) : super(const NowBarState()) {
     _changes = watchChanges().listen((_) => load());
@@ -34,6 +35,7 @@ class NowBarCubit extends Cubit<NowBarState> {
   final SetHiddenDatePartsUseCase _setHiddenDateParts;
   final RequestAccessUseCase _requestAccess;
   final CheckLocationUseCase _checkLocation;
+  final OpenQuranSourceUseCase _openQuranSource;
   final OpenPromotionSettingsUseCase _openPromotionSettings;
   late final StreamSubscription<void> _changes;
 
@@ -89,6 +91,10 @@ class NowBarCubit extends Cubit<NowBarState> {
     await load();
     return result;
   }
+
+  /// False when the site did not open.
+  Future<bool> openQuranSource() async =>
+      (await _openQuranSource()).getOrElse(() => false);
 
   /// False when this phone has no such settings screen.
   Future<bool> openPromotionSettings() async =>

@@ -112,7 +112,7 @@ class _Editor extends StatelessWidget {
                     ),
                 ],
               ),
-              if (widget.kind != WidgetKind.list) ...[
+              if (widget.kind.hasFont) ...[
                 const _Heading('خط اسم الصلاة'),
                 Wrap(
                   spacing: 8,

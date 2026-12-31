@@ -42,4 +42,12 @@ enum class WidgetKind(
         emptyList(),
         WidgetSettings(style = WidgetStyle.GLASS, transparency = 66),
     ),
+
+    /** Nothing can be hidden: the source of an ayah always shows. Its font is always Amiri. */
+    AYAH(
+        AyahWidget::class.java,
+        SizeF(350f, 176f),
+        emptyList(),
+        WidgetSettings(),
+    ),
 }

@@ -10,6 +10,7 @@ extension WidgetKindLook on WidgetKind {
     WidgetKind.ring => 'الدايرة',
     WidgetKind.pill => 'الشريط',
     WidgetKind.list => 'القايمة',
+    WidgetKind.ayah => 'آية',
   };
 }
 

@@ -20,6 +20,9 @@ abstract class NowBarRepository {
   /// False when the phone could not find a place.
   Future<Either<Failure, bool>> checkLocation();
 
+  /// Opens the site of the Quran text. False when the phone has no browser.
+  Future<Either<Failure, bool>> openQuranSource();
+
   /// False when this phone has no such settings screen.
   Future<Either<Failure, bool>> openPromotionSettings();
 }

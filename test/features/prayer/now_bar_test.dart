@@ -70,6 +70,7 @@ NowBarCubit buildCubit(NowBarRepository repository) => NowBarCubit(
   setHiddenDateParts: SetHiddenDatePartsUseCase(repository),
   requestAccess: RequestAccessUseCase(repository),
   checkLocation: CheckLocationUseCase(repository),
+  openQuranSource: OpenQuranSourceUseCase(repository),
   openPromotionSettings: OpenPromotionSettingsUseCase(repository),
 );
 

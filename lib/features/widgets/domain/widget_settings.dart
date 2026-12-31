@@ -2,7 +2,16 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'widget_settings.freezed.dart';
 
-enum WidgetKind { full, ring, pill, list }
+enum WidgetKind {
+  full,
+  ring,
+  pill,
+  list,
+  ayah;
+
+  /// The list has no large name, and an ayah is always in Amiri.
+  bool get hasFont => this != list && this != ayah;
+}
 
 enum WidgetStyle { sky, glass, color, text }
 

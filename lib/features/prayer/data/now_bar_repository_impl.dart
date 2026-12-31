@@ -52,6 +52,11 @@ class NowBarRepositoryImpl implements NowBarRepository {
   }
 
   @override
+  Future<Either<Failure, bool>> openQuranSource() => guardNative(
+    () async => await _source.call<bool>('openQuranSource') ?? false,
+  );
+
+  @override
   Future<Either<Failure, bool>> openPromotionSettings() => guardNative(
     () async => await _source.call<bool>('openPromotionSettings') ?? false,
   );

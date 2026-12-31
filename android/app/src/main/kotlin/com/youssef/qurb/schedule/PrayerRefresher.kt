@@ -11,6 +11,7 @@ import com.youssef.qurb.prayer.stateAt
 import com.youssef.qurb.prayer.stripAt
 import com.youssef.qurb.widget.PrayerViews
 import com.youssef.qurb.widget.PrayerWidgets
+import com.youssef.qurb.widget.WidgetKind
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -42,7 +43,11 @@ object PrayerRefresher {
         if (times == null) {
             // The place is unknown, so show nothing instead of guessing a city.
             notifier.cancel()
-            PrayerWidgets.showNoPlace(context)
+            // An ayah needs no place, so it keeps changing.
+            if (PrayerWidgets.placed(context).any { it.kind == WidgetKind.AYAH }) {
+                setProgressAlarm(context, now)
+            }
+            PrayerWidgets.show(context, null, now)
             return
         }
         val state = stateAt(now, times)
@@ -53,18 +58,23 @@ object PrayerRefresher {
             state.changesAt.toEpochMilli(),
             RefreshReceiver.alarmIntent(context),
         )
-        // This one only moves the bars, so it never wakes the phone. If it is due while the phone
-        // sleeps, it runs when the phone wakes.
-        alarms.set(
+        setProgressAlarm(context, now)
+        val strip = stripAt(now, times)
+        val views = PrayerViews(context, state, strip, now)
+        if (now >= QurbStore(context).hiddenUntil) notifier.post(state, strip, views)
+        PrayerWidgets.show(context, views, now)
+    }
+
+    /**
+     * This one only moves the bars and changes the ayah, so it never wakes the phone. If it is due while
+     * the phone sleeps, it runs when the phone wakes.
+     */
+    private fun setProgressAlarm(context: Context, now: Instant) =
+        context.getSystemService(AlarmManager::class.java).set(
             AlarmManager.RTC,
             (now + PROGRESS_STEP).toEpochMilli(),
             RefreshReceiver.progressIntent(context),
         )
-        val strip = stripAt(now, times)
-        val views = PrayerViews(context, state, strip, now)
-        if (now >= QurbStore(context).hiddenUntil) notifier.post(state, strip, views)
-        PrayerWidgets.show(context, views)
-    }
 
     fun showAgain(context: Context) {
         QurbStore(context).hiddenUntil = Instant.EPOCH

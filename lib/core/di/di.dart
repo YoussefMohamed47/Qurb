@@ -27,6 +27,7 @@ void setUpDependencies() {
     ..registerFactory(() => SetHiddenDatePartsUseCase(getIt()))
     ..registerFactory(() => RequestAccessUseCase(getIt()))
     ..registerFactory(() => CheckLocationUseCase(getIt()))
+    ..registerFactory(() => OpenQuranSourceUseCase(getIt()))
     ..registerFactory(() => OpenPromotionSettingsUseCase(getIt()))
     ..registerFactory(
       () => NowBarCubit(
@@ -39,6 +40,7 @@ void setUpDependencies() {
         setHiddenDateParts: getIt(),
         requestAccess: getIt(),
         checkLocation: getIt(),
+        openQuranSource: getIt(),
         openPromotionSettings: getIt(),
       ),
     )
