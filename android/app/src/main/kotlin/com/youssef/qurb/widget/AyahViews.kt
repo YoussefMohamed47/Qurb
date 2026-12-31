@@ -9,10 +9,8 @@ import com.youssef.qurb.R
 import com.youssef.qurb.data.AyahStore
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.arabicDigits
-import com.youssef.qurb.quran.ALL_AYAT
-import com.youssef.qurb.quran.IS_AYAH_LIST_REVIEWED
-import com.youssef.qurb.quran.SHORT_AYAT
-import com.youssef.qurb.quran.ayahAt
+import com.youssef.qurb.quran.passageAt
+import com.youssef.qurb.quran.passagesFor
 import java.time.Instant
 import kotlin.math.sqrt
 
@@ -33,34 +31,35 @@ class AyahViews(
                 settings
             }
             background(context, art, WidgetKind.AYAH, prayer ?: Prayer.ISHA, size, look)
-            if (!IS_AYAH_LIST_REVIEWED) {
-                message(R.string.widget_ayah_not_reviewed, settings)
-                return@apply
-            }
             // The phone can reuse the view that showed a message before.
             setViewVisibility(R.id.content, View.VISIBLE)
             setViewVisibility(R.id.message, View.GONE)
-            val refs = if (size.width < MIN_WIDTH_FOR_ALL) SHORT_AYAT else ALL_AYAT
-            val ayah = AyahStore.find(context, ayahAt(now, refs, taps))
-            if (ayah == null) {
+            val all = AyahStore.all(context)
+            if (all == null) {
                 message(R.string.widget_ayah_unreadable, settings)
                 return@apply
             }
-            val source = context.getString(
-                R.string.ayah_source, ayah.surahName, arabicDigits(ayah.ref.ayah),
-            )
+            val passage = passageAt(now, passagesFor(size.width, size.height, all), taps)
+            val first = passage.ayat.first()
+            val from = arabicDigits(first.ref.ayah)
+            val source = if (passage.ayat.size == 1) {
+                context.getString(R.string.ayah_source, first.surahName, from)
+            } else {
+                val to = arabicDigits(passage.ayat.last().ref.ayah)
+                context.getString(R.string.ayat_source, first.surahName, from, to)
+            }
             val scale = settings.fontPercent / 100f
             val sourceArt = art.line(source, WidgetFont.PLEX, SOURCE_SP * scale, settings.textColor)
             val density = context.resources.displayMetrics.density
             val text = art.paragraph(
-                ayah.text,
+                passage.text,
                 AYAH_SP * scale * ayahScale(size.width, size.height),
                 settings.textColor,
                 (size.width - 2 * PADDING) * density,
                 (size.height - 2 * PADDING - GAP) * density - sourceArt.height,
             )
             setImageViewBitmap(R.id.ayah, text)
-            setContentDescription(R.id.ayah, ayah.text)
+            setContentDescription(R.id.ayah, passage.text)
             setImageViewBitmap(R.id.source, sourceArt)
             setContentDescription(R.id.source, source)
         }
@@ -73,9 +72,6 @@ class AyahViews(
     }
 
     private companion object {
-        /** The width of 4 columns, in dp. Also in `widget_ayah_info.xml`. */
-        const val MIN_WIDTH_FOR_ALL = 250f
-
         /** In dp. Both are also in `widget_ayah.xml`. */
         const val PADDING = 14f
         const val GAP = 6f

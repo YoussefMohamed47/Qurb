@@ -139,7 +139,7 @@ If not, cut it. Don't restate defaults Claude already knows.
   Google Play. Package `com.youssef.qurb`
 - **Requirements:** `docs/PRD.md`. Its "Known and unknown" facts are unverified until
   `docs/DEVICE_TEST_LOG.md` says so
-- **Current phase:** Phase 2. The four prayer widgets, their settings screen and the new home screen (steps 1 to 4) are written, and the ayah widget (step 5), which shows no ayah until Youssef has reviewed its list. All S25 FE tests, those of
+- **Current phase:** Phase 2. The four prayer widgets, their settings screen and the new home screen (steps 1 to 4) are written, and the ayah widget (step 5), which picks from the whole Quran. The text was compared with the Madinah Mushaf text (`tool/check_quran.py`). All S25 FE tests, those of
   Phase 1 included, are left to the end at Youssef's request. See `docs/PHASE_2_PLAN.md` and `docs/PHASE_1_PLAN.md`
   Phase 3 (adhkar): the text and the screens (steps 1 and 2) are written. A chapter opens only when it matches the
   approved Word file or Youssef has compared it: `tool/check_hisn.py` writes `assets/adhkar/reviewed.json` (130 of 132 are open). See `docs/PHASE_3_PLAN.md`

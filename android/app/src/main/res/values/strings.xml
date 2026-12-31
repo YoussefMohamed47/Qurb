@@ -17,8 +17,8 @@
     <string name="widget_list_description">مواقيت الصلوات الخمس</string>
     <string name="widget_ayah">آية</string>
     <string name="widget_ayah_description">آية قصيرة مع اسم السورة ورقم الآية</string>
-    <string name="widget_ayah_not_reviewed">تظهر الآيات بعد مراجعة القائمة</string>
     <string name="widget_ayah_unreadable">تعذّرت قراءة الآية</string>
     <string name="ayah_source">سورة %1$s، آية %2$s</string>
+    <string name="ayat_source">سورة %1$s، الآيات من %2$s إلى %3$s</string>
     <string name="widget_no_place">افتح التطبيق لتحديد المكان</string>
 </resources>

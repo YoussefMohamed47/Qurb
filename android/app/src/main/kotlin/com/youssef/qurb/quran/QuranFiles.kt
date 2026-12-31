@@ -4,19 +4,33 @@ import java.io.InputStream
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
-/** Reads [refs] from the two Tanzil files. Fails if one is missing: nothing is guessed. */
-fun readAyat(text: InputStream, data: InputStream, refs: List<AyahRef>): Map<AyahRef, Ayah> {
+/** Reads the whole Quran from the two Tanzil files. Fails if a surah has no name: nothing is guessed. */
+fun readAyat(text: InputStream, data: InputStream): List<Ayah> {
     val names = surahNames(data)
-    val wanted = refs.associateBy { "${it.surah}|${it.ayah}|" }
-    val texts = text.bufferedReader().useLines { lines ->
-        lines.mapNotNull { line ->
-            // A line is "surah|ayah|text".
-            val start = line.indexOf('|', line.indexOf('|') + 1) + 1
-            wanted[line.take(start)]?.let { it to line.substring(start) }
-        }.toMap()
+    return text.bufferedReader().useLines { lines ->
+        // A line is "surah|ayah|text". The copyright notice at the end has other lines.
+        lines.map { it.split('|') }.filter { it.size == 3 }.map { (surah, ayah, line) ->
+            val ref = AyahRef(surah.toInt(), ayah.toInt())
+            Ayah(ref, names.getValue(ref.surah), withoutBasmala(ref, line))
+        }.toList()
     }
-    return refs.associateWith { Ayah(it, names.getValue(it.surah), texts.getValue(it)) }
 }
+
+/** Reads the ayat that are completed by the next one. A line is "surah|ayah", and "#" starts a comment. */
+fun readJoined(file: InputStream): Set<AyahRef> = file.bufferedReader().useLines { lines ->
+    lines.filterNot { it.startsWith('#') }.map { it.split('|') }
+        .map { (surah, ayah) -> AyahRef(surah.toInt(), ayah.toInt()) }.toSet()
+}
+
+/** The file puts the basmala before the first ayah of a surah. In surah 1 it is the ayah, and surah 9 has none. */
+private fun withoutBasmala(ref: AyahRef, line: String): String =
+    if (ref.ayah != 1 || ref.surah == 1 || ref.surah == 9) {
+        line
+    } else {
+        line.split(' ', limit = BASMALA_WORDS + 1).last()
+    }
+
+private const val BASMALA_WORDS = 4
 
 private fun surahNames(data: InputStream): Map<Int, String> {
     val surahs = data.use { DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(it) }

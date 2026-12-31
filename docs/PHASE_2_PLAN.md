@@ -3,8 +3,8 @@
 **Status: Youssef asked to start on 2026-12-31, while the Phase 1 phone tests are still open, and moved all
 S25 FE tests to the end. Steps 1 to 4 are written. The 4x2, ring and list widgets were seen on the A27, before
 step 3 changed their code. The settings screen was seen on the A27. The pill was not seen on any phone. Step 4 is written and
-was not seen on any phone. Step 5 is written, but shows no ayah until
-Youssef has reviewed its list.** The risk: if LockStar does not run the countdown, these sizes change.
+was not seen on any phone. Step 5 is written, and
+looked right on the S25 FE.** The risk: if LockStar does not run the countdown, these sizes change.
 Requirements: "Phase 2" in [PRD.md](PRD.md). Drawings: the row "الشكل
 الجديد والويدجتس" in the [design](https://claude.ai/artifact/71HaVPbixudZDm8LCQkorT).
 
@@ -21,7 +21,7 @@ the adopted Now Bar, a full day through all five prayers, a reboot, a comparison
 | Prayer, ring | 2x2 | Next prayer and countdown in a ring that fills |
 | Prayer, pill | 4x1 | Next prayer, countdown, background that fills |
 | Prayer, list | 2x3 | The five times |
-| Ayah | 4x2 down to 2x2 | A short ayah, surah name and ayah number |
+| Ayah | 4x2 down to 2x2 | A random ayah, surah name and ayah number |
 
 Four styles: sky, glass, one colour, text only. Each placed widget keeps its own settings: style, font, font
 size, text colour, background colour and opacity, corner radius, and which elements show.
@@ -75,5 +75,5 @@ two features, not a new one. It is not in the Now Bar.
 3. The settings screen.
 4. The new look for the app's home screen, and the date.
 5. Ayah widget, written. The Tanzil files ([ADR-0002](adr/0002-tanzil-quran-text.md)) are in `assets/quran/` with a checksum
-   test. It still needs the comparison with a printed mushaf, and a verse list Youssef has reviewed.
-   No ayah is typed by hand. Plan and list: [AYAH_WIDGET_PLAN.md](AYAH_WIDGET_PLAN.md).
+   test. It picks from the whole Quran, which was compared with the Madinah Mushaf text (`tool/check_quran.py`).
+   No ayah is typed by hand. Plan: [AYAH_WIDGET_PLAN.md](AYAH_WIDGET_PLAN.md).

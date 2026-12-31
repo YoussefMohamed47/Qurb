@@ -2,27 +2,28 @@ package com.youssef.qurb.data
 
 import android.content.Context
 import android.util.Log
-import com.youssef.qurb.quran.ALL_AYAT
-import com.youssef.qurb.quran.Ayah
-import com.youssef.qurb.quran.AyahRef
+import com.youssef.qurb.quran.Passage
+import com.youssef.qurb.quran.passagesOf
 import com.youssef.qurb.quran.readAyat
+import com.youssef.qurb.quran.readJoined
 
-/** The ayat of the list, read once from the Tanzil files inside the app. */
+/** The whole Quran, read once from the files inside the app. */
 object AyahStore {
     /** Flutter packs its assets as plain files, so they load without starting its engine. */
     private const val FOLDER = "flutter_assets/assets/quran/"
 
-    private var ayat: Map<AyahRef, Ayah>? = null
+    private var passages: List<Passage>? = null
 
     /** Null when the files cannot be read. */
     @Synchronized
-    fun find(context: Context, ref: AyahRef): Ayah? = try {
-        val all = ayat ?: readAyat(
-            context.assets.open(FOLDER + "quran-uthmani.txt"),
-            context.assets.open(FOLDER + "quran-data.xml"),
-            ALL_AYAT,
-        ).also { ayat = it }
-        all[ref]
+    fun all(context: Context): List<Passage>? = try {
+        passages ?: passagesOf(
+            readAyat(
+                context.assets.open(FOLDER + "quran-uthmani.txt"),
+                context.assets.open(FOLDER + "quran-data.xml"),
+            ),
+            readJoined(context.assets.open(FOLDER + "joined_ayat.txt")),
+        ).also { passages = it }
     } catch (error: Exception) {
         Log.e("AyahStore", "The Quran files cannot be read", error)
         null

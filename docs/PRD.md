@@ -138,7 +138,7 @@ Tests: next-prayer selection, rollover after Isha, the 10-minute adhan state, ti
 - Youssef uses **Good Lock** to place widgets on the lock screen, so the same widgets must look right there.
 - The prayer widget shows the area name.
 - Customization, all unlocked: font, font size, text color, background color and opacity, corner radius, which elements show.
-- Random ayah: pick from a list of short verses whose meaning is complete alone. Show surah name and ayah number. Youssef reviews the list.
+- Random ayah: from the whole Quran (changed by Youssef on 2026-12-31), as long as it can be read in the size of the widget. Show surah name and ayah number.
 
 ## Phase 3: Adhkar
 
