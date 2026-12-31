@@ -8,3 +8,8 @@ class NativeFailure extends Failure {
 
   final String code;
 }
+
+/// A content file inside the app is missing or has a wrong shape.
+class ContentFailure extends Failure {
+  const ContentFailure();
+}

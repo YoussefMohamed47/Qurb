@@ -18,6 +18,14 @@ void main() {
     expect(chapters.map((c) => c['id']), List.generate(132, (i) => i + 1));
   });
 
+  test('every open chapter is in the book', () {
+    final open =
+        jsonDecode(File('assets/adhkar/reviewed.json').readAsStringSync())
+            as List;
+    expect(open.toSet(), hasLength(open.length));
+    expect(chapters.map((c) => c['id']), containsAll(open));
+  });
+
   test('the 267 adhkar are in order', () {
     expect(adhkar.map((d) => d['id']), List.generate(267, (i) => i + 1));
   });
@@ -36,9 +44,9 @@ void main() {
 
   test('every note has its mark in the text, in order', () {
     for (final entry in [...chapters, ...adhkar]) {
-      final marks = RegExp(r'⟦(\d+)⟧')
-          .allMatches(entry['text'] as String)
-          .map((m) => int.parse(m[1]!));
+      final marks = RegExp(
+        r'⟦(\d+)⟧',
+      ).allMatches(entry['text'] as String).map((m) => int.parse(m[1]!));
       final notes = entry['notes'] as List;
       expect(
         marks,

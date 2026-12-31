@@ -7,15 +7,17 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qurb/core/di/di.dart';
 import 'package:qurb/core/routing/routes.dart';
 import 'package:qurb/core/theme/app_theme.dart';
+import 'package:qurb/features/adhkar/presentation/cubit/reading_cubit.dart';
+import 'package:qurb/features/adhkar/presentation/pages/reading_page.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
 import 'package:qurb/features/prayer/presentation/pages/now_bar_status_page.dart';
-import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/settings_page.dart';
 import 'package:qurb/features/prayer/presentation/prayer_look.dart';
 import 'package:qurb/features/widgets/presentation/cubit/widget_edit_cubit.dart';
 import 'package:qurb/features/widgets/presentation/pages/widget_edit_page.dart';
+import 'package:qurb/home_shell.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -85,7 +87,7 @@ class _QurbAppState extends State<QurbApp> {
         theme: appTheme((prayer ?? Prayer.isha).color),
         builder: (context, child) =>
             Directionality(textDirection: TextDirection.rtl, child: child!),
-        home: const PrayerPage(),
+        home: HomeShell(prayer: prayer ?? Prayer.isha),
         routes: {
           Routes.settings: (_) => const SettingsPage(),
           Routes.nowBarStatus: (_) => const NowBarStatusPage(),
@@ -93,6 +95,18 @@ class _QurbAppState extends State<QurbApp> {
             create: (_) => getIt<WidgetEditCubit>()..load(),
             child: const WidgetEditPage(),
           ),
+          Routes.reading: (context) {
+            final arguments =
+                ModalRoute.of(context)!.settings.arguments! as ReadingArguments;
+            return BlocProvider(
+              create: (_) => ReadingCubit(
+                saveProgress: getIt(),
+                reading: arguments.reading,
+                done: arguments.done,
+              ),
+              child: const ReadingPage(),
+            );
+          },
         },
       ),
     );

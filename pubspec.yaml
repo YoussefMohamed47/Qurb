@@ -62,8 +62,9 @@ flutter:
   assets:
     - assets/fonts/Amiri-OFL.txt
     - assets/fonts/IBMPlexSansArabic-OFL.txt
-    # Read by Kotlin, for the ayah widget.
+    # Read by Kotlin for the ayah widget, and by Flutter for the ayat inside the adhkar.
     - assets/quran/
+    - assets/adhkar/
   fonts:
     # Prayer names and large titles.
     - family: Amiri

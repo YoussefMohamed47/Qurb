@@ -61,8 +61,7 @@
       {
        "surah": 3,
        "from": 190,
-       "to": 200,
-       "whole": true
+       "to": 200
       }
      ]
     }
@@ -722,7 +721,10 @@
        "surah": 23,
        "from": 14,
        "to": 14,
-       "whole": false
+       "words": [
+        19,
+        22
+       ]
       }
      ]
     },
@@ -965,20 +967,17 @@
       {
        "surah": 112,
        "from": 1,
-       "to": 4,
-       "whole": true
+       "to": 4
       },
       {
        "surah": 113,
        "from": 1,
-       "to": 5,
-       "whole": true
+       "to": 5
       },
       {
        "surah": 114,
        "from": 1,
-       "to": 6,
-       "whole": true
+       "to": 6
       }
      ]
     },
@@ -995,8 +994,7 @@
       {
        "surah": 2,
        "from": 255,
-       "to": 255,
-       "whole": true
+       "to": 255
       }
      ]
     },
@@ -1044,7 +1042,10 @@
        "surah": 3,
        "from": 159,
        "to": 159,
-       "whole": false
+       "words": [
+        21,
+        29
+       ]
       }
      ]
     }
@@ -1070,8 +1071,7 @@
       {
        "surah": 2,
        "from": 255,
-       "to": 255,
-       "whole": true
+       "to": 255
       }
      ]
     },
@@ -1088,20 +1088,17 @@
       {
        "surah": 112,
        "from": 1,
-       "to": 4,
-       "whole": true
+       "to": 4
       },
       {
        "surah": 113,
        "from": 1,
-       "to": 5,
-       "whole": true
+       "to": 5
       },
       {
        "surah": 114,
        "from": 1,
-       "to": 6,
-       "whole": true
+       "to": 6
       }
      ]
     },
@@ -1359,20 +1356,17 @@
       {
        "surah": 112,
        "from": 1,
-       "to": 4,
-       "whole": true
+       "to": 4
       },
       {
        "surah": 113,
        "from": 1,
-       "to": 5,
-       "whole": true
+       "to": 5
       },
       {
        "surah": 114,
        "from": 1,
-       "to": 6,
-       "whole": true
+       "to": 6
       }
      ]
     },
@@ -1389,8 +1383,7 @@
       {
        "surah": 2,
        "from": 255,
-       "to": 255,
-       "whole": true
+       "to": 255
       }
      ]
     },
@@ -1407,8 +1400,7 @@
       {
        "surah": 2,
        "from": 285,
-       "to": 286,
-       "whole": true
+       "to": 286
       }
      ]
     },
@@ -1870,8 +1862,7 @@
       {
        "surah": 57,
        "from": 3,
-       "to": 3,
-       "whole": true
+       "to": 3
       }
      ]
     }
@@ -3088,7 +3079,10 @@
        "surah": 43,
        "from": 13,
        "to": 14,
-       "whole": false
+       "words": [
+        12,
+        24
+       ]
       }
      ]
     }
@@ -3115,7 +3109,10 @@
        "surah": 43,
        "from": 13,
        "to": 14,
-       "whole": false
+       "words": [
+        12,
+        24
+       ]
       }
      ]
     }
@@ -3592,7 +3589,10 @@
        "surah": 2,
        "from": 201,
        "to": 201,
-       "whole": false
+       "words": [
+        4,
+        14
+       ]
       }
      ]
     }
@@ -3619,7 +3619,10 @@
        "surah": 2,
        "from": 158,
        "to": 158,
-       "whole": false
+       "words": [
+        2,
+        7
+       ]
       }
      ]
     }

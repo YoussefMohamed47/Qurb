@@ -1,7 +1,7 @@
 # Design
 
 All planned screens: [Qurb app design](https://claude.ai/artifact/71HaVPbixudZDm8LCQkorT) (private).
-Only the Phase 1 screens and the widgets are built. The others are drawings until their phase starts.
+Only the Phase 1 screens, the widgets and the adhkar screens are built. The others are drawings until their phase starts.
 
 **The rule:** the app takes the colour of the next prayer, like the sky at that time.
 

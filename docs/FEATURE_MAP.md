@@ -4,7 +4,7 @@ A pointer map to find code fast. Update the row when a feature is added or moved
 
 | Area | Phase | Flutter | Kotlin | Status |
 |---|---|---|---|---|
-| App shell and theme | 1 | `lib/main.dart`, `lib/core/` | `MainActivity.kt` | Written |
+| App shell and theme | 1 | `lib/main.dart`, `lib/home_shell.dart` (the bottom bar), `lib/core/` | `MainActivity.kt` | Written |
 | Prayer times and state | 1 | `features/prayer/domain/` (display only) | `prayer/` | Written, unit tested |
 | Now Bar notification | 1 | — | `nowbar/` (Samsung keys only in `SamsungExtras.kt`) | One form, D (ADR-0003). It draws with the widget code: `nowbar/NowBarViews.kt`. The five bars are in `prayer/PrayerStrip.kt`. The closed card was seen on the S25 FE; the rest of its tests are open |
 | Day, Gregorian and Hijri date | 2 | `prayer_page.dart`, `settings_page.dart` | `prayer/DayDate.kt`, shown by `widget/PrayerViews.kt` | Written, unit tested. Not seen on a phone |
@@ -15,7 +15,8 @@ A pointer map to find code fast. Update the row when a feature is added or moved
 | Screens: home, settings, Now Bar status | 1 | `features/prayer/presentation/pages/`, the painted sky in `widgets/sky_painter.dart` | — | Written. The new home screen was not seen on a phone |
 | Widgets | 2 | `features/widgets/` (the settings screen) | `widget/` (`WidgetKind.kt` lists the kinds, `PrayerViews.kt` builds them, `PrayerArt.kt` draws, `PrayerWidgets.kt` fills the placed ones, `WidgetSettings.kt` is the look of one), `channel/WidgetChannel.kt`, `res/values/sky.xml` | 4x2, ring, list and the settings screen seen on the A27. Pill not seen on a phone. Nothing tested on the S25 FE |
 | Ayah widget | 2 | `features/widgets/` (settings), the Tanzil credit in `settings_page.dart` | `quran/` (the list, the choice by time, reading the files), `data/AyahStore.kt`, `widget/AyahViews.kt` | Written, unit tested. Shows no ayah until the list is reviewed (`AyahList.kt`). Not seen on a phone |
-| Adhkar, with the hourly notification and the widget | 3 | — | — | Step 1 of [the plan](PHASE_3_PLAN.md): the text is in `assets/adhkar/hisn.json`, made by `tool/build_hisn.py` and checked by `HisnFileTest.kt` and `hisn_file_test.dart`. Waiting for the review. The app does not use it yet |
+| Adhkar | 3 | `features/adhkar/` (`data/adhkar_mapper.dart` joins the book with the Tanzil ayat) | `adhkar/AdhkarProgress.kt`, `channel/AdhkarChannel.kt` | Steps 1 and 2 of [the plan](PHASE_3_PLAN.md) written, unit tested. The text is `assets/adhkar/hisn.json`, made by `tool/build_hisn.py`. `tool/check_hisn.py` decides which chapters are open (`reviewed.json`). Not seen on a phone |
+| Hourly dhikr, adhkar widget, Now Bar offer | 3 | — | — | Not started |
 | Quran, wird, tafsir, reciters | 4 | — | — | Not started. The Tanzil files are in `assets/quran/`, checked by `quran/QuranFilesTest.kt`. The ayah widget reads them |
 | Hadith and fasting | 5 | — | — | Not started |
 

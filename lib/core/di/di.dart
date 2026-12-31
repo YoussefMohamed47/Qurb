@@ -1,4 +1,9 @@
 import 'package:get_it/get_it.dart';
+import 'package:qurb/features/adhkar/data/adhkar_data_source.dart';
+import 'package:qurb/features/adhkar/data/adhkar_repository_impl.dart';
+import 'package:qurb/features/adhkar/domain/adhkar_repository.dart';
+import 'package:qurb/features/adhkar/domain/adhkar_use_cases.dart';
+import 'package:qurb/features/adhkar/presentation/cubit/adhkar_cubit.dart';
 import 'package:qurb/features/prayer/data/now_bar_data_source.dart';
 import 'package:qurb/features/prayer/data/now_bar_repository_impl.dart';
 import 'package:qurb/features/prayer/domain/now_bar_repository.dart';
@@ -57,5 +62,15 @@ void setUpDependencies() {
         getPicture: getIt(),
         saveWidget: getIt(),
       ),
+    )
+    ..registerLazySingleton(AdhkarDataSource.new)
+    ..registerLazySingleton<AdhkarRepository>(
+      () => AdhkarRepositoryImpl(getIt()),
+    )
+    ..registerFactory(() => GetAdhkarBookUseCase(getIt()))
+    ..registerFactory(() => GetAdhkarProgressUseCase(getIt()))
+    ..registerFactory(() => SaveAdhkarProgressUseCase(getIt()))
+    ..registerFactory(
+      () => AdhkarCubit(getBook: getIt(), getProgress: getIt()),
     );
 }

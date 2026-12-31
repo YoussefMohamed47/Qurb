@@ -23,13 +23,14 @@ COUNTS = {
     96: 100, 97: 3, 98: 10, 99: 3, 104: 3, 130: 3, 148: 7,
 }
 
-# The Quran inside a dhikr, as [surah, first ayah, last ayah]. "part" means that only a part is said.
+# The Quran inside a dhikr, as [surah, first ayah, last ayah]. When only a part is said, the first and
+# last word of it follow, counted from 1 over the Tanzil text of these ayat, pause marks included.
 LAST_THREE = [[112, 1, 4], [113, 1, 5], [114, 1, 6]]
 QURAN = {
-    4: [[3, 190, 200]], 50: [[23, 14, 14, "part"]], 70: LAST_THREE, 71: [[2, 255, 255]],
-    74: [[3, 159, 159, "part"]], 75: [[2, 255, 255]], 76: LAST_THREE, 99: LAST_THREE,
-    100: [[2, 255, 255]], 101: [[2, 285, 286]], 135: [[57, 3, 3]], 206: [[43, 13, 14, "part"]],
-    207: [[43, 13, 14, "part"]], 235: [[2, 201, 201, "part"]], 236: [[2, 158, 158, "part"]],
+    4: [[3, 190, 200]], 50: [[23, 14, 14, 19, 22]], 70: LAST_THREE, 71: [[2, 255, 255]],
+    74: [[3, 159, 159, 21, 29]], 75: [[2, 255, 255]], 76: LAST_THREE, 99: LAST_THREE,
+    100: [[2, 255, 255]], 101: [[2, 285, 286]], 135: [[57, 3, 3]], 206: [[43, 13, 14, 12, 24]],
+    207: [[43, 13, 14, 12, 24]], 235: [[2, 201, 201, 4, 14]], 236: [[2, 158, 158, 2, 7]],
 }
 
 # Where the 42nd edition differs, copied from its printed pages exactly as they are, misprints included:
@@ -195,7 +196,7 @@ def build(folder):
         dhikr["grading"] = max(found, key=GRADINGS.index, default="none")
         if dhikr["id"] in QURAN:
             dhikr["quran"] = [
-                {"surah": r[0], "from": r[1], "to": r[2], "whole": len(r) == 3} for r in QURAN[dhikr["id"]]
+                {"surah": r[0], "from": r[1], "to": r[2], **({"words": r[3:]} if r[3:] else {})} for r in QURAN[dhikr["id"]]
             ]
     left = [key for key in notes if key[0] > FIRST_PAGE]
     assert not left, f"notes that belong nowhere: {left}"

@@ -1,8 +1,8 @@
 # Phase 3 plan: adhkar
 
 **Status: Youssef approved step 1, with the recommended choices, on 2026-12-31. The text file, its script and its tests are written.
-It waits for his review: [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md). The app does not use the file yet.** Requirements: "Phase 3" in
-[PRD.md](PRD.md). The Phase 1 and 2 phone tests are still open, so step 2 needs Youssef's explicit yes.
+130 of the 132 chapters are open, and two (13 and 14) wait for his decision on the misprints: [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md). He approved step 2 the same day: the screens are written. On the phone, only saving the counter is confirmed.** Requirements: "Phase 3" in
+[PRD.md](PRD.md). The Phase 1 and 2 phone tests are still open.
 
 ## What it does
 
@@ -52,14 +52,17 @@ counts, and only some of the adhkar. It stays the source for Phase 5, and can he
   - `none` (15): no grading. No footnote calls a dhikr weak.
 - "Established" means `sahihayn` or `graded`. Whether `listed` counts too is decision 5.
 - The screens show the footnote as printed. Where it has no grading, they say so. The hourly notification and the widget use only "established".
-- **Quran inside the adhkar** (such as Ayat al-Kursi) is shown from the Tanzil file by its reference, so the app has one Quran text (ADR-0002).
-- A chapter is hidden until Youssef has compared it with the book, as with the ayah list.
+- **Quran inside the adhkar** (such as Ayat al-Kursi) is shown from the Tanzil file by its reference, so the app has one Quran text (ADR-0002). Six adhkar
+  say only a part of an ayah: the file holds its first and last word, and a test compares the words with those of the book.
+- A chapter is closed until it matches the approved Word file (`tool/check_hisn.py`), or Youssef has compared it with the book (ADR-0004).
+  The open ones are in `assets/adhkar/reviewed.json`, the one list for Flutter and Kotlin.
 
 ## How
 
 - **Reading:** Kotlin reads the file for the notification, widget and Now Bar, without Flutter. Flutter reads the same file for the screens.
 - **Counter:** a tap anywhere on the card counts down, with a light vibration, and moves on at zero. Progress is saved through the
-  channel and starts again the next day.
+  channel and starts again the next day. The book has one chapter for the morning and the evening. The app shows it twice and counts each by itself.
+  The buttons beside the counter skip a dhikr or go back, and a skipped one comes again before the chapter ends.
 - **Hourly notification:** a new alarm, set only by `PrayerRefresher.refresh`, at the start of each local hour. Which dhikr shows is a pure
   function of the hour, as in `ayahAt`. The last posted hour is saved, so another refresh in the same hour does not alert again.
   It does not depend on the location. It has its own channel and ID, is never promoted, and can be turned off in the settings.

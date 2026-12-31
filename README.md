@@ -9,7 +9,7 @@ Samsung Now Bar.
 |---|---|---|
 | 1 | Prayer times and the Now Bar | Written |
 | 2 | Four prayer widgets, the ayah widget, their settings and the home screen | Written. The ayah widget shows no ayah until its list is reviewed |
-| 3 | Adhkar | The text is ready for review. No screens yet |
+| 3 | Adhkar | The text and the screens are written. 130 of the 132 chapters are open |
 | 4 | Quran and wird | Not started |
 | 5 | Hadith and fasting | Not started |
 

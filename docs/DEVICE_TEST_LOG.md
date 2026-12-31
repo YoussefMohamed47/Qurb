@@ -142,3 +142,13 @@ look. Not tested there: a reboot, the phone's widget list.
 | A tap shows another ayah, on the home and lock screen, and only on that widget | | |
 | Looks right on the lock screen through LockStar | | |
 | The Tanzil link opens from the settings | | |
+
+## Phase 3, step 2: the adhkar screens
+
+| Check | Result | Date and notes |
+|---|---|---|
+| The counter is saved | Yes | 2026-12-31, Youssef, after a full `flutter run`. A build made before the Kotlin code was added showed the "not saved" message |
+| The counter starts again the next day | | |
+| The text, the ayat and the footnotes look right | | |
+| The dhikr list, the five cards and the bottom bar look like the design | | |
+| The message under the title is easy to read and does not get in the way | | |

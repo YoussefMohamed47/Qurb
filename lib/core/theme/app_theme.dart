@@ -12,6 +12,14 @@ abstract final class AppColors {
   static const skyMoon = Color(0xFFFFF1D0);
   static const good = Color(0xFF1A6C9E);
   static const bad = Color(0xFF97304A);
+
+  /// The cards of the adhkar, each with the sky of its time.
+  static const morning = Color(0xFFF3C98B);
+  static const onMorning = Color(0xFF3F2200);
+  static const evening = Color(0xFF9E500D);
+  static const night = Color(0xFF2B2A55);
+  static const dawn = Color(0xFF1F4668);
+  static const onDark = Color(0xFFFFFFFF);
 }
 
 abstract final class AppFonts {

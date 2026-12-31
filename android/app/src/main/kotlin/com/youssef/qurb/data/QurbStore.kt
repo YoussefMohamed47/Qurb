@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.batoulapps.adhan2.CalculationMethod
+import com.youssef.qurb.adhkar.AdhkarProgress
 import com.youssef.qurb.location.GeoPoint
 import com.youssef.qurb.prayer.DatePart
 import com.youssef.qurb.prayer.MAX_HIJRI_ADJUSTMENT
@@ -12,6 +13,7 @@ import com.youssef.qurb.prayer.PrayerCalculator
 import com.youssef.qurb.widget.WidgetKind
 import com.youssef.qurb.widget.WidgetSettings
 import java.time.Instant
+import java.time.LocalDate
 
 /** Everything the Now Bar needs while Flutter is not running. */
 class QurbStore(context: Context) {
@@ -93,6 +95,12 @@ class QurbStore(context: Context) {
         remove(AYAH_TAPS + id)
     }
 
+    fun adhkarProgress(today: LocalDate): AdhkarProgress =
+        AdhkarProgress.fromText(preferences.getString(ADHKAR_PROGRESS, null), today)
+
+    fun saveAdhkarProgress(progress: AdhkarProgress) =
+        preferences.edit { putString(ADHKAR_PROGRESS, progress.toText()) }
+
     fun wasRequested(permission: String): Boolean =
         preferences.getBoolean(REQUESTED + permission, false)
 
@@ -123,6 +131,7 @@ class QurbStore(context: Context) {
         const val HIDDEN_UNTIL = "hidden_until"
         const val WIDGET = "widget_"
         const val AYAH_TAPS = "ayah_taps_"
+        const val ADHKAR_PROGRESS = "adhkar_progress"
         const val REQUESTED = "requested_"
     }
 }
