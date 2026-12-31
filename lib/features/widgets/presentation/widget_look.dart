@@ -11,6 +11,7 @@ extension WidgetKindLook on WidgetKind {
     WidgetKind.pill => 'الشريط',
     WidgetKind.list => 'القايمة',
     WidgetKind.ayah => 'آية',
+    WidgetKind.dhikr => 'ذكر',
   };
 }
 

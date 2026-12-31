@@ -36,5 +36,8 @@
     <string name="grading_sahihayn_short">البخاري أو مسلم</string>
     <string name="grading_graded_short">صحيح أو حسن</string>
     <string name="grading_graded">حاشية الكتاب تنص على صحته أو حسنه</string>
+    <string name="widget_dhikr">ذكر</string>
+    <string name="widget_dhikr_description">ذكر من حصن المسلم مع مصدره</string>
+    <string name="widget_dhikr_unreadable">تعذّرت قراءة الذكر</string>
     <string name="widget_no_place">افتح التطبيق لتحديد المكان</string>
 </resources>

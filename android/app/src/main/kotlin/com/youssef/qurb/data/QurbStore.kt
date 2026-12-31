@@ -140,7 +140,7 @@ class QurbStore(context: Context) {
     fun saveWidgetSettings(id: Int, settings: WidgetSettings) =
         preferences.edit { putString(WIDGET + id, settings.toText()) }
 
-    /** How often the user tapped the ayah widget [id] for another ayah. */
+    /** How often the user tapped the ayah or dhikr widget [id] for another one. */
     fun ayahTaps(id: Int): Int = preferences.getInt(AYAH_TAPS + id, 0)
 
     fun addAyahTap(id: Int) = preferences.edit { putInt(AYAH_TAPS + id, ayahTaps(id) + 1) }

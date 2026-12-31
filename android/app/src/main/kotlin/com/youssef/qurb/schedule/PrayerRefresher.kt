@@ -24,7 +24,6 @@ import com.youssef.qurb.prayer.stateAt
 import com.youssef.qurb.prayer.stripAt
 import com.youssef.qurb.widget.PrayerViews
 import com.youssef.qurb.widget.PrayerWidgets
-import com.youssef.qurb.widget.WidgetKind
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -69,11 +68,9 @@ object PrayerRefresher {
         if (times == null) {
             // The place is unknown, so show nothing instead of guessing a city.
             notifier.cancel()
-            // An ayah needs no place, so it keeps changing.
+            // An ayah and a dhikr need no place, so they keep changing.
             nextDhikr?.let { setAlarm(context, it) }
-            if (PrayerWidgets.placed(context).any { it.kind == WidgetKind.AYAH }) {
-                setProgressAlarm(context, now)
-            }
+            if (PrayerWidgets.placed(context).any { it.kind.isText }) setProgressAlarm(context, now)
             PrayerWidgets.show(context, null, now)
             postDhikr(context, now)
             return

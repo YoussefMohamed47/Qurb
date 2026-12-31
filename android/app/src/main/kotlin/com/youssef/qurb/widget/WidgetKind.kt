@@ -50,4 +50,16 @@ enum class WidgetKind(
         emptyList(),
         WidgetSettings(),
     ),
+
+    /** As for [AYAH]: its source and its grading always show. */
+    DHIKR(
+        DhikrWidget::class.java,
+        SizeF(350f, 176f),
+        emptyList(),
+        WidgetSettings(),
+    ),
+    ;
+
+    /** An ayah or a dhikr. It needs no place, and a tap brings the next one. */
+    val isText: Boolean get() = this == AYAH || this == DHIKR
 }

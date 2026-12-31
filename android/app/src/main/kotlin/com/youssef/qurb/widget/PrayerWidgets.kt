@@ -46,15 +46,17 @@ object PrayerWidgets {
         if (prayers != null) fillPicker(context, prayers)
     }
 
-    /** Null when [widget] needs a place and none is known. An ayah needs no place. */
+    /** Null when [widget] needs a place and none is known. */
     private fun viewsOf(
         context: Context,
         prayers: PrayerViews?,
         widget: PlacedWidget,
         settings: WidgetSettings,
         now: Instant,
-    ): RemoteViews? = when {
-        widget.kind == WidgetKind.AYAH -> AyahViews(context, prayers?.shown, now)
+    ): RemoteViews? = when (widget.kind) {
+        WidgetKind.AYAH -> AyahViews(context, prayers?.shown, now)
+            .of(widget.size, settings, QurbStore(context).ayahTaps(widget.id))
+        WidgetKind.DHIKR -> DhikrViews(context, prayers?.shown, now)
             .of(widget.size, settings, QurbStore(context).ayahTaps(widget.id))
         else -> prayers?.of(widget.kind, widget.size, settings)
     }
@@ -98,9 +100,10 @@ object PrayerWidgets {
         val manager = AppWidgetManager.getInstance(context)
         for (widget in placed(context)) {
             val views = build(widget)
-            val onTap = when (widget.kind) {
-                WidgetKind.AYAH -> RefreshReceiver.nextAyahIntent(context, widget.id)
-                else -> MainActivity.openIntent(context)
+            val onTap = if (widget.kind.isText) {
+                RefreshReceiver.nextAyahIntent(context, widget.id)
+            } else {
+                MainActivity.openIntent(context)
             }
             views.setOnClickPendingIntent(android.R.id.background, onTap)
             manager.updateAppWidget(widget.id, views)

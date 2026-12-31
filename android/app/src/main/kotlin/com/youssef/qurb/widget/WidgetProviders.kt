@@ -40,3 +40,6 @@ class ListWidget : PrayerWidgetProvider()
 
 /** 4x2 down to 2x2: one ayah with its source. */
 class AyahWidget : PrayerWidgetProvider()
+
+/** 4x2 down to 2x2: one dhikr with its source. */
+class DhikrWidget : PrayerWidgetProvider()

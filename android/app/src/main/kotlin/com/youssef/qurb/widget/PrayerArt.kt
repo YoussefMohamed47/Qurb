@@ -37,7 +37,7 @@ class PrayerArt(private val context: Context) {
     ): Bitmap = when (kind) {
         WidgetKind.FULL -> skyline(prayer, size, extraGround)
         WidgetKind.RING, WidgetKind.LIST -> risingSky(prayer, size)
-        WidgetKind.AYAH -> shadedSky(prayer, size)
+        WidgetKind.AYAH, WidgetKind.DHIKR -> shadedSky(prayer, size)
         WidgetKind.PILL -> plain(context.resources.getIntArray(prayer.sky).last())
     }
 
@@ -157,7 +157,7 @@ class PrayerArt(private val context: Context) {
     }
 
     /**
-     * [text] on as many centred lines as it needs, in Amiri. [sp] is the largest size: it gets smaller until
+     * [text] on as many centred lines as it needs. [sp] is the largest size: it gets smaller until
      * the text fits in [maxWidth] and [maxHeight], in pixels.
      */
     fun paragraph(
@@ -166,16 +166,17 @@ class PrayerArt(private val context: Context) {
         textColor: Int,
         maxWidth: Float,
         maxHeight: Float,
+        font: WidgetFont = WidgetFont.AMIRI,
     ): Bitmap {
         var size = sp
         while (true) {
-            val paint = textPaint(WidgetFont.AMIRI, size, textColor)
+            val paint = textPaint(font, size, textColor)
             val bounds = Rect()
             fun widthOf(line: String): Int {
                 paint.getTextBounds(line, 0, line.length, bounds)
                 return bounds.width() + 2 * EDGE
             }
-            val lines = linesOf(text) { widthOf(it) <= maxWidth }
+            val lines = text.split('\n').flatMap { part -> linesOf(part) { widthOf(it) <= maxWidth } }
             val width = lines.maxOf(::widthOf).toFloat()
             // The marks above and below a line can pass the limits the font states, so they are measured.
             val lineBounds = lines.map { line ->

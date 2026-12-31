@@ -55,6 +55,7 @@ class PrayerViews(
         WidgetKind.PILL -> pill(size, settings)
         WidgetKind.LIST -> list(size, settings)
         WidgetKind.AYAH -> AyahViews(context, shown, now).of(size, settings)
+        WidgetKind.DHIKR -> DhikrViews(context, shown, now).of(size, settings)
     }
 
     /** The name and the countdown on Samsung's own card, without a background. */

@@ -8,13 +8,16 @@ enum WidgetKind {
   ring,
   pill,
   list,
-  ayah;
+  ayah,
+  dhikr;
 
-  /// The list has no large name, and an ayah is always in Amiri.
-  bool get hasFont => this != list && this != ayah;
+  /// The list has no large name, and an ayah or a dhikr is always in Amiri.
+  bool get hasFont => this != list && !_isText;
 
   /// Sunrise and Duha belong to the prayer widgets.
-  bool get hasExtraTimes => this != ayah;
+  bool get hasExtraTimes => !_isText;
+
+  bool get _isText => this == ayah || this == dhikr;
 }
 
 enum WidgetStyle { sky, glass, color, text }

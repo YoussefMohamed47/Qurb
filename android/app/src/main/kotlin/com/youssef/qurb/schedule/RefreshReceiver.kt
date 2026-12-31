@@ -13,7 +13,7 @@ class RefreshReceiver : BroadcastReceiver() {
             ACTION_ALARM, ACTION_PROGRESS, Intent.ACTION_MY_PACKAGE_REPLACED -> PrayerRefresher.refresh(context)
             ACTION_NEXT_AYAH -> {
                 QurbStore(context).addAyahTap(intent.getIntExtra(EXTRA_WIDGET, 0))
-                // This also starts the 5 minutes again, so the new ayah does not change right after the tap.
+                // This also starts the 5 minutes again, so the new text does not change right after the tap.
                 PrayerRefresher.refresh(context)
             }
             ACTION_DISMISSED -> PrayerRefresher.hideUntilNextAdhan(context)
@@ -39,7 +39,7 @@ class RefreshReceiver : BroadcastReceiver() {
 
         fun dismissedIntent(context: Context): PendingIntent = pending(context, ACTION_DISMISSED)
 
-        /** A tap on the ayah widget [id]. Each widget has its own intent. */
+        /** A tap on the ayah or dhikr widget [id]. Each widget has its own intent. */
         fun nextAyahIntent(context: Context, id: Int): PendingIntent =
             pending(context, ACTION_NEXT_AYAH, id)
 

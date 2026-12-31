@@ -233,6 +233,9 @@ The first build used the channel's sound. The rows without a result are for the 
 | After a reboot it comes again | | |
 | The Now Bar stays visible and separate while this notification is there, also with the adhan or Duha one | | 2026-12-31, read through adb: the phone put both in one automatic group. The Now Bar kept its promoted flag. How it looks was not checked |
 | A night with it on: the battery use is acceptable | | |
+| The widget looks right at 4x2 and 2x2, and its chapter, source and grading can be read | | |
+| The ayah widget looks as it did before | | |
+| A tap on the widget brings another dhikr, and only on that widget | | |
 
 ## Virtue of the prayer
 
