@@ -68,6 +68,15 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 16),
             Card(
               child: ListTile(
+                title: const Text('الويدجتس'),
+                subtitle: const Text('الستايل والخط والألوان والعناصر'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pushNamed(context, Routes.widgets),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
                 title: const Text('تجربة الـNow Bar'),
                 subtitle: Text(
                   status.isPosted ? 'الإشعار ظاهر' : 'الإشعار مش ظاهر',

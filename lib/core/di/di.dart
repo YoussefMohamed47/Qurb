@@ -4,6 +4,11 @@ import 'package:qurb/features/prayer/data/now_bar_repository_impl.dart';
 import 'package:qurb/features/prayer/domain/now_bar_repository.dart';
 import 'package:qurb/features/prayer/domain/now_bar_use_cases.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
+import 'package:qurb/features/widgets/data/widget_data_source.dart';
+import 'package:qurb/features/widgets/data/widget_repository_impl.dart';
+import 'package:qurb/features/widgets/domain/widget_repository.dart';
+import 'package:qurb/features/widgets/domain/widget_use_cases.dart';
+import 'package:qurb/features/widgets/presentation/cubit/widget_edit_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -31,6 +36,20 @@ void setUpDependencies() {
         requestAccess: getIt(),
         checkLocation: getIt(),
         openPromotionSettings: getIt(),
+      ),
+    )
+    ..registerLazySingleton(WidgetDataSource.new)
+    ..registerLazySingleton<WidgetRepository>(
+      () => WidgetRepositoryImpl(getIt()),
+    )
+    ..registerFactory(() => GetWidgetsUseCase(getIt()))
+    ..registerFactory(() => GetWidgetPictureUseCase(getIt()))
+    ..registerFactory(() => SaveWidgetUseCase(getIt()))
+    ..registerFactory(
+      () => WidgetEditCubit(
+        getWidgets: getIt(),
+        getPicture: getIt(),
+        saveWidget: getIt(),
       ),
     );
 }

@@ -1,8 +1,5 @@
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 
-/// The native side uses upper-case enum names.
-String nativeName(Enum value) => value.name.toUpperCase();
-
 T _byName<T extends Enum>(List<T> values, Object? name) =>
     values.byName((name! as String).toLowerCase());
 

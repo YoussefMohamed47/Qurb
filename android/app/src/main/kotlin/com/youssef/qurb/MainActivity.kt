@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.youssef.qurb.channel.NowBarChannel
+import com.youssef.qurb.channel.WidgetChannel
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.location.LocationUpdater
 import com.youssef.qurb.location.LocationWorker
@@ -13,15 +14,19 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private var channel: NowBarChannel? = null
+    private var widgets: WidgetChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         channel = NowBarChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
+        widgets = WidgetChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         channel?.detach()
         channel = null
+        widgets?.detach()
+        widgets = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

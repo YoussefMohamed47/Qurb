@@ -12,6 +12,8 @@ import 'package:qurb/features/prayer/presentation/pages/now_bar_test_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/settings_page.dart';
 import 'package:qurb/features/prayer/presentation/prayer_look.dart';
+import 'package:qurb/features/widgets/presentation/cubit/widget_edit_cubit.dart';
+import 'package:qurb/features/widgets/presentation/pages/widget_edit_page.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -69,6 +71,10 @@ class _QurbAppState extends State<QurbApp> {
         routes: {
           Routes.settings: (_) => const SettingsPage(),
           Routes.nowBarTest: (_) => const NowBarTestPage(),
+          Routes.widgets: (_) => BlocProvider(
+            create: (_) => getIt<WidgetEditCubit>()..load(),
+            child: const WidgetEditPage(),
+          ),
         },
       ),
     );

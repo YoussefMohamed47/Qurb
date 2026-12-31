@@ -1,6 +1,6 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter/services.dart';
 import 'package:qurb/core/error/failure.dart';
+import 'package:qurb/core/native/native_call.dart';
 import 'package:qurb/features/prayer/data/now_bar_data_source.dart';
 import 'package:qurb/features/prayer/data/now_bar_status_mapper.dart';
 import 'package:qurb/features/prayer/domain/now_bar_repository.dart';
@@ -16,7 +16,7 @@ class NowBarRepositoryImpl implements NowBarRepository {
 
   @override
   Future<Either<Failure, NowBarStatus>> getStatus() =>
-      _guard(() async => statusFromMap(await _source.getStatus()));
+      guardNative(() async => statusFromMap(await _source.getStatus()));
 
   @override
   Future<Either<Failure, Unit>> setVariant(NowBarVariant variant) =>
@@ -36,7 +36,7 @@ class NowBarRepositoryImpl implements NowBarRepository {
 
   @override
   Future<Either<Failure, bool>> checkLocation() async {
-    final answer = await _guard(() => _source.call<bool>('checkLocation'));
+    final answer = await guardNative(() => _source.call<bool>('checkLocation'));
     // No answer is not "no place found": the installed native side is older than this code.
     return answer.flatMap(
       (found) =>
@@ -45,23 +45,13 @@ class NowBarRepositoryImpl implements NowBarRepository {
   }
 
   @override
-  Future<Either<Failure, bool>> openPromotionSettings() => _guard(
+  Future<Either<Failure, bool>> openPromotionSettings() => guardNative(
     () async => await _source.call<bool>('openPromotionSettings') ?? false,
   );
 
   Future<Either<Failure, Unit>> _send(String method, [Object? arguments]) =>
-      _guard(() async {
+      guardNative(() async {
         await _source.call<void>(method, arguments);
         return unit;
       });
-
-  Future<Either<Failure, T>> _guard<T>(Future<T> Function() action) async {
-    try {
-      return Right(await action());
-    } on PlatformException catch (error) {
-      return Left(NativeFailure(error.message ?? error.code));
-    } on MissingPluginException {
-      return const Left(NativeFailure('missing_plugin'));
-    }
-  }
 }
