@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,7 +10,7 @@ import 'package:qurb/core/theme/app_theme.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
-import 'package:qurb/features/prayer/presentation/pages/now_bar_test_page.dart';
+import 'package:qurb/features/prayer/presentation/pages/now_bar_status_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/settings_page.dart';
 import 'package:qurb/features/prayer/presentation/prayer_look.dart';
@@ -41,18 +43,34 @@ class QurbApp extends StatefulWidget {
 
 class _QurbAppState extends State<QurbApp> {
   late final AppLifecycleListener _lifecycle;
+  Timer? _refresh;
 
   @override
   void initState() {
     super.initState();
     // Permission dialogs and settings screens change the status outside the app.
     _lifecycle = AppLifecycleListener(
-      onResume: () => context.read<NowBarCubit>().load(),
+      onResume: () {
+        context.read<NowBarCubit>().load();
+        _startRefresh();
+      },
+      onPause: () => _refresh?.cancel(),
+    );
+    _startRefresh();
+  }
+
+  /// While the app is open, the bars move and the adhan state ends without any event from Kotlin.
+  void _startRefresh() {
+    _refresh?.cancel();
+    _refresh = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => context.read<NowBarCubit>().load(),
     );
   }
 
   @override
   void dispose() {
+    _refresh?.cancel();
     _lifecycle.dispose();
     super.dispose();
   }
@@ -70,7 +88,7 @@ class _QurbAppState extends State<QurbApp> {
         home: const PrayerPage(),
         routes: {
           Routes.settings: (_) => const SettingsPage(),
-          Routes.nowBarTest: (_) => const NowBarTestPage(),
+          Routes.nowBarStatus: (_) => const NowBarStatusPage(),
           Routes.widgets: (_) => BlocProvider(
             create: (_) => getIt<WidgetEditCubit>()..load(),
             child: const WidgetEditPage(),

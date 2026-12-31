@@ -6,6 +6,7 @@ import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.nowbar.NowBarNotifier
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.PrayerTime
+import com.youssef.qurb.prayer.StripItem
 import com.youssef.qurb.prayer.stateAt
 import com.youssef.qurb.prayer.stripAt
 import com.youssef.qurb.widget.PrayerViews
@@ -20,6 +21,10 @@ object PrayerRefresher {
 
     fun currentState(context: Context, now: Instant = Instant.now()): PrayerState? =
         timesAround(context, now)?.let { stateAt(now, it) }
+
+    /** Empty while the place is unknown. */
+    fun currentStrip(context: Context, now: Instant = Instant.now()): List<StripItem> =
+        timesAround(context, now)?.let { stripAt(now, it) }.orEmpty()
 
     /** Null while the place is unknown. */
     fun currentViews(context: Context, now: Instant = Instant.now()): PrayerViews? =

@@ -36,7 +36,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Samsung reads this before it accepts the custom views of variant C. -->
+        <!-- Samsung reads this before it accepts our custom views. -->
         <meta-data
             android:name="com.samsung.android.support.ongoing_activity"
             android:value="true" />

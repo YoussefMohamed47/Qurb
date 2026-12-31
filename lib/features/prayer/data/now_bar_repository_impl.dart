@@ -19,8 +19,7 @@ class NowBarRepositoryImpl implements NowBarRepository {
       guardNative(() async => statusFromMap(await _source.getStatus()));
 
   @override
-  Future<Either<Failure, Unit>> setVariant(NowBarVariant variant) =>
-      _send('setVariant', nativeName(variant));
+  Future<Either<Failure, Unit>> showAgain() => _send('showAgain');
 
   @override
   Future<Either<Failure, Unit>> setMethod(String method) =>
@@ -29,6 +28,14 @@ class NowBarRepositoryImpl implements NowBarRepository {
   @override
   Future<Either<Failure, Unit>> setOffset(Prayer prayer, int minutes) =>
       _send('setOffset', {'prayer': nativeName(prayer), 'minutes': minutes});
+
+  @override
+  Future<Either<Failure, Unit>> setHijriAdjustment(int days) =>
+      _send('setHijriAdjustment', days);
+
+  @override
+  Future<Either<Failure, Unit>> setHiddenDateParts(Set<DatePart> parts) =>
+      _send('setHiddenDateParts', parts.map(nativeName).toList());
 
   @override
   Future<Either<Failure, Unit>> requestAccess(Access access) =>

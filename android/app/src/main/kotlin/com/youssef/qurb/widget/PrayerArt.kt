@@ -25,9 +25,18 @@ class PrayerArt(private val context: Context) {
     /** A solid colour for [prayer], from its sky. White text is readable on it. */
     fun color(prayer: Prayer): Int = context.resources.getIntArray(prayer.sky)[1]
 
-    /** The background of the sky style. [size] is in dp. */
-    fun background(kind: WidgetKind, prayer: Prayer, size: SizeF): Bitmap = when (kind) {
-        WidgetKind.FULL -> skyline(prayer, size)
+    /** Between the dark ground of [prayer] and its [color], for a lighter unfilled part. */
+    fun unfilled(prayer: Prayer): Int =
+        ColorUtils.blendARGB(context.resources.getIntArray(prayer.sky).last(), color(prayer), .5f)
+
+    /** The background of the sky style. [size] and [extraGround], room for the date, are in dp. */
+    fun background(
+        kind: WidgetKind,
+        prayer: Prayer,
+        size: SizeF,
+        extraGround: Float,
+    ): Bitmap = when (kind) {
+        WidgetKind.FULL -> skyline(prayer, size, extraGround)
         WidgetKind.RING, WidgetKind.LIST -> risingSky(prayer, size)
         WidgetKind.PILL -> plain(context.resources.getIntArray(prayer.sky).last())
     }
@@ -46,10 +55,10 @@ class PrayerArt(private val context: Context) {
     }
 
     /** The sky over a skyline, with dark ground behind the five prayers. */
-    private fun skyline(prayer: Prayer, size: SizeF): Bitmap = draw(size) { paint ->
+    private fun skyline(prayer: Prayer, size: SizeF, extraGround: Float): Bitmap = draw(size) { paint ->
         val colors = context.resources.getIntArray(prayer.sky)
         val ground = colors.last()
-        val horizon = size.height - GROUND_HEIGHT
+        val horizon = size.height - GROUND_HEIGHT - extraGround
         val x = size.width * SUN_X
         val y = horizon - SUN_ABOVE_HORIZON
         drawColor(colors.first())
@@ -109,11 +118,7 @@ class PrayerArt(private val context: Context) {
 
     /** The prayer name. All names get the same height, so they share one baseline. */
     fun title(prayer: Prayer, font: WidgetFont, sp: Float, textColor: Int): Bitmap {
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            typeface = typefaceOf(context, font)
-            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
-            color = textColor
-        }
+        val paint = textPaint(font, sp, textColor)
         val all = Prayer.entries.map { boundsOf(it, paint) }
         val top = all.minOf { it.top } - EDGE
         val bottom = all.maxOf { it.bottom } + EDGE
@@ -122,6 +127,23 @@ class PrayerArt(private val context: Context) {
         Canvas(bitmap).drawText(prayer.arabicName, EDGE - own.left.toFloat(), -top.toFloat(), paint)
         return bitmap
     }
+
+    /** One line of small text in our lettering. */
+    fun line(text: String, font: WidgetFont, sp: Float, textColor: Int): Bitmap {
+        val paint = textPaint(font, sp, textColor)
+        val bounds = Rect().also { paint.getTextBounds(text, 0, text.length, it) }
+        val bitmap = newBitmap(bounds.width() + 2f * EDGE, bounds.height() + 2f * EDGE)
+        Canvas(bitmap)
+            .drawText(text, EDGE - bounds.left.toFloat(), EDGE - bounds.top.toFloat(), paint)
+        return bitmap
+    }
+
+    private fun textPaint(font: WidgetFont, sp: Float, textColor: Int) =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            typeface = typefaceOf(context, font)
+            textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics)
+            color = textColor
+        }
 
     private fun boundsOf(prayer: Prayer, paint: Paint) = Rect().also {
         paint.getTextBounds(prayer.arabicName, 0, prayer.arabicName.length, it)

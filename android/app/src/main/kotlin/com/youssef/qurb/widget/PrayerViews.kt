@@ -10,14 +10,16 @@ import android.widget.RemoteViews
 import androidx.annotation.LayoutRes
 import com.youssef.qurb.R
 import com.youssef.qurb.data.QurbStore
+import com.youssef.qurb.prayer.DatePart
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.StripItem
 import com.youssef.qurb.prayer.clock
+import com.youssef.qurb.prayer.datePartsOf
 import com.youssef.qurb.prayer.shortClock
 import java.time.Instant
 import java.time.ZoneId
 
-/** Draws one moment for the widgets and for variant C of the Now Bar. */
+/** Draws one moment for the widgets and for the Now Bar. */
 class PrayerViews(
     private val context: Context,
     private val state: PrayerState,
@@ -39,8 +41,26 @@ class PrayerViews(
         WidgetKind.LIST -> list(size, settings)
     }
 
-    private fun full(size: SizeF, settings: WidgetSettings) =
-        nextPrayer(WidgetKind.FULL, R.layout.widget_prayer, size, settings, 38f, 25f).apply {
+    /** The pill inside Samsung's own closed card. */
+    fun nowBarPill(size: SizeF, settings: WidgetSettings): RemoteViews =
+        pill(size, settings).apply {
+            val padding = (NOW_BAR_PADDING * context.resources.displayMetrics.density).toInt()
+            setViewPadding(R.id.content, padding, 0, padding, 0)
+            setImageViewBitmap(R.id.sky, art.plain(art.unfilled(shown)))
+        }
+
+    private fun full(size: SizeF, settings: WidgetSettings): RemoteViews {
+        val date = if (size.height < MIN_HEIGHT_WITH_DATE) "" else dateText(settings)
+        val dateHeight = if (date.isEmpty()) 0f else DATE_HEIGHT
+        return nextPrayer(
+            WidgetKind.FULL, R.layout.widget_prayer, size, settings, 38f, 25f, dateHeight,
+        ).apply {
+            show(R.id.date, date.isNotEmpty())
+            if (date.isNotEmpty()) {
+                val sp = 15f * settings.fontPercent / 100
+                setImageViewBitmap(R.id.date, art.line(date, settings.font, sp, settings.textColor))
+                setContentDescription(R.id.date, date)
+            }
             setTextViewText(R.id.area, QurbStore(context).areaName.orEmpty())
             styleText(R.id.area, 13f, settings)
             show(R.id.area, WidgetElement.AREA !in settings.hidden)
@@ -59,6 +79,19 @@ class PrayerViews(
                 )
                 addView(R.id.strip, column)
             }
+        }
+    }
+
+    private fun dateText(settings: WidgetSettings): String {
+        val parts = datePartsOf(now.atZone(zone).toLocalDate(), QurbStore(context).hijriAdjustment)
+        return parts.filterKeys { it.element !in settings.hidden }.values.joinToString("  |  ")
+    }
+
+    private val DatePart.element: WidgetElement
+        get() = when (this) {
+            DatePart.DAY -> WidgetElement.DAY
+            DatePart.GREGORIAN -> WidgetElement.GREGORIAN
+            DatePart.HIJRI -> WidgetElement.HIJRI
         }
 
     private fun ring(size: SizeF, settings: WidgetSettings) =
@@ -96,8 +129,9 @@ class PrayerViews(
         settings: WidgetSettings,
         titleSp: Float,
         countdownSp: Float,
+        extraGround: Float = 0f,
     ) = RemoteViews(context.packageName, layout).apply {
-        background(kind, size, settings)
+        background(kind, size, settings, extraGround)
         val sp = titleSp * settings.fontPercent / 100
         setImageViewBitmap(R.id.title, art.title(shown, settings.font, sp, settings.textColor))
         setContentDescription(R.id.title, shown.arabicName)
@@ -114,7 +148,12 @@ class PrayerViews(
         setChronometer(R.id.countdown, SystemClock.elapsedRealtime() + left, null, counting)
     }
 
-    private fun RemoteViews.background(kind: WidgetKind, size: SizeF, settings: WidgetSettings) {
+    private fun RemoteViews.background(
+        kind: WidgetKind,
+        size: SizeF,
+        settings: WidgetSettings,
+        extraGround: Float = 0f,
+    ) {
         val radius = minOf(settings.cornerRadius.toFloat(), size.width / 2, size.height / 2)
         setViewOutlinePreferredRadius(
             android.R.id.background,
@@ -125,7 +164,7 @@ class PrayerViews(
         show(R.id.sky, settings.style != WidgetStyle.TEXT)
         when (settings.style) {
             WidgetStyle.SKY -> {
-                setImageViewBitmap(R.id.sky, art.background(kind, shown, size))
+                setImageViewBitmap(R.id.sky, art.background(kind, shown, size, extraGround))
                 setInt(R.id.sky, "setImageAlpha", alpha)
             }
             WidgetStyle.COLOR -> {
@@ -165,4 +204,15 @@ class PrayerViews(
 
     private fun RemoteViews.show(id: Int, visible: Boolean) =
         setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
+
+    private companion object {
+        /** Also in `widget_prayer.xml`. */
+        const val DATE_HEIGHT = 22f
+
+        /** The end of the closed Now Bar without the icon, in dp. The same as in `widget_pill.xml`. */
+        const val NOW_BAR_PADDING = 16f
+
+        /** A lower widget has no room for the date under the five prayers. */
+        const val MIN_HEIGHT_WITH_DATE = 150f
+    }
 }

@@ -21,5 +21,6 @@ Only the Phase 1 screens and the four prayer widgets are built. The others are d
 - The native copy of the colours is `res/values/colors.xml`, with lighter ones for dark notifications in
   `res/values-night/colors.xml`.
 - The sky colours of the widgets are in `res/values/sky.xml`. The skyline is `res/drawable/skyline.xml`.
-- The Now Bar uses the phone's own font for variants A and B. Only variant C can draw our lettering.
+  The app's home screen has a copy of both, in `prayer_look.dart` and `sky_painter.dart`. Change them together.
+- The closed Now Bar is Samsung's own card: our icon in a circle of the prayer's colour, and a filling pill with our lettering beside it.
 - Quran text gets its own Mushaf font in Phase 4.

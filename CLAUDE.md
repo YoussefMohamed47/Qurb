@@ -112,7 +112,8 @@ If not, cut it. Don't restate defaults Claude already knows.
   settings, location change) goes through the same single reschedule function
 - Always derive the state from "now" and the saved data. Never assume the previous alarm fired
 - Promoted notification: no `customContentView`, no `setColorized(true)`, no group summary,
-  `contentTitle` set, channel importance above `IMPORTANCE_MIN`. Variant C is the only exception
+  `contentTitle` set, channel importance above `IMPORTANCE_MIN`. The custom views in
+  `SamsungExtras.kt` are the only exception
 - Samsung extras are undocumented. Keep them in one file, behind a manufacturer and SDK check. The
   notification must stay correct without them
 - Test the Now Bar from the lock screen or home screen, not with the app open
@@ -138,7 +139,7 @@ If not, cut it. Don't restate defaults Claude already knows.
   Google Play. Package `com.youssef.qurb`
 - **Requirements:** `docs/PRD.md`. Its "Known and unknown" facts are unverified until
   `docs/DEVICE_TEST_LOG.md` says so
-- **Current phase:** Phase 2. The four prayer widgets and their settings screen (steps 1 to 3) are written. All S25 FE tests, those of
+- **Current phase:** Phase 2. The four prayer widgets, their settings screen and the new home screen (steps 1 to 4) are written. All S25 FE tests, those of
   Phase 1 included, are left to the end at Youssef's request. See `docs/PHASE_2_PLAN.md` and `docs/PHASE_1_PLAN.md`
 - **Terms:** `GLOSSARY.md`. **Find code:** `docs/FEATURE_MAP.md`. **Commands:** `docs/BUILD.md`
 - **Why decisions:** `docs/adr/`. Never invent a rationale that was not given

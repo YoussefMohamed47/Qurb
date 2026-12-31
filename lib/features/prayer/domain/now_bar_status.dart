@@ -4,8 +4,8 @@ part 'now_bar_status.freezed.dart';
 
 enum Prayer { fajr, dhuhr, asr, maghrib, isha }
 
-/// The notification types compared in Phase 1.
-enum NowBarVariant { official, automation, custom }
+/// A part of the date that can be hidden.
+enum DatePart { day, gregorian, hijri }
 
 /// Something the user has to allow for the Now Bar to stay visible.
 enum Access {
@@ -30,18 +30,36 @@ abstract class CurrentPrayer with _$CurrentPrayer {
   }) = _CurrentPrayer;
 }
 
+/// One of the five prayers. Its bar goes from 0 at the prayer before it to 100 at its adhan.
+@freezed
+abstract class StripItem with _$StripItem {
+  const factory StripItem({
+    required Prayer prayer,
+    required DateTime at,
+    required int progress,
+  }) = _StripItem;
+}
+
 /// A snapshot of what the native side holds and shows.
 @freezed
 abstract class NowBarStatus with _$NowBarStatus {
   const factory NowBarStatus({
     required String? areaName,
     required bool hasLocation,
-    required Map<Prayer, DateTime> times,
+
+    /// Fajr to Isha of the day being shown. Empty while the place is unknown.
+    required List<StripItem> strip,
+    required Map<DatePart, String> date,
+
+    /// Left out of the home screen. Each widget has its own choice.
+    required Set<DatePart> hiddenDateParts,
+
+    /// Days added to the calculated Hijri date.
+    required int hijriAdjustment,
     required CurrentPrayer? prayer,
     required String method,
     required List<String> methods,
     required Map<Prayer, int> offsets,
-    required NowBarVariant variant,
     required bool canPostPromoted,
     required bool isPosted,
     required bool hasPromotable,
@@ -51,6 +69,11 @@ abstract class NowBarStatus with _$NowBarStatus {
   }) = _NowBarStatus;
 
   const NowBarStatus._();
+
+  List<String> get shownDate => [
+    for (final MapEntry(key: part, value: text) in date.entries)
+      if (!hiddenDateParts.contains(part)) text,
+  ];
 
   NotPostedReason? get notPostedReason {
     if (isPosted) return null;

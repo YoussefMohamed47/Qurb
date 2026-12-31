@@ -8,7 +8,7 @@ Use these names in code and docs.
 | Live Update | Android's official promoted ongoing notification | `LiveUpdate` |
 | Promoted | The system accepted the notification as a Live Update (`FLAG_PROMOTED_ONGOING`) | `promoted` |
 | Samsung extras | Undocumented `android.ongoingActivityNoti.*` notification keys | `SamsungExtras` |
-| Variant A / B / C | The three notification types compared in Phase 1 | `NowBarVariant` |
+| Variant A / B / C / D | The four notification types compared in Phase 1. D was adopted and the others were removed (ADR-0003) | `SamsungExtras.customViews` |
 | Prayer | One of the five: Fajr, Dhuhr, Asr, Maghrib, Isha. Sunrise is not a prayer | `Prayer` |
 | Adhan time | The moment a prayer's time begins | `adhanTime` |
 | Countdown state | Waiting for the next prayer | `Countdown` |
@@ -18,6 +18,8 @@ Use these names in code and docs.
 | Offset | Minutes added to or taken from one prayer's calculated time | `offsetMinutes` |
 | Area name | The readable place name shown to the user: the area, then its city | `areaName` |
 | Meaningful move | A move large enough to recalculate the times (value set in the phase plan) | `significantMove` |
+| Hijri date | The calculated Umm al-Qura date. It changes at midnight | `DatePart.HIJRI` |
+| Hijri adjustment | Days, from -2 to 2, added to the calculated Hijri date to match the local moon sighting | `hijriAdjustment` |
 | Widget style | One of sky, glass, one colour, text only | `WidgetStyle` |
 | Widget kind | One of full, ring, pill, list | `WidgetKind` |
 | Wird | A fixed daily portion of Quran | `wird` |

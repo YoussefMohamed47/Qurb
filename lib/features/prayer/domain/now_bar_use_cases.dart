@@ -17,12 +17,11 @@ class WatchNowBarChangesUseCase {
   Stream<void> call() => _repository.changes;
 }
 
-class SetVariantUseCase {
-  const SetVariantUseCase(this._repository);
+class ShowAgainUseCase {
+  const ShowAgainUseCase(this._repository);
   final NowBarRepository _repository;
 
-  Future<Either<Failure, Unit>> call(NowBarVariant variant) =>
-      _repository.setVariant(variant);
+  Future<Either<Failure, Unit>> call() => _repository.showAgain();
 }
 
 class SetMethodUseCase {
@@ -39,6 +38,22 @@ class SetOffsetUseCase {
 
   Future<Either<Failure, Unit>> call(Prayer prayer, int minutes) =>
       _repository.setOffset(prayer, minutes);
+}
+
+class SetHijriAdjustmentUseCase {
+  const SetHijriAdjustmentUseCase(this._repository);
+  final NowBarRepository _repository;
+
+  Future<Either<Failure, Unit>> call(int days) =>
+      _repository.setHijriAdjustment(days);
+}
+
+class SetHiddenDatePartsUseCase {
+  const SetHiddenDatePartsUseCase(this._repository);
+  final NowBarRepository _repository;
+
+  Future<Either<Failure, Unit>> call(Set<DatePart> parts) =>
+      _repository.setHiddenDateParts(parts);
 }
 
 class RequestAccessUseCase {

@@ -17,6 +17,59 @@ extension PrayerLook on Prayer {
     Prayer.maghrib => const Color(0xFF97304A),
     Prayer.isha => const Color(0xFF2B2A55),
   };
+
+  /// The painted sky: its colour, four rings from the outside in, and the ground. A copy of
+  /// `res/values/sky.xml`, which the widgets use. A test keeps the two the same.
+  List<Color> get sky => switch (this) {
+    Prayer.fajr => const [
+      Color(0xFF16324D),
+      Color(0xFF1F4668),
+      Color(0xFF32607F),
+      Color(0xFF5F8399),
+      Color(0xFFC99A80),
+      Color(0xFF0F2438),
+    ],
+    Prayer.dhuhr => const [
+      Color(0xFF155A86),
+      Color(0xFF1A6C9E),
+      Color(0xFF2A7DAE),
+      Color(0xFF4794C0),
+      Color(0xFF7DB8D6),
+      Color(0xFF0E3F5F),
+    ],
+    Prayer.asr => const [
+      Color(0xFF7F3E06),
+      Color(0xFF93490A),
+      Color(0xFFAD5C14),
+      Color(0xFFCB7A2A),
+      Color(0xFFEBA658),
+      Color(0xFF4E2503),
+    ],
+    Prayer.maghrib => const [
+      Color(0xFF5E1B33),
+      Color(0xFF7A2540),
+      Color(0xFF97304A),
+      Color(0xFFBC4A48),
+      Color(0xFFE98350),
+      Color(0xFF3B0F20),
+    ],
+    Prayer.isha => const [
+      Color(0xFF191839),
+      Color(0xFF212047),
+      Color(0xFF2B2A55),
+      Color(0xFF3A386B),
+      Color(0xFF514E84),
+      Color(0xFF111029),
+    ],
+  };
+}
+
+extension DatePartLook on DatePart {
+  String get title => switch (this) {
+    DatePart.day => 'اليوم',
+    DatePart.gregorian => 'الميلادي',
+    DatePart.hijri => 'الهجري',
+  };
 }
 
 extension AccessLook on Access {

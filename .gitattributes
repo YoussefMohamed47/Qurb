@@ -1,0 +1,2 @@
+# Source texts stay byte for byte as downloaded. Git must not touch their line endings.
+assets/quran/* -text

@@ -6,6 +6,10 @@ abstract final class AppColors {
   static const line = Color(0xFFDDE3E6);
   static const ground = Color(0xFFF6F8F8);
   static const sun = Color(0xFFFFD991);
+
+  /// The sun and the moon of the painted sky, the same as in `res/values/sky.xml`.
+  static const skySun = Color(0xFFFFE3A6);
+  static const skyMoon = Color(0xFFFFF1D0);
   static const good = Color(0xFF1A6C9E);
   static const bad = Color(0xFF97304A);
 }

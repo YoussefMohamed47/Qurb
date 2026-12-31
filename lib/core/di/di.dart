@@ -20,9 +20,11 @@ void setUpDependencies() {
     )
     ..registerFactory(() => GetNowBarStatusUseCase(getIt()))
     ..registerFactory(() => WatchNowBarChangesUseCase(getIt()))
-    ..registerFactory(() => SetVariantUseCase(getIt()))
+    ..registerFactory(() => ShowAgainUseCase(getIt()))
     ..registerFactory(() => SetMethodUseCase(getIt()))
     ..registerFactory(() => SetOffsetUseCase(getIt()))
+    ..registerFactory(() => SetHijriAdjustmentUseCase(getIt()))
+    ..registerFactory(() => SetHiddenDatePartsUseCase(getIt()))
     ..registerFactory(() => RequestAccessUseCase(getIt()))
     ..registerFactory(() => CheckLocationUseCase(getIt()))
     ..registerFactory(() => OpenPromotionSettingsUseCase(getIt()))
@@ -30,9 +32,11 @@ void setUpDependencies() {
       () => NowBarCubit(
         getStatus: getIt(),
         watchChanges: getIt(),
-        setVariant: getIt(),
+        showAgain: getIt(),
         setMethod: getIt(),
         setOffset: getIt(),
+        setHijriAdjustment: getIt(),
+        setHiddenDateParts: getIt(),
         requestAccess: getIt(),
         checkLocation: getIt(),
         openPromotionSettings: getIt(),

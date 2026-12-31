@@ -9,7 +9,17 @@ enum WidgetStyle { sky, glass, color, text }
 enum WidgetFont { amiri, plex }
 
 /// A part of a widget that can be hidden.
-enum WidgetElement { name, countdown, area, time, prayers, bars }
+enum WidgetElement {
+  name,
+  countdown,
+  area,
+  time,
+  prayers,
+  bars,
+  day,
+  gregorian,
+  hijri,
+}
 
 /// How one placed widget looks. Colours are 32-bit ARGB.
 @freezed

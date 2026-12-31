@@ -6,15 +6,16 @@ A pointer map to find code fast. Update the row when a feature is added or moved
 |---|---|---|---|---|
 | App shell and theme | 1 | `lib/main.dart`, `lib/core/` | `MainActivity.kt` | Written |
 | Prayer times and state | 1 | `features/prayer/domain/` (display only) | `prayer/` | Written, unit tested |
-| Now Bar notification | 1 | — | `nowbar/` (Samsung keys only in `SamsungExtras.kt`) | A, B and C attempt 2 written. C draws with the widget code: `nowbar/NowBarViews.kt`. The five bars are in `prayer/PrayerStrip.kt`. Not tested on the S25 FE |
+| Now Bar notification | 1 | — | `nowbar/` (Samsung keys only in `SamsungExtras.kt`) | One form, D (ADR-0003). It draws with the widget code: `nowbar/NowBarViews.kt`. The five bars are in `prayer/PrayerStrip.kt`. The closed card was seen on the S25 FE; the rest of its tests are open |
+| Day, Gregorian and Hijri date | 2 | `prayer_page.dart`, `settings_page.dart` | `prayer/DayDate.kt`, shown by `widget/PrayerViews.kt` | Written, unit tested. Not seen on a phone |
 | Alarms and receivers | 1 | — | `schedule/` (`PrayerRefresher.refresh` is the one update path) | Written |
 | Location and area name | 1 | — | `location/` | Written |
 | Saved settings | 1 | — | `data/QurbStore.kt` | Written |
 | Flutter bridge | 1 | `features/prayer/data/` | `channel/NowBarChannel.kt` | Written |
-| Screens: home, settings, Now Bar test | 1 | `features/prayer/presentation/pages/` | — | Written |
+| Screens: home, settings, Now Bar status | 1 | `features/prayer/presentation/pages/`, the painted sky in `widgets/sky_painter.dart` | — | Written. The new home screen was not seen on a phone |
 | Widgets | 2 | `features/widgets/` (the settings screen) | `widget/` (`WidgetKind.kt` lists the kinds, `PrayerViews.kt` builds them, `PrayerArt.kt` draws, `PrayerWidgets.kt` fills the placed ones, `WidgetSettings.kt` is the look of one), `channel/WidgetChannel.kt`, `res/values/sky.xml` | 4x2, ring, list and the settings screen seen on the A27. Pill not seen on a phone. Nothing tested on the S25 FE |
 | Adhkar | 3 | — | — | Not started |
-| Quran, wird, tafsir, reciters | 4 | — | — | Not started |
+| Quran, wird, tafsir, reciters | 4 | — | — | Not started. The Tanzil files are in `assets/quran/`, checked by `quran/QuranFilesTest.kt` |
 | Hadith and fasting | 5 | — | — | Not started |
 
 Kotlin paths are under `android/app/src/main/kotlin/com/youssef/qurb/`. Flutter paths are under `lib/`.
