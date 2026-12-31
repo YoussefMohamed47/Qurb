@@ -1,0 +1,93 @@
+package com.youssef.qurb.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import com.batoulapps.adhan2.CalculationMethod
+import com.youssef.qurb.location.GeoPoint
+import com.youssef.qurb.nowbar.NowBarVariant
+import com.youssef.qurb.prayer.Prayer
+import com.youssef.qurb.prayer.PrayerCalculator
+import java.time.Instant
+
+/** Everything the Now Bar needs while Flutter is not running. */
+class QurbStore(context: Context) {
+    val preferences: SharedPreferences =
+        context.applicationContext.getSharedPreferences("qurb", Context.MODE_PRIVATE)
+
+    val location: GeoPoint?
+        get() {
+            val latitude = preferences.getString(LATITUDE, null)?.toDoubleOrNull() ?: return null
+            val longitude = preferences.getString(LONGITUDE, null)?.toDoubleOrNull() ?: return null
+            return GeoPoint(latitude, longitude)
+        }
+
+    /** The area name belongs to an older place until [areaNamePending] is false. */
+    fun saveLocation(point: GeoPoint) = preferences.edit {
+        putString(LATITUDE, point.latitude.toString())
+        putString(LONGITUDE, point.longitude.toString())
+        putBoolean(AREA_PENDING, true)
+    }
+
+    val areaName: String? get() = preferences.getString(AREA_NAME, null)
+    val areaNamePending: Boolean get() = preferences.getBoolean(AREA_PENDING, true)
+
+    fun saveAreaName(name: String) = preferences.edit {
+        putString(AREA_NAME, name)
+        putBoolean(AREA_PENDING, false)
+    }
+
+    var locationCheckedAt: Long
+        get() = preferences.getLong(LOCATION_CHECKED_AT, 0)
+        set(value) = preferences.edit { putLong(LOCATION_CHECKED_AT, value) }
+
+    var method: CalculationMethod
+        get() = CalculationMethod.entries.find { it.name == preferences.getString(METHOD, null) }
+            ?: CalculationMethod.EGYPTIAN
+        set(value) = preferences.edit { putString(METHOD, value.name) }
+
+    fun offset(prayer: Prayer): Int = preferences.getInt(OFFSET + prayer.name, 0)
+
+    fun saveOffset(prayer: Prayer, minutes: Int) = preferences.edit {
+        putInt(OFFSET + prayer.name, minutes.coerceIn(-MAX_OFFSET, MAX_OFFSET))
+    }
+
+    var variant: NowBarVariant
+        get() = NowBarVariant.entries.find { it.name == preferences.getString(VARIANT, null) }
+            ?: NowBarVariant.AUTOMATION
+        set(value) = preferences.edit { putString(VARIANT, value.name) }
+
+    /** Set when the user swipes the notification away: it stays hidden until the next adhan. */
+    var hiddenUntil: Instant
+        get() = Instant.ofEpochMilli(preferences.getLong(HIDDEN_UNTIL, 0))
+        set(value) = preferences.edit { putLong(HIDDEN_UNTIL, value.toEpochMilli()) }
+
+    fun wasRequested(permission: String): Boolean =
+        preferences.getBoolean(REQUESTED + permission, false)
+
+    fun markRequested(permission: String) =
+        preferences.edit { putBoolean(REQUESTED + permission, true) }
+
+    fun calculator(): PrayerCalculator? = location?.let { point ->
+        PrayerCalculator(
+            point.latitude,
+            point.longitude,
+            method,
+            Prayer.entries.associateWith(::offset),
+        )
+    }
+
+    private companion object {
+        const val MAX_OFFSET = 30
+        const val LATITUDE = "latitude"
+        const val LONGITUDE = "longitude"
+        const val AREA_NAME = "area_name"
+        const val AREA_PENDING = "area_name_pending"
+        const val LOCATION_CHECKED_AT = "location_checked_at"
+        const val METHOD = "method"
+        const val OFFSET = "offset_"
+        const val VARIANT = "variant"
+        const val HIDDEN_UNTIL = "hidden_until"
+        const val REQUESTED = "requested_"
+    }
+}

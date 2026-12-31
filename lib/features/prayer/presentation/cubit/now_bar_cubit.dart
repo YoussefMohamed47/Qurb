@@ -1,0 +1,95 @@
+import 'dart:async';
+
+import 'package:dartz/dartz.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:qurb/core/error/failure.dart';
+import 'package:qurb/features/prayer/domain/now_bar_status.dart';
+import 'package:qurb/features/prayer/domain/now_bar_use_cases.dart';
+import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
+
+/// [failed] means the native side gave no usable answer, so nothing is known about the place.
+enum LocateResult { asked, found, notFound, failed }
+
+class NowBarCubit extends Cubit<NowBarState> {
+  NowBarCubit({
+    required this._getStatus,
+    required WatchNowBarChangesUseCase watchChanges,
+    required this._setVariant,
+    required this._setMethod,
+    required this._setOffset,
+    required this._requestAccess,
+    required this._checkLocation,
+    required this._openPromotionSettings,
+  }) : super(const NowBarState()) {
+    _changes = watchChanges().listen((_) => load());
+  }
+
+  final GetNowBarStatusUseCase _getStatus;
+  final SetVariantUseCase _setVariant;
+  final SetMethodUseCase _setMethod;
+  final SetOffsetUseCase _setOffset;
+  final RequestAccessUseCase _requestAccess;
+  final CheckLocationUseCase _checkLocation;
+  final OpenPromotionSettingsUseCase _openPromotionSettings;
+  late final StreamSubscription<void> _changes;
+
+  Future<void> load() async {
+    final result = await _getStatus();
+    if (isClosed) return;
+    emit(
+      result.fold(
+        (failure) => state.copyWith(failure: failure),
+        (status) => state.copyWith(status: status, failure: null),
+      ),
+    );
+  }
+
+  Future<void> selectVariant(NowBarVariant variant) =>
+      _run(() => _setVariant(variant));
+
+  Future<void> selectMethod(String method) => _run(() => _setMethod(method));
+
+  Future<void> changeOffset(Prayer prayer, int minutes) =>
+      _run(() => _setOffset(prayer, minutes));
+
+  Future<void> requestAccess(Access access) =>
+      _run(() => _requestAccess(access));
+
+  /// Asks for whatever blocks the location first. The native side then looks for the place by
+  /// itself when the app resumes.
+  Future<LocateResult> locate() async {
+    final blocker = state.status?.locationBlocker;
+    if (blocker != null) {
+      await requestAccess(blocker);
+      return LocateResult.asked;
+    }
+    emit(state.copyWith(isLocating: true));
+    final result = (await _checkLocation()).fold(
+      (_) => LocateResult.failed,
+      (found) => found ? LocateResult.found : LocateResult.notFound,
+    );
+    if (isClosed) return result;
+    emit(state.copyWith(isLocating: false));
+    await load();
+    return result;
+  }
+
+  /// False when this phone has no such settings screen.
+  Future<bool> openPromotionSettings() async =>
+      (await _openPromotionSettings()).getOrElse(() => false);
+
+  Future<void> _run(Future<Either<Failure, Unit>> Function() action) async {
+    final result = await action();
+    if (isClosed) return;
+    await result.fold<Future<void>>(
+      (failure) async => emit(state.copyWith(failure: failure)),
+      (_) => load(),
+    );
+  }
+
+  @override
+  Future<void> close() async {
+    await _changes.cancel();
+    return super.close();
+  }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our own drawing of domes and minarets. It repeats sideways and is tinted with the ground colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="390dp"
+    android:height="158dp"
+    android:viewportWidth="390"
+    android:viewportHeight="158">
+    <group android:translateY="158">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M0 0V-14H18V-30H40V-20H58V-38H84V-24H100V0z M118 0V-88H115V-93H118V-122H115V-127H118V-140Q123 -146 124 -158Q125 -146 130 -140V-127H133V-122H130V-93H133V-88H130V0z M130 0V-34H146V-52C146 -80 184 -84 190 -106C196 -84 234 -80 234 -52V-34H250V0z M250 0V-64H247V-69H250V-90Q255 -96 256 -106Q257 -96 262 -90V-69H265V-64H262V0z M262 0V-22H282V-34H306V-18H326V-44H346V-26H368V-34H390V0z M189 -106V-118H191V-106z" />
+    </group>
+</vector>

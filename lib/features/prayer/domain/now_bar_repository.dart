@@ -1,0 +1,20 @@
+import 'package:dartz/dartz.dart';
+import 'package:qurb/core/error/failure.dart';
+import 'package:qurb/features/prayer/domain/now_bar_status.dart';
+
+abstract class NowBarRepository {
+  /// Fires when the native side saves something new, such as a location.
+  Stream<void> get changes;
+
+  Future<Either<Failure, NowBarStatus>> getStatus();
+  Future<Either<Failure, Unit>> setVariant(NowBarVariant variant);
+  Future<Either<Failure, Unit>> setMethod(String method);
+  Future<Either<Failure, Unit>> setOffset(Prayer prayer, int minutes);
+  Future<Either<Failure, Unit>> requestAccess(Access access);
+
+  /// False when the phone could not find a place.
+  Future<Either<Failure, bool>> checkLocation();
+
+  /// False when this phone has no such settings screen.
+  Future<Either<Failure, bool>> openPromotionSettings();
+}

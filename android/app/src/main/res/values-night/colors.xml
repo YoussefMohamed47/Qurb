@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lighter, to stay visible on a dark notification. -->
+    <color name="fajr">#7FB0D8</color>
+    <color name="dhuhr">#6CBCEB</color>
+    <color name="asr">#E8A15E</color>
+    <color name="maghrib">#E58AA0</color>
+    <color name="isha">#A5A3E0</color>
+    <color name="strip_track">#4DFFFFFF</color>
+</resources>

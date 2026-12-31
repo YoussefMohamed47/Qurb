@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The painted sky of the widgets. The same by day and by night, because each picture brings its own
+     background. Order: sky, four rings from the outside in, ground. -->
+<resources>
+    <array name="sky_fajr">
+        <item>#16324D</item>
+        <item>#1F4668</item>
+        <item>#32607F</item>
+        <item>#5F8399</item>
+        <item>#C99A80</item>
+        <item>#0F2438</item>
+    </array>
+    <array name="sky_dhuhr">
+        <item>#155A86</item>
+        <item>#1A6C9E</item>
+        <item>#2A7DAE</item>
+        <item>#4794C0</item>
+        <item>#7DB8D6</item>
+        <item>#0E3F5F</item>
+    </array>
+    <array name="sky_asr">
+        <item>#7F3E06</item>
+        <item>#93490A</item>
+        <item>#AD5C14</item>
+        <item>#CB7A2A</item>
+        <item>#EBA658</item>
+        <item>#4E2503</item>
+    </array>
+    <array name="sky_maghrib">
+        <item>#5E1B33</item>
+        <item>#7A2540</item>
+        <item>#97304A</item>
+        <item>#BC4A48</item>
+        <item>#E98350</item>
+        <item>#3B0F20</item>
+    </array>
+    <array name="sky_isha">
+        <item>#191839</item>
+        <item>#212047</item>
+        <item>#2B2A55</item>
+        <item>#3A386B</item>
+        <item>#514E84</item>
+        <item>#111029</item>
+    </array>
+    <color name="sun">#FFE3A6</color>
+    <color name="moon">#FFF1D0</color>
+    <color name="widget_text">#FFFFFF</color>
+    <color name="widget_track">#47FFFFFF</color>
+</resources>

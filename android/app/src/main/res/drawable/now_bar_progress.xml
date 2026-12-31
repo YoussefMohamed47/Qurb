@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape>
+            <corners android:radius="3dp" />
+            <solid android:color="@color/strip_track" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <!-- "left" and not "start": the bar already mirrors its whole drawing in RTL. -->
+        <scale
+            android:drawable="@drawable/now_bar_progress_fill"
+            android:scaleWidth="100%"
+            android:scaleGravity="left" />
+    </item>
+</layer-list>
