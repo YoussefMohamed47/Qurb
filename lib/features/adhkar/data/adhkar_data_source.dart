@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 
 /// The files inside the app, and the saved progress through `AdhkarChannel.kt`.
@@ -5,10 +7,20 @@ class AdhkarDataSource {
   AdhkarDataSource([
     this._channel = const MethodChannel('qurb/adhkar'),
     this._assets,
-  ]);
+  ]) {
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'requested') _requests.add(null);
+    });
+  }
 
   final MethodChannel _channel;
   final AssetBundle? _assets;
+  final _requests = StreamController<void>.broadcast();
+
+  Stream<void> get requests => _requests.stream;
+
+  /// The chapter that a notification asked for, once.
+  Future<String?> takeRequest() => _channel.invokeMethod<String>('takeRequest');
 
   Future<String> readBook() => _read('assets/adhkar/hisn.json');
 

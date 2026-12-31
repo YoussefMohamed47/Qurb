@@ -18,6 +18,14 @@ class AdhkarChannel(context: Context, messenger: BinaryMessenger) :
 
     fun detach() = channel.setMethodCallHandler(null)
 
+    /** The chapter that a notification asked for, until Flutter takes it. */
+    private var requested: String? = null
+
+    fun open(reading: String) {
+        requested = reading
+        channel.invokeMethod("requested", null)
+    }
+
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         try {
             when (call.method) {
@@ -28,6 +36,10 @@ class AdhkarChannel(context: Context, messenger: BinaryMessenger) :
                         progress.with(call.argument("key")!!, call.argument("done")!!),
                     )
                     result.success(null)
+                }
+                "takeRequest" -> {
+                    result.success(requested)
+                    requested = null
                 }
                 else -> result.notImplemented()
             }

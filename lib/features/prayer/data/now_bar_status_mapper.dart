@@ -39,6 +39,7 @@ NowBarStatus statusFromMap(Map<Object?, Object?> map) {
     ],
     homeExtraTimes: extraTimes('homeExtraTimes'),
     nowBarExtraTimes: extraTimes('nowBarExtraTimes'),
+    isHourlyDhikrOn: flag('isHourlyDhikrOn'),
     date: {
       for (final MapEntry(:key, :value) in child('date').entries)
         _byName(DatePart.values, key): value! as String,

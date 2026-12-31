@@ -156,6 +156,16 @@ class QurbStore(context: Context) {
     fun saveAdhkarProgress(progress: AdhkarProgress) =
         preferences.edit { putString(ADHKAR_PROGRESS, progress.toText()) }
 
+    /** One dhikr every hour, until the user switches it off. */
+    var isHourlyDhikrOn: Boolean
+        get() = preferences.getBoolean(HOURLY_DHIKR, true)
+        set(value) = preferences.edit { putBoolean(HOURLY_DHIKR, value) }
+
+    /** The hour of the last dhikr, so each hour has one. */
+    var lastDhikrHour: Instant
+        get() = Instant.ofEpochMilli(preferences.getLong(LAST_DHIKR_HOUR, 0))
+        set(value) = preferences.edit { putLong(LAST_DHIKR_HOUR, value.toEpochMilli()) }
+
     fun wasRequested(permission: String): Boolean =
         preferences.getBoolean(REQUESTED + permission, false)
 
@@ -196,6 +206,8 @@ class QurbStore(context: Context) {
         const val WIDGET = "widget_"
         const val AYAH_TAPS = "ayah_taps_"
         const val ADHKAR_PROGRESS = "adhkar_progress"
+        const val HOURLY_DHIKR = "hourly_dhikr"
+        const val LAST_DHIKR_HOUR = "last_dhikr_hour"
         const val REQUESTED = "requested_"
     }
 }

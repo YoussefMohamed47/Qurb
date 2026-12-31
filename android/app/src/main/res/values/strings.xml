@@ -29,5 +29,12 @@
     <string name="widget_ayah_unreadable">تعذّرت قراءة الآية</string>
     <string name="ayah_source">سورة %1$s، آية %2$s</string>
     <string name="ayat_source">سورة %1$s، الآيات من %2$s إلى %3$s</string>
+    <string name="dhikr_channel">ذكر كل ساعة</string>
+    <string name="copy">نسخ</string>
+    <string name="dhikr_source">حصن المسلم، رقم %1$s، %2$s</string>
+    <string name="grading_sahihayn">من صحيح البخاري أو صحيح مسلم</string>
+    <string name="grading_sahihayn_short">البخاري أو مسلم</string>
+    <string name="grading_graded_short">صحيح أو حسن</string>
+    <string name="grading_graded">حاشية الكتاب تنص على صحته أو حسنه</string>
     <string name="widget_no_place">افتح التطبيق لتحديد المكان</string>
 </resources>

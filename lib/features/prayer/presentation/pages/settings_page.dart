@@ -92,6 +92,16 @@ class SettingsPage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Card(
+              child: SwitchListTile(
+                title: const Text('ذكر كل ساعة'),
+                subtitle: const Text('إشعار من حصن المسلم، ليل ونهار'),
+                value: status.isHourlyDhikrOn,
+                onChanged: (isOn) =>
+                    context.read<NowBarCubit>().switchHourlyDhikr(isOn: isOn),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
               child: ListTile(
                 title: const Text('الويدجتس'),
                 subtitle: const Text('الستايل والخط والألوان والعناصر'),

@@ -20,7 +20,8 @@ A pointer map to find code fast. Update the row when a feature is added or moved
 | Friday name, sunrise and Duha | With the adhan | `features/prayer/` (home screen, the checkboxes of it and of the Now Bar), `features/widgets/` (the choice of each widget) | `prayer/ExtraTime.kt`, `prayerName` in `prayer/Prayer.kt`, `PrayerCalculator.extraTimesOf`, `widget/PrayerViews.kt`, `nowbar/NowBarNotifier.kt` | Written, unit tested. The bars looked right on the phone. The Friday name, the Now Bar countdown and the fit in the widgets are not verified |
 | Sunrise and Duha notification | With the adhan | `features/adhan/` (the switches) | `adhan/ExtraNotice.kt`, `adhan/ExtraNotifier.kt`, `data/HadithStore.kt`, called from `schedule/PrayerRefresher.kt`. Text: `assets/hadith/duha.json`, written by `tool/build_duha.py` | Written and unit tested, not verified on the phone |
 | Virtue of the prayer | With the adhan | — | `adhan/Virtue.kt`, `data/HadithStore.kt`, shown by `adhan/AdhanNotifier.kt`. Text: `assets/hadith/virtue.json`, written by `tool/build_virtue.py` | Written and unit tested, not verified on the phone |
-| Hourly dhikr, adhkar widget, Now Bar offer | 3 | — | — | Not started |
+| Hourly dhikr | 3 | The switch in `settings_page.dart` | `adhkar/HourlyDhikr.kt`, `adhkar/HourlyNotifier.kt`, `adhkar/CopyReceiver.kt` (its copy button), `data/DhikrStore.kt` and `adhkar/Dhikr.kt` (the established adhkar with the Tanzil ayat), called from `schedule/PrayerRefresher.kt` | Written and unit tested, not verified on the phone |
+| Adhkar widget, Now Bar offer | 3 | — | — | Not started |
 | Quran, wird, tafsir, reciters | 4 | — | — | Not started. The Tanzil files are in `assets/quran/`, checked by `quran/QuranFilesTest.kt`. The ayah widget reads them |
 | Hadith and fasting | 5 | — | — | Not started |
 

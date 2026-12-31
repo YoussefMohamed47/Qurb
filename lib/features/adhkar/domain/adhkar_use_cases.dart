@@ -24,3 +24,17 @@ class SaveAdhkarProgressUseCase {
   Future<Either<Failure, Unit>> call(String key, Map<int, int> done) =>
       _repository.saveProgress(key, done);
 }
+
+class WatchReadingRequestsUseCase {
+  const WatchReadingRequestsUseCase(this._repository);
+  final AdhkarRepository _repository;
+
+  Stream<void> call() => _repository.requests;
+}
+
+class TakeReadingRequestUseCase {
+  const TakeReadingRequestUseCase(this._repository);
+  final AdhkarRepository _repository;
+
+  Future<Either<Failure, String?>> call() => _repository.takeRequest();
+}

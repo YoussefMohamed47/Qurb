@@ -51,6 +51,7 @@ Map<Object?, Object?> nativeStatus({
   'extraTimes': <Object?>[],
   'homeExtraTimes': <Object?>[],
   'nowBarExtraTimes': <Object?>[],
+  'isHourlyDhikrOn': true,
   'date': <Object?, Object?>{
     'DAY': 'الخميس',
     'GREGORIAN': '٣١ ديسمبر ٢٠٢٦',
@@ -84,6 +85,7 @@ NowBarCubit buildCubit(NowBarRepository repository) => NowBarCubit(
   setHiddenDateParts: SetHiddenDatePartsUseCase(repository),
   setHomeExtraTimes: SetHomeExtraTimesUseCase(repository),
   setNowBarExtraTimes: SetNowBarExtraTimesUseCase(repository),
+  setHourlyDhikr: SetHourlyDhikrUseCase(repository),
   requestAccess: RequestAccessUseCase(repository),
   checkLocation: CheckLocationUseCase(repository),
   openQuranSource: OpenQuranSourceUseCase(repository),
@@ -468,6 +470,30 @@ void main() {
           .map((tile) => tile.value),
       [false, false, false, false],
     );
+  });
+
+  testWidgets('the hourly dhikr can be switched off', (tester) async {
+    tester.view
+      ..physicalSize = const Size(384, 3000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _MockRepository();
+    when(() => repository.changes).thenAnswer((_) => const Stream.empty());
+    when(
+      repository.getStatus,
+    ).thenAnswer((_) async => Right(statusFromMap(nativeStatus())));
+    when(
+      () => repository.setHourlyDhikr(isOn: any(named: 'isOn')),
+    ).thenAnswer((_) async => const Right(unit));
+    await tester.pumpWidget(
+      BlocProvider(
+        create: (_) => buildCubit(repository)..load(),
+        child: const MaterialApp(home: SettingsPage()),
+      ),
+    );
+    await tester.pump();
+    await tester.tap(find.text('ذكر كل ساعة'));
+    verify(() => repository.setHourlyDhikr(isOn: false)).called(1);
   });
 
   group('the navigation bar does not cover the end of', () {

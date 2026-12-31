@@ -17,6 +17,7 @@ abstract class NowBarRepository {
   Future<Either<Failure, Unit>> setHiddenDateParts(Set<DatePart> parts);
   Future<Either<Failure, Unit>> setHomeExtraTimes(Set<ExtraTime> extras);
   Future<Either<Failure, Unit>> setNowBarExtraTimes(Set<ExtraTime> extras);
+  Future<Either<Failure, Unit>> setHourlyDhikr({required bool isOn});
   Future<Either<Failure, Unit>> requestAccess(Access access);
 
   /// False when the phone could not find a place.

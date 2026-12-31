@@ -15,6 +15,7 @@ import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import com.batoulapps.adhan2.CalculationMethod
+import com.youssef.qurb.adhkar.HourlyNotifier
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.location.LocationUpdater
 import com.youssef.qurb.nowbar.NowBarNotifier
@@ -92,6 +93,13 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
                 }
                 "setNowBarExtraTimes" -> {
                     store.nowBarExtraTimes = extraTimes(call)
+                    PrayerRefresher.refresh(activity)
+                    result.success(null)
+                }
+                "setHourlyDhikr" -> {
+                    store.isHourlyDhikrOn = call.arguments as Boolean
+                    if (!store.isHourlyDhikrOn) HourlyNotifier(activity).cancel()
+                    // The next alarm may have to come earlier now.
                     PrayerRefresher.refresh(activity)
                     result.success(null)
                 }
@@ -203,6 +211,7 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
             },
             "homeExtraTimes" to store.homeExtraTimes.map { it.name },
             "nowBarExtraTimes" to store.nowBarExtraTimes.map { it.name },
+            "isHourlyDhikrOn" to store.isHourlyDhikrOn,
             "date" to datePartsOf(
                 now.atZone(zone).toLocalDate(),
                 store.hijriAdjustment,

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qurb/core/di/di.dart';
+import 'package:qurb/core/routing/routes.dart';
 import 'package:qurb/core/theme/app_theme.dart';
 import 'package:qurb/features/adhkar/presentation/cubit/adhkar_cubit.dart';
+import 'package:qurb/features/adhkar/presentation/cubit/reading_request_cubit.dart';
 import 'package:qurb/features/adhkar/presentation/pages/adhkar_page.dart';
+import 'package:qurb/features/adhkar/presentation/pages/reading_page.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:qurb/features/prayer/presentation/prayer_look.dart';
@@ -22,6 +25,25 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
 
+  /// A new value builds the list of the chapters again, with what was said since.
+  int _visit = 0;
+
+  /// Opens the chapter that a notification asked for. Back goes to the list of the chapters.
+  Future<void> _openRequest(
+    BuildContext context,
+    ReadingRequest request,
+  ) async {
+    final navigator = Navigator.of(context)..popUntil((route) => route.isFirst);
+    setState(() => _index = 1);
+    final reading = request.reading;
+    if (reading == null) return;
+    await navigator.pushNamed(
+      Routes.reading,
+      arguments: ReadingArguments(reading, request.done),
+    );
+    if (mounted) setState(() => _visit++);
+  }
+
   @override
   Widget build(BuildContext context) {
     final isPrayer = _index == 0;
@@ -30,7 +52,7 @@ class _HomeShellState extends State<HomeShell> {
     final other = isPrayer ? Colors.white : AppColors.muted;
     Color color(Set<WidgetState> states) =>
         states.contains(WidgetState.selected) ? selected : other;
-    return PopScope(
+    final page = PopScope(
       // Back goes to the prayer page first.
       canPop: isPrayer,
       onPopInvokedWithResult: (didPop, _) {
@@ -40,6 +62,7 @@ class _HomeShellState extends State<HomeShell> {
         body: isPrayer
             ? const PrayerPage()
             : BlocProvider(
+                key: ValueKey(_visit),
                 create: (_) => getIt<AdhkarCubit>()..load(),
                 child: const AdhkarPage(),
               ),
@@ -77,6 +100,15 @@ class _HomeShellState extends State<HomeShell> {
             ],
           ),
         ),
+      ),
+    );
+    return BlocProvider(
+      // Not lazy: it asks at once whether a notification opened the app.
+      lazy: false,
+      create: (_) => getIt<ReadingRequestCubit>()..check(),
+      child: BlocListener<ReadingRequestCubit, ReadingRequest?>(
+        listener: (context, request) => _openRequest(context, request!),
+        child: page,
       ),
     );
   }

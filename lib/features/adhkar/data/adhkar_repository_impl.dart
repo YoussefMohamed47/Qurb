@@ -34,6 +34,13 @@ class AdhkarRepositoryImpl implements AdhkarRepository {
   }
 
   @override
+  Stream<void> get requests => _source.requests;
+
+  @override
+  Future<Either<Failure, String?>> takeRequest() =>
+      guardNative(_source.takeRequest);
+
+  @override
   Future<Either<Failure, TodayProgress>> getProgress() => guardNative(
     () async => {
       for (final MapEntry(:key, :value)

@@ -21,6 +21,7 @@ class NowBarCubit extends Cubit<NowBarState> {
     required this._setHiddenDateParts,
     required this._setHomeExtraTimes,
     required this._setNowBarExtraTimes,
+    required this._setHourlyDhikr,
     required this._requestAccess,
     required this._checkLocation,
     required this._openQuranSource,
@@ -37,6 +38,7 @@ class NowBarCubit extends Cubit<NowBarState> {
   final SetHiddenDatePartsUseCase _setHiddenDateParts;
   final SetHomeExtraTimesUseCase _setHomeExtraTimes;
   final SetNowBarExtraTimesUseCase _setNowBarExtraTimes;
+  final SetHourlyDhikrUseCase _setHourlyDhikr;
   final RequestAccessUseCase _requestAccess;
   final CheckLocationUseCase _checkLocation;
   final OpenQuranSourceUseCase _openQuranSource;
@@ -85,6 +87,9 @@ class NowBarCubit extends Cubit<NowBarState> {
     if (chosen == null) return;
     await _run(() => _setNowBarExtraTimes(_toggled(chosen, extra)));
   }
+
+  Future<void> switchHourlyDhikr({required bool isOn}) =>
+      _run(() => _setHourlyDhikr(isOn: isOn));
 
   Set<ExtraTime> _toggled(Set<ExtraTime> chosen, ExtraTime extra) =>
       chosen.contains(extra) ? chosen.difference({extra}) : {...chosen, extra};

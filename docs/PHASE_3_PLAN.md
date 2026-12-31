@@ -64,7 +64,7 @@ counts, and only some of the adhkar. It stays the source for Phase 5, and can he
   channel and starts again the next day. The book has one chapter for the morning and the evening. The app shows it twice and counts each by itself.
   The buttons beside the counter skip a dhikr or go back, and a skipped one comes again before the chapter ends.
 - **Hourly notification:** a new alarm, set only by `PrayerRefresher.refresh`, at the start of each local hour. Which dhikr shows is a pure
-  function of the hour, as in `ayahAt`. The last posted hour is saved, so another refresh in the same hour does not alert again.
+  function of the hour, as in `passageAt`. It uses the one exact alarm, set to whichever comes first. An hour that began 5 minutes ago or more gets none. The last posted hour is saved, so another refresh in the same hour does not alert again.
   It does not depend on the location. It has its own channel and ID, is never promoted, and can be turned off in the settings.
 - **Widget:** a new `WidgetKind`. The drawing code of the ayah widget (`AyahViews.kt`) becomes shared by both.
 - **Now Bar:** the pill and its countdown do not change. The offer is a button on the notification, which opens the right chapter.
@@ -113,4 +113,5 @@ asked on 2026-12-31. It is a feature of its own, with its own plan.
    Until Youssef decides, they do not.
 6. **What does the app show for the two misprints of the book**, in adhkar 20 and 21? See [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md).
 
-Decisions 1 to 4 were taken as recommended. Where the two editions differ, the file follows the 42nd (ADR-0004).
+Decisions 1, 3 and 4 were taken as recommended. For decision 2 Youssef chose **all chapters** on 2026-12-31: the 195 established adhkar of the open ones, each
+with the title of its chapter. Eight longer than 300 letters are left out of the notification, because an open notification shows only some lines. Where the two editions differ, the file follows the 42nd (ADR-0004).

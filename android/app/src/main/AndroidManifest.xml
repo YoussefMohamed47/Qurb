@@ -67,6 +67,9 @@
             </intent-filter>
         </receiver>
         <receiver
+            android:name=".adhkar.CopyReceiver"
+            android:exported="false" />
+        <receiver
             android:name=".widget.PrayerWidget"
             android:exported="false"
             android:label="@string/widget_prayer">

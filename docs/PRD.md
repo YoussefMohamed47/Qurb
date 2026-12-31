@@ -151,7 +151,9 @@ Tests: next-prayer selection, rollover after Isha, the 10-minute adhan state, ti
   - A normal notification with its own channel, separate from the Now Bar and never promoted, so it does not compete with it.
   - Sound or vibration follows the phone: its ringer mode and Do Not Disturb decide, also at night. No sound setting of our own.
   - A new one replaces the last one, so there is never more than one.
+  - A "نسخ" button copies the dhikr with its source and grading (asked by Youssef on 2026-12-31).
   - It draws from all the adhkar whose authenticity is established (المُثبتة). One graded weak, or without a grading, is left out.
+    Asked again on 2026-12-31 which chapters to use, Youssef chose all of them. So the title of the chapter always shows with the dhikr.
   - Native Kotlin. Its alarm is set by the same single reschedule function, so it comes back after a reboot.
 - **Adhkar widget** (asked the same day): a dhikr with its source, for the home screen, and for the lock screen through
   Good Lock like the other widgets. Resized freely, and it changes by itself and with a tap, like the ayah widget.

@@ -46,6 +46,10 @@ class NowBarRepositoryImpl implements NowBarRepository {
       _send('setNowBarExtraTimes', extras.map(nativeName).toList());
 
   @override
+  Future<Either<Failure, Unit>> setHourlyDhikr({required bool isOn}) =>
+      _send('setHourlyDhikr', isOn);
+
+  @override
   Future<Either<Failure, Unit>> requestAccess(Access access) =>
       _send('request', access.name);
 

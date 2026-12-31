@@ -18,7 +18,7 @@ data class Passage(val ayat: List<Ayah>) {
             ?: ayat.joinToString(" ") { "${it.text} $AYAH_END${arabicDigits(it.ref.ayah)}" }
 }
 
-private const val AYAH_END = '\u06DD'
+const val AYAH_END = '\u06DD'
 
 /** The whole Quran as passages. [joined] are the ayat that do not end one. */
 fun passagesOf(ayat: List<Ayah>, joined: Set<AyahRef>): List<Passage> {
@@ -50,13 +50,16 @@ private const val AREA_PER_LETTER = 450f
 
 /** The passages of the whole Quran that can be read in a widget of [width] by [height] dp. None is ever cut. */
 fun passagesFor(width: Float, height: Float, all: List<Passage>): List<Passage> {
-    val limit = width * height / AREA_PER_LETTER
+    val limit = lettersFor(width, height)
     return all.filter { passage ->
         passage.ayat.none { it.ref in AYAT_NOT_SHOWN } && passage.ayat.sumOf { lettersOf(it.text) } <= limit
     }
 }
 
-private fun lettersOf(text: String): Int = text.count { it.isLetter() && it != KASHIDA }
+/** How many letters can be read in [width] by [height] dp. */
+fun lettersFor(width: Float, height: Float): Float = width * height / AREA_PER_LETTER
+
+fun lettersOf(text: String): Int = text.count { it.isLetter() && it != KASHIDA }
 
 private const val KASHIDA = '\u0640'
 
@@ -66,8 +69,12 @@ private const val KASHIDA = '\u0640'
  */
 fun passageAt(now: Instant, passages: List<Passage>, taps: Int = 0): Passage {
     val step = Math.floorDiv(now.epochSecond, AYAH_DURATION.seconds)
-    return passages.shuffled(Random(ORDER_SEED))[Math.floorMod(step + taps, passages.size)]
+    return turnOf(step + taps, passages)
 }
+
+/** The one of [items] whose turn is at [step]. They come in a mixed order that never changes. */
+fun <T> turnOf(step: Long, items: List<T>): T =
+    items.shuffled(Random(ORDER_SEED))[Math.floorMod(step, items.size)]
 
 /**
  * Splits [text] into lines that pass [fits]. A mark that stands alone, such as a pause mark, stays on the

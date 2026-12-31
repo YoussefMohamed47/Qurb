@@ -9,6 +9,7 @@ import 'package:qurb/features/adhkar/data/adhkar_repository_impl.dart';
 import 'package:qurb/features/adhkar/domain/adhkar_repository.dart';
 import 'package:qurb/features/adhkar/domain/adhkar_use_cases.dart';
 import 'package:qurb/features/adhkar/presentation/cubit/adhkar_cubit.dart';
+import 'package:qurb/features/adhkar/presentation/cubit/reading_request_cubit.dart';
 import 'package:qurb/features/prayer/data/now_bar_data_source.dart';
 import 'package:qurb/features/prayer/data/now_bar_repository_impl.dart';
 import 'package:qurb/features/prayer/domain/now_bar_repository.dart';
@@ -37,6 +38,7 @@ void setUpDependencies() {
     ..registerFactory(() => SetHiddenDatePartsUseCase(getIt()))
     ..registerFactory(() => SetHomeExtraTimesUseCase(getIt()))
     ..registerFactory(() => SetNowBarExtraTimesUseCase(getIt()))
+    ..registerFactory(() => SetHourlyDhikrUseCase(getIt()))
     ..registerFactory(() => RequestAccessUseCase(getIt()))
     ..registerFactory(() => CheckLocationUseCase(getIt()))
     ..registerFactory(() => OpenQuranSourceUseCase(getIt()))
@@ -52,6 +54,7 @@ void setUpDependencies() {
         setHiddenDateParts: getIt(),
         setHomeExtraTimes: getIt(),
         setNowBarExtraTimes: getIt(),
+        setHourlyDhikr: getIt(),
         requestAccess: getIt(),
         checkLocation: getIt(),
         openQuranSource: getIt(),
@@ -99,7 +102,15 @@ void setUpDependencies() {
     ..registerFactory(() => GetAdhkarBookUseCase(getIt()))
     ..registerFactory(() => GetAdhkarProgressUseCase(getIt()))
     ..registerFactory(() => SaveAdhkarProgressUseCase(getIt()))
+    ..registerFactory(() => AdhkarCubit(getBook: getIt(), getProgress: getIt()))
+    ..registerFactory(() => WatchReadingRequestsUseCase(getIt()))
+    ..registerFactory(() => TakeReadingRequestUseCase(getIt()))
     ..registerFactory(
-      () => AdhkarCubit(getBook: getIt(), getProgress: getIt()),
+      () => ReadingRequestCubit(
+        takeRequest: getIt(),
+        watchRequests: getIt(),
+        getBook: getIt(),
+        getProgress: getIt(),
+      ),
     );
 }

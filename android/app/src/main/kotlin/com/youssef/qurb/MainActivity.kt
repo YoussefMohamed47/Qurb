@@ -25,6 +25,8 @@ class MainActivity : FlutterActivity() {
         channel = NowBarChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         widgets = WidgetChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         adhkar = AdhkarChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
+        // Reopened from the recent apps, Android hands over the old intent again.
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) openReading(intent)
         adhan = AdhanChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
     }
 
@@ -40,6 +42,19 @@ class MainActivity : FlutterActivity() {
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
+    /** The app was already open. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        openReading(intent)
+    }
+
+    private fun openReading(intent: Intent) {
+        val reading = intent.getStringExtra(EXTRA_READING) ?: return
+        // Used once: a rebuilt activity gets the same intent.
+        intent.removeExtra(EXTRA_READING)
+        adhkar?.open(reading)
+    }
+
     /** Also runs after a permission dialog closes, so a new permission takes effect at once. */
     override fun onResume() {
         super.onResume()
@@ -51,11 +66,21 @@ class MainActivity : FlutterActivity() {
     }
 
     companion object {
-        /** Opens the app from the notification or a widget. */
-        fun openIntent(context: Context): PendingIntent = PendingIntent.getActivity(
+        private const val EXTRA_READING = "reading"
+
+        /**
+         * Opens the app from a notification or a widget. [reading] is a chapter of the adhkar, as in
+         * `Reading.key` in Dart. Android tells two intents apart by their action, not by their extras.
+         */
+        fun openIntent(context: Context, reading: String? = null): PendingIntent = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, MainActivity::class.java),
+            Intent(context, MainActivity::class.java).apply {
+                if (reading != null) {
+                    action = "com.youssef.qurb.READ_$reading"
+                    putExtra(EXTRA_READING, reading)
+                }
+            },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
     }

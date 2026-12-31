@@ -219,6 +219,21 @@ The first build used the channel's sound. The rows without a result are for the 
 | Neither has an adhan, and both follow the phone's silent mode | | |
 | One that is switched off does not come | | |
 
+## Phase 3, steps 3 to 5: hourly dhikr, widget, Now Bar button
+
+| Check | Result | Notes |
+|---|---|---|
+| A dhikr comes at the start of the hour with the app closed and the screen off | | 2026-12-31: a test build set to 21:45 posted it at 21:45, read through adb. Screen and app state not noted |
+| "نسخ" copies the text with its source, and the phone says so | | |
+| The next one replaces it, and there is never more than one | | |
+| It follows silent mode and Do Not Disturb | | |
+| Closed, the grading can be read. Opened, the whole text and the source show, also for a long one | | |
+| A tap opens its chapter, with the app closed and with it open | | |
+| Switched off, it goes away and none comes at the next hour | | |
+| After a reboot it comes again | | |
+| The Now Bar stays visible and separate while this notification is there, also with the adhan or Duha one | | 2026-12-31, read through adb: the phone put both in one automatic group. The Now Bar kept its promoted flag. How it looks was not checked |
+| A night with it on: the battery use is acceptable | | |
+
 ## Virtue of the prayer
 
 | Check | Result | Notes |

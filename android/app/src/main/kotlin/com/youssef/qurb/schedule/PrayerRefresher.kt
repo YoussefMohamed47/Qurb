@@ -8,6 +8,9 @@ import com.youssef.qurb.adhan.ExtraNotifier
 import com.youssef.qurb.adhan.adhanToAnnounce
 import com.youssef.qurb.adhan.extraToAnnounce
 import com.youssef.qurb.adhan.nextExtraNotice
+import com.youssef.qurb.adhkar.HourlyNotifier
+import com.youssef.qurb.adhkar.hourToPost
+import com.youssef.qurb.adhkar.nextHourAfter
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.nowbar.NowBarNotifier
 import com.youssef.qurb.prayer.ExtraTimeAt
@@ -59,18 +62,22 @@ object PrayerRefresher {
     fun refresh(context: Context, withAdhanSound: Boolean = true) {
         val now = Instant.now()
         val notifier = NowBarNotifier(context)
+        val store = QurbStore(context)
+        val nextDhikr =
+            if (store.isHourlyDhikrOn) nextHourAfter(now, ZoneId.systemDefault()) else null
         val times = timesAround(context, now)
         if (times == null) {
             // The place is unknown, so show nothing instead of guessing a city.
             notifier.cancel()
             // An ayah needs no place, so it keeps changing.
+            nextDhikr?.let { setAlarm(context, it) }
             if (PrayerWidgets.placed(context).any { it.kind == WidgetKind.AYAH }) {
                 setProgressAlarm(context, now)
             }
             PrayerWidgets.show(context, null, now)
+            postDhikr(context, now)
             return
         }
-        val store = QurbStore(context)
         val state = stateAt(now, times)
         val strip = stripAt(now, times)
         val extras = extraTimes(context, strip)
@@ -79,12 +86,7 @@ object PrayerRefresher {
         val nextChange = nowBarChangesAt(state, nowBarExtra)
         val nextNotice = nextExtraNotice(now, extras, store.extraNoticeOff) ?: nextChange
         // The alarm comes first: a failed notification must not break the chain.
-        val alarms = context.getSystemService(AlarmManager::class.java)
-        alarms.setExactAndAllowWhileIdle(
-            AlarmManager.RTC_WAKEUP,
-            minOf(nextChange, nextNotice).toEpochMilli(),
-            RefreshReceiver.alarmIntent(context),
-        )
+        setAlarm(context, minOf(nextChange, nextNotice, nextDhikr ?: nextChange))
         setProgressAlarm(context, now)
         val views = PrayerViews(context, state, strip, extras, now)
         if (now >= store.hiddenUntil) {
@@ -94,6 +96,7 @@ object PrayerRefresher {
         PrayerWidgets.show(context, views, now)
         announceAdhan(context, now, times, withAdhanSound)
         announceExtra(context, now, extras)
+        postDhikr(context, now)
     }
 
     /** Last in the refresh, so the Now Bar and the widgets never wait for it or fail with it. */
@@ -124,6 +127,26 @@ object PrayerRefresher {
             Log.w("Qurb", "The sunrise or Duha notification failed: ${error.javaClass.simpleName}")
         }
     }
+
+    private fun postDhikr(context: Context, now: Instant) {
+        val store = QurbStore(context)
+        if (!store.isHourlyDhikrOn) return
+        val hour = hourToPost(now, ZoneId.systemDefault(), store.lastDhikrHour) ?: return
+        store.lastDhikrHour = hour
+        try {
+            HourlyNotifier(context).post(hour)
+        } catch (error: RuntimeException) {
+            Log.w("Qurb", "The hourly dhikr failed: ${error.javaClass.simpleName}")
+        }
+    }
+
+    /** The one exact alarm. It wakes the phone. */
+    private fun setAlarm(context: Context, at: Instant) =
+        context.getSystemService(AlarmManager::class.java).setExactAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            at.toEpochMilli(),
+            RefreshReceiver.alarmIntent(context),
+        )
 
     /**
      * This one only moves the bars and changes the ayah, so it never wakes the phone. If it is due while

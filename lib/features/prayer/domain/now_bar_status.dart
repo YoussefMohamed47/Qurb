@@ -76,6 +76,9 @@ abstract class NowBarStatus with _$NowBarStatus {
 
     /// Chosen for the Now Bar, which then counts to them.
     required Set<ExtraTime> nowBarExtraTimes,
+
+    /// The notification of one dhikr every hour.
+    required bool isHourlyDhikrOn,
     required Map<DatePart, String> date,
 
     /// Left out of the home screen. Each widget has its own choice.

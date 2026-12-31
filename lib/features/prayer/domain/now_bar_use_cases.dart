@@ -72,6 +72,14 @@ class SetNowBarExtraTimesUseCase {
       _repository.setNowBarExtraTimes(extras);
 }
 
+class SetHourlyDhikrUseCase {
+  const SetHourlyDhikrUseCase(this._repository);
+  final NowBarRepository _repository;
+
+  Future<Either<Failure, Unit>> call({required bool isOn}) =>
+      _repository.setHourlyDhikr(isOn: isOn);
+}
+
 class RequestAccessUseCase {
   const RequestAccessUseCase(this._repository);
   final NowBarRepository _repository;

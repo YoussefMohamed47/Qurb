@@ -71,6 +71,18 @@ abstract class AdhkarBook with _$AdhkarBook {
 
   Chapter chapter(int id) => chapters.firstWhere((item) => item.id == id);
 
+  /// The chapter with this [Reading.key], or null if it is not open.
+  Reading? reading(String key) {
+    final occasion = Occasion.values.asNameMap()[key];
+    final id = occasion?.chapterId ?? int.tryParse(key);
+    for (final item in chapters) {
+      if (item.id == id && item.isReviewed) {
+        return Reading(chapter: item, occasion: occasion);
+      }
+    }
+    return null;
+  }
+
   /// The reviewed chapters that have no place at the top of the list.
   List<Chapter> get others => [
     for (final item in chapters)
