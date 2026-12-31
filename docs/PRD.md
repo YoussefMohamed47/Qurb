@@ -157,6 +157,73 @@ Tests: next-prayer selection, rollover after Isha, the 10-minute adhan state, ti
   Good Lock like the other widgets. Resized freely, and it changes by itself and with a tap, like the ayah widget.
 - Ready-made Hisn al-Muslim JSON files are volunteer work. Check them against the book before use.
 
+## Adhan notification (before the rest of Phase 3)
+
+Asked by Youssef on 2026-12-31. A feature of its own, built before the hourly dhikr notification.
+
+- A notification at each of the five adhan times, with the voice of a muezzin.
+- Only with the user's permission: Android's notification permission, and a switch in the settings for each of the five prayers.
+  Sunrise and Duha never have an adhan, so they have no switch.
+- The user picks the muezzin from a list. One choice in it is **random**: each adhan then picks a muezzin from the list.
+- **Fajr has its own recording**, because its adhan has words that the others do not (Youssef, 2026-12-31). At Fajr only a Fajr
+  recording sounds, also with random. A muezzin without one gets a substitute Fajr recording, never the normal adhan.
+- The adhan sounds only when the phone's sound is on. On silent, vibrate or Do Not Disturb there is no adhan sound, and the
+  notification still shows.
+- It has its own channel, separate from the Now Bar and never promoted. The Now Bar notification stays silent and does not change.
+- Native Kotlin, without Flutter. It uses the adhan alarm that `PrayerRefresher.refresh` already sets, so no new alarm. It must
+  sound once for each adhan, however many times the refresh runs, and not for an adhan that is long past.
+- Android fixes a channel's sound when the channel is created, so the way to change or mix the voices is chosen in the plan.
+- **The recordings:** only ones whose terms allow this use, because the repo is public. Before the code, Youssef gets a list of
+  sources with their terms and picks from it. Name the muezzin and the source in the app.
+- He wants known sheikhs from Saudi Arabia and Egypt, and chose on 2026-12-31 to use **licensed recordings only**. The search that day
+  found recordings of them, but none with a clear licence. Five open recordings wait for him to listen:
+  [Amman](https://freesound.org/people/HashOil/sounds/534968) (CC0),
+  ["Beautiful adhan"](https://commons.wikimedia.org/w/index.php?curid=117597882) (CC0),
+  [Aaqib Azeez](https://commons.wikimedia.org/w/index.php?curid=115452034) (CC0),
+  [the Prophet's Mosque](https://commons.wikimedia.org/w/index.php?curid=36228984) (CC BY 3.0) and
+  [Al Ain](https://freesound.org/people/Agim/sounds/417865) (CC0). The licence is the recorder's or uploader's, not shown to be the muezzin's.
+- For now the recordings come from Islamweb, for personal use only and outside git (Youssef, 2026-12-31). They are replaced by
+  licensed ones before any publishing. See [ADHAN_PLAN.md](ADHAN_PLAN.md).
+
+To decide in its plan:
+
+1. Which recording is the substitute at Fajr?
+2. The full adhan, or a short one? How is it stopped: a button, dismissing the notification, or the volume keys?
+3. How late may an alarm be and still sound?
+
+## Friday, sunrise and Duha (with the adhan notification)
+
+Asked by Youssef on 2026-12-31. Part of the prayer times.
+
+- On Friday, Dhuhr is shown as الجمعة everywhere: the Now Bar, the widgets, the app and the adhan notification. Its time does not change.
+- Sunrise and Duha can be shown, each with its own checkbox, on the home screen and in **all** the prayer widgets. Off until chosen.
+- Each has a bar like the prayers, wherever the prayers have one: sunrise fills from Fajr, and Duha from sunrise, or from Fajr when
+  sunrise is not chosen (Youssef, 2026-12-31).
+- They never have an adhan or the "حان الآن وقت" state.
+- **Each has a notification of its own, without an adhan** (Youssef, 2026-12-31, this replaces "no notification"), with the phone's
+  normal notification sound. Each has a switch in the "الأذان" page, on at first, and does not depend on the checkboxes above.
+  - The sunrise one names the time only: HadeethEnc 10562 and 3081 forbid prayer while the sun rises, so it must not invite to it.
+  - The Duha one shows a hadith with its source and grading, unchanged from HadeethEnc. The two take turns by day: 4538 (متفق عليه،
+    صحيح) and 65720 (رواه الحاكم، حسن), approved by Youssef on 2026-12-31. A new text needs his approval first.
+- **In the Now Bar too, and its countdown counts to them** (Youssef, 2026-12-31): after Fajr to sunrise, then to Duha, then to Dhuhr.
+  It has its own two checkboxes, off until chosen. The home screen and the widgets keep counting to the next prayer.
+- Duha starts 25 minutes after sunrise, a fixed number, and its end is not shown. The number is from a search summary of
+  [Dar al-Ifta](https://www.dar-alifta.org/ar/fatwa/details/19998/%D8%A8%D9%8A%D8%A7%D9%86-%D8%A7%D9%88%D9%84-%D9%88%D9%82%D8%AA-%D8%B5%D9%84%D8%A7%D8%A9-%D8%A7%D9%84%D8%B6%D8%AD%D9%89-%D9%88%D8%A7%D8%AE%D8%B1%D9%87-%D9%81%D9%8A-%D9%85%D8%B5%D8%B1). The fatwa page itself was not opened.
+- Small widgets, as proposed: the pill shows both on two small lines. The ring shows one line, sunrise until it comes and then Duha.
+  A pill too narrow for its font size leaves them out, so the name and the countdown stay whole.
+
+## Virtue of the prayer (with the adhan notification)
+
+Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan notification.
+
+- At each adhan, one random text, above all about the virtue of that prayer. It comes from two sources:
+  - hadiths from HadeethEnc, which has categories for the virtue of prayer, of Friday prayer, and Duha;
+  - adhkar of Hisn al-Muslim that are already in the app, only from open chapters.
+- Always with its source and grading. One graded weak, or without a grading, is left out.
+- The texts come from the source files unchanged. Youssef reviews the list and which prayer each one belongs to. A prayer without a
+  text of its own gets a general one about prayer.
+- Not decided: whether it still shows when the adhan of that prayer is switched off.
+
 ## Phase 4: Quran and wird
 
 - Madinah Mushaf style reading, search, resume where he stopped, khatmah tracking, colored bookmarks.
@@ -164,6 +231,21 @@ Tests: next-prayer selection, rollover after Isha, the 10-minute adhan state, ti
 - Wird tied to prayers: 4 pages after each prayer is a khatmah in about 30 days. The Now Bar reminds him.
 - Tafsir, selectable: الميسر، السعدي، الطبري، ابن كثير. Suggested additions: البغوي، القرطبي. Download large ones only when chosen. A tafsir entry can cover several ayat.
 - **Group wird:** morning and night reminders. The app prepares an image of the page, optionally with the chosen tafsir, and opens the share sheet. Sending is manual.
+  - **The text sent with the page** (asked by Youssef on 2026-12-31). The page and surah are the ones he is on:
+
+    ```
+    الورد اليومي :
+    صفحة رقم (الصفحة) من سورة (السورة)
+    ```
+
+    On Friday morning, before the prayer, one more line is added: `وسورة الكهف`.
+  - **The text sent with the tafsir.** The heading comes first, then the tafsir as it is in its source:
+
+    ```
+    التفسير (النوع المختار) من صفحة رقم (الصفحة) من المصحف الشريف :
+    (التفسير)
+    ```
+  - Not decided: which surah to name when the page has more than one.
 
 ### Reciters
 
@@ -213,3 +295,5 @@ Dorar also has a newer key-based API. Its terms forbid putting the key inside an
 1. Add البغوي and القرطبي to the tafsir list?
 2. Times for the morning and night group wird reminders?
 3. Which "not confirmed" ideas are in?
+4. The open questions under "Adhan notification" and "Virtue of the prayer".
+5. Which surah does the group wird text name when the page has more than one?

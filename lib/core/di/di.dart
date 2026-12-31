@@ -1,4 +1,9 @@
 import 'package:get_it/get_it.dart';
+import 'package:qurb/features/adhan/data/adhan_data_source.dart';
+import 'package:qurb/features/adhan/data/adhan_repository_impl.dart';
+import 'package:qurb/features/adhan/domain/adhan_repository.dart';
+import 'package:qurb/features/adhan/domain/adhan_use_cases.dart';
+import 'package:qurb/features/adhan/presentation/cubit/adhan_cubit.dart';
 import 'package:qurb/features/adhkar/data/adhkar_data_source.dart';
 import 'package:qurb/features/adhkar/data/adhkar_repository_impl.dart';
 import 'package:qurb/features/adhkar/domain/adhkar_repository.dart';
@@ -31,6 +36,7 @@ void setUpDependencies() {
     ..registerFactory(() => SetHijriAdjustmentUseCase(getIt()))
     ..registerFactory(() => SetHiddenDatePartsUseCase(getIt()))
     ..registerFactory(() => RequestAccessUseCase(getIt()))
+    ..registerFactory(() => TryAdhanUseCase(getIt()))
     ..registerFactory(() => CheckLocationUseCase(getIt()))
     ..registerFactory(() => OpenQuranSourceUseCase(getIt()))
     ..registerFactory(() => OpenPromotionSettingsUseCase(getIt()))
@@ -44,6 +50,7 @@ void setUpDependencies() {
         setHijriAdjustment: getIt(),
         setHiddenDateParts: getIt(),
         requestAccess: getIt(),
+        tryAdhan: getIt(),
         checkLocation: getIt(),
         openQuranSource: getIt(),
         openPromotionSettings: getIt(),
@@ -61,6 +68,26 @@ void setUpDependencies() {
         getWidgets: getIt(),
         getPicture: getIt(),
         saveWidget: getIt(),
+      ),
+    )
+    ..registerLazySingleton(AdhanDataSource.new)
+    ..registerLazySingleton<AdhanRepository>(() => AdhanRepositoryImpl(getIt()))
+    ..registerFactory(() => GetAdhanSettingsUseCase(getIt()))
+    ..registerFactory(() => SetAdhanOffUseCase(getIt()))
+    ..registerFactory(() => SetExtraNoticeOffUseCase(getIt()))
+    ..registerFactory(() => SetVoiceUseCase(getIt()))
+    ..registerFactory(() => PreviewVoiceUseCase(getIt()))
+    ..registerFactory(() => StopPreviewUseCase(getIt()))
+    ..registerFactory(() => WatchPreviewEndUseCase(getIt()))
+    ..registerFactory(
+      () => AdhanCubit(
+        getSettings: getIt(),
+        setOff: getIt(),
+        setExtraOff: getIt(),
+        setVoice: getIt(),
+        preview: getIt(),
+        stopPreview: getIt(),
+        watchPreviewEnd: getIt(),
       ),
     )
     ..registerLazySingleton(AdhkarDataSource.new)

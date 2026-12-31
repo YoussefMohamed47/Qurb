@@ -3,6 +3,7 @@ package com.youssef.qurb
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import com.youssef.qurb.channel.AdhanChannel
 import com.youssef.qurb.channel.AdhkarChannel
 import com.youssef.qurb.channel.NowBarChannel
 import com.youssef.qurb.channel.WidgetChannel
@@ -17,12 +18,14 @@ class MainActivity : FlutterActivity() {
     private var channel: NowBarChannel? = null
     private var widgets: WidgetChannel? = null
     private var adhkar: AdhkarChannel? = null
+    private var adhan: AdhanChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         channel = NowBarChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         widgets = WidgetChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         adhkar = AdhkarChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
+        adhan = AdhanChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -32,6 +35,8 @@ class MainActivity : FlutterActivity() {
         widgets = null
         adhkar?.detach()
         adhkar = null
+        adhan?.detach()
+        adhan = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

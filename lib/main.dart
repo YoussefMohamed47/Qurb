@@ -7,6 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qurb/core/di/di.dart';
 import 'package:qurb/core/routing/routes.dart';
 import 'package:qurb/core/theme/app_theme.dart';
+import 'package:qurb/features/adhan/presentation/cubit/adhan_cubit.dart';
+import 'package:qurb/features/adhan/presentation/pages/adhan_page.dart';
 import 'package:qurb/features/adhkar/presentation/cubit/reading_cubit.dart';
 import 'package:qurb/features/adhkar/presentation/pages/reading_page.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
@@ -91,6 +93,10 @@ class _QurbAppState extends State<QurbApp> {
         routes: {
           Routes.settings: (_) => const SettingsPage(),
           Routes.nowBarStatus: (_) => const NowBarStatusPage(),
+          Routes.adhan: (_) => BlocProvider(
+            create: (_) => getIt<AdhanCubit>()..load(),
+            child: const AdhanPage(),
+          ),
           Routes.widgets: (_) => BlocProvider(
             create: (_) => getIt<WidgetEditCubit>()..load(),
             child: const WidgetEditPage(),

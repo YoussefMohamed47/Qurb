@@ -74,7 +74,8 @@ counts, and only some of the adhkar. It stays the source for Phase 5, and can he
 
 ## Work, in order
 
-Each step ends with a **stop** for Youssef.
+Each step ends with a **stop** for Youssef. The adhan notification ("Adhan notification" in [PRD.md](PRD.md)) comes before step 3, as he
+asked on 2026-12-31. It is a feature of its own, with its own plan.
 
 1. **The text.** Choose the file, write the script, the checksum and the tests, and count the adhkar without a grading. Then ADR-0004 for the
    source. Youssef compares the first chapters with the book: morning and evening, sleep, after prayer.

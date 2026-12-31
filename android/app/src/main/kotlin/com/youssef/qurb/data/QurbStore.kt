@@ -4,9 +4,12 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import com.batoulapps.adhan2.CalculationMethod
+import com.youssef.qurb.adhan.Voice
 import com.youssef.qurb.adhkar.AdhkarProgress
 import com.youssef.qurb.location.GeoPoint
 import com.youssef.qurb.prayer.DatePart
+import com.youssef.qurb.prayer.ExtraTime
+import com.youssef.qurb.prayer.ExtraTimeAt
 import com.youssef.qurb.prayer.MAX_HIJRI_ADJUSTMENT
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerCalculator
@@ -72,10 +75,52 @@ class QurbStore(context: Context) {
             putString(HIDDEN_DATE_PARTS, value.joinToString(",") { it.name })
         }
 
+    private fun extraTimes(key: String): Set<ExtraTime> =
+        preferences.getString(key, "")!!.split(",")
+            .mapNotNull { name -> ExtraTime.entries.find { it.name == name } }.toSet()
+
+    private fun saveExtraTimes(key: String, extras: Set<ExtraTime>) =
+        preferences.edit { putString(key, extras.joinToString(",") { it.name }) }
+
     /** Set when the user swipes the notification away: it stays hidden until the next adhan. */
     var hiddenUntil: Instant
         get() = Instant.ofEpochMilli(preferences.getLong(HIDDEN_UNTIL, 0))
         set(value) = preferences.edit { putLong(HIDDEN_UNTIL, value.toEpochMilli()) }
+
+    /** The time of the last adhan that was announced, so each one sounds once. */
+    var lastAnnouncedAdhan: Instant
+        get() = Instant.ofEpochMilli(preferences.getLong(LAST_ANNOUNCED_ADHAN, 0))
+        set(value) = preferences.edit { putLong(LAST_ANNOUNCED_ADHAN, value.toEpochMilli()) }
+
+    /** The prayers whose adhan the user switched off. */
+    var adhanOff: Set<Prayer>
+        get() = preferences.getString(ADHAN_OFF, "")!!.split(",")
+            .mapNotNull { name -> Prayer.entries.find { it.name == name } }.toSet()
+        set(value) = preferences.edit { putString(ADHAN_OFF, value.joinToString(",") { it.name }) }
+
+    /** Which of sunrise and Duha the user switched the notification off for. */
+    var extraNoticeOff: Set<ExtraTime>
+        get() = extraTimes(EXTRA_NOTICE_OFF)
+        set(value) = saveExtraTimes(EXTRA_NOTICE_OFF, value)
+
+    /** The time of the last notification of [extra], so each one comes once. */
+    fun lastExtraNotice(extra: ExtraTime): Instant =
+        Instant.ofEpochMilli(preferences.getLong(LAST_EXTRA_NOTICE + extra.name, 0))
+
+    fun saveLastExtraNotice(time: ExtraTimeAt) =
+        preferences.edit { putLong(LAST_EXTRA_NOTICE + time.extra.name, time.at.toEpochMilli()) }
+
+    /** The muezzin the user chose, for Fajr or for the other prayers. Null means random. */
+    fun adhanVoice(isFajr: Boolean): Voice? {
+        val default = if (isFajr) Voice.FAJR_ABDULBASIT else Voice.ABDULBASIT
+        val name = preferences.getString(voiceKey(isFajr), default.name)
+        return Voice.entries.find { it.name == name }
+    }
+
+    fun saveAdhanVoice(isFajr: Boolean, voice: Voice?) =
+        preferences.edit { putString(voiceKey(isFajr), voice?.name ?: RANDOM_VOICE) }
+
+    private fun voiceKey(isFajr: Boolean) = if (isFajr) ADHAN_FAJR_VOICE else ADHAN_VOICE
 
     fun widgetSettings(id: Int, kind: WidgetKind): WidgetSettings =
         preferences.getString(WIDGET + id, null)
@@ -129,6 +174,13 @@ class QurbStore(context: Context) {
         const val HIJRI_ADJUSTMENT = "hijri_adjustment"
         const val HIDDEN_DATE_PARTS = "hidden_date_parts"
         const val HIDDEN_UNTIL = "hidden_until"
+        const val LAST_ANNOUNCED_ADHAN = "last_announced_adhan"
+        const val ADHAN_OFF = "adhan_off"
+        const val EXTRA_NOTICE_OFF = "extra_notice_off"
+        const val LAST_EXTRA_NOTICE = "last_extra_notice_"
+        const val ADHAN_VOICE = "adhan_voice"
+        const val ADHAN_FAJR_VOICE = "adhan_fajr_voice"
+        const val RANDOM_VOICE = "RANDOM"
         const val WIDGET = "widget_"
         const val AYAH_TAPS = "ayah_taps_"
         const val ADHKAR_PROGRESS = "adhkar_progress"

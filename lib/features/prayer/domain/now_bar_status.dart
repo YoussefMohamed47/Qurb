@@ -4,6 +4,9 @@ part 'now_bar_status.freezed.dart';
 
 enum Prayer { fajr, dhuhr, asr, maghrib, isha }
 
+/// A time shown beside the five prayers. It has no adhan.
+enum ExtraTime { sunrise, duha }
+
 /// A part of the date that can be hidden.
 enum DatePart { day, gregorian, hijri }
 

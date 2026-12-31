@@ -15,12 +15,14 @@ import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import com.batoulapps.adhan2.CalculationMethod
+import com.youssef.qurb.adhan.AdhanNotifier
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.location.LocationUpdater
 import com.youssef.qurb.nowbar.NowBarNotifier
 import com.youssef.qurb.prayer.DatePart
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerState
+import com.youssef.qurb.prayer.PrayerTime
 import com.youssef.qurb.prayer.datePartsOf
 import com.youssef.qurb.schedule.PrayerRefresher
 import io.flutter.plugin.common.BinaryMessenger
@@ -81,6 +83,11 @@ class NowBarChannel(private val activity: Activity, messenger: BinaryMessenger) 
                 "setHiddenDateParts" -> {
                     store.hiddenDateParts =
                         (call.arguments as List<*>).map { DatePart.valueOf(it as String) }.toSet()
+                    result.success(null)
+                }
+                "tryAdhan" -> {
+                    val prayer = Prayer.valueOf(call.arguments as String)
+                    AdhanNotifier(activity).announce(PrayerTime(prayer, Instant.now()))
                     result.success(null)
                 }
                 "checkLocation" -> checkLocation(result)

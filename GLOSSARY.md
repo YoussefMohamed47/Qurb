@@ -9,10 +9,15 @@ Use these names in code and docs.
 | Promoted | The system accepted the notification as a Live Update (`FLAG_PROMOTED_ONGOING`) | `promoted` |
 | Samsung extras | Undocumented `android.ongoingActivityNoti.*` notification keys | `SamsungExtras` |
 | Variant A / B / C / D | The four notification types compared in Phase 1. D was adopted and the others were removed (ADR-0003) | `SamsungExtras.customViews` |
-| Prayer | One of the five: Fajr, Dhuhr, Asr, Maghrib, Isha. Sunrise is not a prayer | `Prayer` |
+| Prayer | One of the five: Fajr, Dhuhr, Asr, Maghrib, Isha. Sunrise and Duha are not in it | `Prayer` |
+| Jumuah | The name shown for Dhuhr on Friday, الجمعة | `isJumuah` |
+| Extra time | Sunrise or Duha: a time the user can choose to see, without an adhan | `ExtraTime` |
+| Virtue text | A hadith or dhikr about the prayer, shown at its adhan | `virtue` |
 | Adhan time | The moment a prayer's time begins | `adhanTime` |
 | Countdown state | Waiting for the next prayer | `Countdown` |
 | Adhan state | About 10 minutes from the adhan time, showing "حان الآن وقت ..." | `AdhanNow` |
+| Adhan notification | The normal notification at the adhan time, with the voice of a muezzin. Not part of the Now Bar | `adhan` |
+| Muezzin | The voice of the adhan. The user picks one, or random | `muezzin` |
 | Rollover | After Isha, the next prayer is tomorrow's Fajr | `rollover` |
 | Method | The angles used to calculate Fajr and Isha. Default: Egyptian (19.5 / 17.5) | `CalculationMethod` |
 | Offset | Minutes added to or taken from one prayer's calculated time | `offsetMinutes` |

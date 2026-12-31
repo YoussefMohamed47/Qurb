@@ -127,8 +127,9 @@
 ## Assumed unless Youssef says otherwise
 
 - A dismissed notification stays hidden until the next adhan, unless it is brought back from the Now Bar status screen.
-- No adhan sound: the notification is silent. The PRD does not mention sound.
-- Friday shows "الظهر", not "الجمعة".
+- No adhan sound: the Now Bar notification is silent. On 2026-12-31 Youssef asked for the adhan as a separate notification: "Adhan
+  notification" in [PRD.md](PRD.md).
+- Friday shows "الظهر", not "الجمعة". Youssef changed this on 2026-12-31: it will show "الجمعة" ([PRD.md](PRD.md)). Not written yet.
 - Before the first location is known, the app asks for it and posts nothing. It does not guess a city.
 - If location is refused later, the last known place is kept.
 

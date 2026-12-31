@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:qurb/core/theme/app_theme.dart';
@@ -48,6 +49,15 @@ class NowBarStatusPage extends StatelessWidget {
               onPressed: () => _openPromotionSettings(context),
               child: const Text('إعدادات الإشعارات المميزة'),
             ),
+            if (kDebugMode)
+              for (final (prayer, label) in const [
+                (Prayer.asr, 'جرّب إشعار الأذان'),
+                (Prayer.fajr, 'جرّب إشعار أذان الفجر'),
+              ])
+                OutlinedButton(
+                  onPressed: () => context.read<NowBarCubit>().tryAdhan(prayer),
+                  child: Text(label),
+                ),
           ],
         ),
       ),

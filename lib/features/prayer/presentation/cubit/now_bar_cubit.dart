@@ -20,6 +20,7 @@ class NowBarCubit extends Cubit<NowBarState> {
     required this._setHijriAdjustment,
     required this._setHiddenDateParts,
     required this._requestAccess,
+    required this._tryAdhan,
     required this._checkLocation,
     required this._openQuranSource,
     required this._openPromotionSettings,
@@ -34,6 +35,7 @@ class NowBarCubit extends Cubit<NowBarState> {
   final SetHijriAdjustmentUseCase _setHijriAdjustment;
   final SetHiddenDatePartsUseCase _setHiddenDateParts;
   final RequestAccessUseCase _requestAccess;
+  final TryAdhanUseCase _tryAdhan;
   final CheckLocationUseCase _checkLocation;
   final OpenQuranSourceUseCase _openQuranSource;
   final OpenPromotionSettingsUseCase _openPromotionSettings;
@@ -72,6 +74,8 @@ class NowBarCubit extends Cubit<NowBarState> {
 
   Future<void> requestAccess(Access access) =>
       _run(() => _requestAccess(access));
+
+  Future<void> tryAdhan(Prayer prayer) => _run(() => _tryAdhan(prayer));
 
   /// Asks for whatever blocks the location first. The native side then looks for the place by
   /// itself when the app resumes.

@@ -2,8 +2,15 @@ package com.youssef.qurb.schedule
 
 import android.app.AlarmManager
 import android.content.Context
+import android.util.Log
+import com.youssef.qurb.adhan.AdhanNotifier
+import com.youssef.qurb.adhan.ExtraNotifier
+import com.youssef.qurb.adhan.adhanToAnnounce
+import com.youssef.qurb.adhan.extraToAnnounce
+import com.youssef.qurb.adhan.nextExtraNotice
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.nowbar.NowBarNotifier
+import com.youssef.qurb.prayer.ExtraTimeAt
 import com.youssef.qurb.prayer.PrayerState
 import com.youssef.qurb.prayer.PrayerTime
 import com.youssef.qurb.prayer.StripItem
@@ -32,11 +39,19 @@ object PrayerRefresher {
         timesAround(context, now)
             ?.let { PrayerViews(context, stateAt(now, it), stripAt(now, it), now) }
 
+    /** Sunrise and Duha of the day in [strip]. Empty while the place is unknown. */
+    private fun extraTimes(context: Context, strip: List<StripItem>): List<ExtraTimeAt> =
+        if (strip.isEmpty()) {
+            emptyList()
+        } else {
+            QurbStore(context).calculator()?.extraTimesOf(strip, ZoneId.systemDefault()).orEmpty()
+        }
+
     private fun timesAround(context: Context, now: Instant): List<PrayerTime>? =
         QurbStore(context).calculator()?.timesAround(now, ZoneId.systemDefault())
 
     @Synchronized
-    fun refresh(context: Context) {
+    fun refresh(context: Context, withAdhanSound: Boolean = true) {
         val now = Instant.now()
         val notifier = NowBarNotifier(context)
         val times = timesAround(context, now)
@@ -50,19 +65,53 @@ object PrayerRefresher {
             PrayerWidgets.show(context, null, now)
             return
         }
+        val store = QurbStore(context)
         val state = stateAt(now, times)
+        val strip = stripAt(now, times)
+        val extras = extraTimes(context, strip)
+        val nextNotice = nextExtraNotice(now, extras, store.extraNoticeOff) ?: state.changesAt
         // The alarm comes first: a failed notification must not break the chain.
         val alarms = context.getSystemService(AlarmManager::class.java)
         alarms.setExactAndAllowWhileIdle(
             AlarmManager.RTC_WAKEUP,
-            state.changesAt.toEpochMilli(),
+            minOf(state.changesAt, nextNotice).toEpochMilli(),
             RefreshReceiver.alarmIntent(context),
         )
         setProgressAlarm(context, now)
-        val strip = stripAt(now, times)
         val views = PrayerViews(context, state, strip, now)
-        if (now >= QurbStore(context).hiddenUntil) notifier.post(state, strip, views)
+        if (now >= store.hiddenUntil) notifier.post(state, strip, views)
         PrayerWidgets.show(context, views, now)
+        announceAdhan(context, now, times, withAdhanSound)
+        announceExtra(context, now, extras)
+    }
+
+    /** Last in the refresh, so the Now Bar and the widgets never wait for it or fail with it. */
+    private fun announceAdhan(
+        context: Context,
+        now: Instant,
+        times: List<PrayerTime>,
+        withSound: Boolean,
+    ) {
+        val store = QurbStore(context)
+        val adhan = adhanToAnnounce(now, times, store.lastAnnouncedAdhan, store.adhanOff) ?: return
+        // Saved first: a notification that fails is not tried again and again.
+        store.lastAnnouncedAdhan = adhan.at
+        try {
+            AdhanNotifier(context).announce(adhan, withSound)
+        } catch (error: RuntimeException) {
+            Log.w("Qurb", "The adhan notification failed: ${error.javaClass.simpleName}")
+        }
+    }
+
+    private fun announceExtra(context: Context, now: Instant, extras: List<ExtraTimeAt>) {
+        val store = QurbStore(context)
+        val time = extraToAnnounce(now, extras, store::lastExtraNotice, store.extraNoticeOff) ?: return
+        store.saveLastExtraNotice(time)
+        try {
+            ExtraNotifier(context).announce(time)
+        } catch (error: RuntimeException) {
+            Log.w("Qurb", "The sunrise or Duha notification failed: ${error.javaClass.simpleName}")
+        }
     }
 
     /**
@@ -76,9 +125,9 @@ object PrayerRefresher {
             RefreshReceiver.progressIntent(context),
         )
 
-    fun showAgain(context: Context) {
+    fun showAgain(context: Context, withAdhanSound: Boolean = true) {
         QurbStore(context).hiddenUntil = Instant.EPOCH
-        refresh(context)
+        refresh(context, withAdhanSound)
     }
 
     /** Called when the user swipes the notification away. */

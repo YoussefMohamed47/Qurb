@@ -167,3 +167,45 @@ look. Not tested there: a reboot, the phone's widget list.
 | The text, the ayat and the footnotes look right | | |
 | The dhikr list, the five cards and the bottom bar look like the design | | |
 | The message under the title is easy to read and does not get in the way | | |
+
+## Adhan notification, step 1
+
+Use the two test buttons at the end of the "حالة الـNow Bar" page (debug build), then lock the phone.
+
+The first build used the channel's sound. The rows without a result are for the second one, with our own player.
+
+| Check | Result | Notes |
+|---|---|---|
+| The adhan plays to its end with the screen locked (4:05, Fajr 4:53) | | |
+| It keeps playing when the shade is opened, and when the volume is turned down | No | 2026-12-31, Youssef: pulling the shade or lowering the volume stops it. The log shows that the system's own player (`RingtonePlayer`) plays it, so the system also ends it |
+| Second build: it keeps playing when the shade is opened | | |
+| Second build: the volume keys lower it and it keeps playing | Yes | 2026-12-31, Youssef |
+| A phone call stops it | | |
+| "إيقاف الصوت" stops the sound and removes the notification | Yes | 2026-12-31, Youssef, third build. In the second one the notification stayed with its button |
+| After the adhan ends by itself, the notification stays without the button | | |
+| Swiping the notification away stops the sound | | |
+| On silent, on vibrate and with Do Not Disturb there is no sound, and the notification comes | | |
+| The Now Bar stays as it is | | |
+| At a real adhan it comes once, on time, with the app closed | | |
+| At Fajr the Fajr recording plays | | |
+
+## Adhan settings, step 2
+
+| Check | Result | Notes |
+|---|---|---|
+| Each voice plays from the "الأذان" page and stops with a second tap | | |
+| Leaving the page or the app stops the voice | | |
+| The chosen voice sounds with the test button, and its name is in the notification | | |
+| Random changes the voice, and Fajr only gets a Fajr recording | | |
+| A prayer that is switched off has no notification at its time | | |
+| The choices are kept after the app is closed | | |
+
+## Sunrise and Duha notification
+
+| Check | Result | Notes |
+|---|---|---|
+| A notification comes at sunrise with the app closed, and names only the time | | |
+| A notification comes at Duha, 25 minutes later | | |
+| Opened, the Duha one shows the whole hadith, its grading and its source | | |
+| Neither has an adhan, and both follow the phone's silent mode | | |
+| One that is switched off does not come | | |

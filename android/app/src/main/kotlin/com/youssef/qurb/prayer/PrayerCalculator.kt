@@ -28,11 +28,7 @@ class PrayerCalculator(
     )
 
     fun timesFor(date: LocalDate): List<PrayerTime> {
-        val times = PrayerTimes(
-            coordinates,
-            DateComponents(date.year, date.monthValue, date.dayOfMonth),
-            parameters,
-        )
+        val times = calculate(date)
         return listOf(
             Prayer.FAJR to times.fajr,
             Prayer.DHUHR to times.dhuhr,
@@ -41,6 +37,29 @@ class PrayerCalculator(
             Prayer.ISHA to times.isha,
         ).map { (prayer, at) -> PrayerTime(prayer, Instant.ofEpochMilli(at.toEpochMilliseconds())) }
     }
+
+    /** Sunrise and Duha of the day in [strip], which starts with Fajr and Dhuhr. */
+    fun extraTimesOf(strip: List<StripItem>, zone: ZoneId): List<ExtraTimeAt> {
+        val (fajr, dhuhr) = strip
+        val day = dhuhr.at.atZone(zone).toLocalDate()
+        // The days around it, for a phone whose time zone does not match its location.
+        return (-1L..1L).flatMap { extraTimesFor(day.plusDays(it)) }
+            .filter { it.at > fajr.at && it.at < dhuhr.at }
+    }
+
+    private fun extraTimesFor(date: LocalDate): List<ExtraTimeAt> {
+        val sunrise = Instant.ofEpochMilli(calculate(date).sunrise.toEpochMilliseconds())
+        return listOf(
+            ExtraTimeAt(ExtraTime.SUNRISE, sunrise),
+            ExtraTimeAt(ExtraTime.DUHA, sunrise + DUHA_AFTER_SUNRISE),
+        )
+    }
+
+    private fun calculate(date: LocalDate) = PrayerTimes(
+        coordinates,
+        DateComponents(date.year, date.monthValue, date.dayOfMonth),
+        parameters,
+    )
 
     /**
      * Times from yesterday to two days ahead. This covers the rollover after Isha, and a phone whose

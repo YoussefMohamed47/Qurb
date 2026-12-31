@@ -5,6 +5,14 @@
     <string name="now_bar_channel">الصلاة التالية</string>
     <string name="adhan_at">الأذان %1$s</string>
     <string name="adhan_now">حان الآن وقت %1$s</string>
+    <string name="adhan_voice">بصوت %1$s</string>
+    <string name="adhan_silence">إيقاف الصوت</string>
+    <string name="adhan_channel">الأذان</string>
+    <string name="extra_channel">الشروق والضحى</string>
+    <string name="sunrise_now">أشرقت الشمس</string>
+    <string name="duha_now">دخل وقت الضحى</string>
+    <string name="duha_virtue">حديث عن صلاة الضحى</string>
+    <string name="hadith_source">%1$s، %2$s\nالمصدر: موسوعة الأحاديث النبوية</string>
     <string name="next_prayer_at">التالية %1$s، %2$s</string>
     <string name="adhan_now_short">حان الآن</string>
     <string name="widget_prayer">مواقيت الصلاة</string>

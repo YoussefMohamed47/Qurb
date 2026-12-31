@@ -17,8 +17,9 @@ class RefreshReceiver : BroadcastReceiver() {
                 PrayerRefresher.refresh(context)
             }
             ACTION_DISMISSED -> PrayerRefresher.hideUntilNextAdhan(context)
+            // Android does not let the adhan play from the boot message.
+            Intent.ACTION_BOOT_COMPLETED -> PrayerRefresher.showAgain(context, withAdhanSound = false)
             // A saved "hidden until" time means nothing after the clock itself changes.
-            Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED,
             -> PrayerRefresher.showAgain(context)

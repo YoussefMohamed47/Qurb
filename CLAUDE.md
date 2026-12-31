@@ -143,6 +143,8 @@ If not, cut it. Don't restate defaults Claude already knows.
   Phase 1 included, are left to the end at Youssef's request. See `docs/PHASE_2_PLAN.md` and `docs/PHASE_1_PLAN.md`
   Phase 3 (adhkar): the text and the screens (steps 1 and 2) are written. A chapter opens only when it matches the
   approved Word file or Youssef has compared it: `tool/check_hisn.py` writes `assets/adhkar/reviewed.json` (130 of 132 are open). See `docs/PHASE_3_PLAN.md`
+  Next: the adhan notification, before the rest of Phase 3. Steps 1 and 2 of `docs/ADHAN_PLAN.md` are written. Its recordings are
+  for personal use and never go into git. Read "Before Google Play" there before any publishing
 - **Terms:** `GLOSSARY.md`. **Find code:** `docs/FEATURE_MAP.md`. **Commands:** `docs/BUILD.md`
 - **Why decisions:** `docs/adr/`. Never invent a rationale that was not given
 - **App name:** قُرب may change. It lives in one place, `android/app/src/main/res/values/strings.xml`

@@ -64,6 +64,13 @@ extension PrayerLook on Prayer {
   };
 }
 
+extension ExtraTimeLook on ExtraTime {
+  String get title => switch (this) {
+    ExtraTime.sunrise => 'الشروق',
+    ExtraTime.duha => 'الضحى',
+  };
+}
+
 extension DatePartLook on DatePart {
   String get title => switch (this) {
     DatePart.day => 'اليوم',

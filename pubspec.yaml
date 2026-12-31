@@ -65,6 +65,8 @@ flutter:
     # Read by Kotlin for the ayah widget, and by Flutter for the ayat inside the adhkar.
     - assets/quran/
     - assets/adhkar/
+    # Read by Kotlin for the Duha notification.
+    - assets/hadith/
   fonts:
     # Prayer names and large titles.
     - family: Amiri

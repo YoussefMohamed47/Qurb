@@ -23,11 +23,23 @@ android {
         versionName = flutter.versionName
     }
 
+    // Recordings that may not be published. Git ignores the folder, and the app works without it.
+    sourceSets.getByName("main").res.srcDir("src/personal/res")
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+}
+
+// Google Play takes a bundle. One with the personal recordings must never be built.
+gradle.taskGraph.whenReady {
+    if (hasTask(":app:bundleRelease")) {
+        check(fileTree("src/personal").isEmpty) {
+            "src/personal holds recordings that may not be published. See docs/ADHAN_PLAN.md"
         }
     }
 }

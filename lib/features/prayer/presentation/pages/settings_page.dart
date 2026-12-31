@@ -71,6 +71,15 @@ class SettingsPage extends StatelessWidget {
             const SizedBox(height: 16),
             Card(
               child: ListTile(
+                title: const Text('الأذان'),
+                subtitle: const Text('المؤذن، وتشغيل أو قفل كل صلاة'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => Navigator.pushNamed(context, Routes.adhan),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Card(
+              child: ListTile(
                 title: const Text('الويدجتس'),
                 subtitle: const Text('الستايل والخط والألوان والعناصر'),
                 trailing: const Icon(Icons.chevron_right),

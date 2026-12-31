@@ -17,6 +17,9 @@ abstract class NowBarRepository {
   Future<Either<Failure, Unit>> setHiddenDateParts(Set<DatePart> parts);
   Future<Either<Failure, Unit>> requestAccess(Access access);
 
+  /// Posts the adhan notification of [prayer] now, to test it.
+  Future<Either<Failure, Unit>> tryAdhan(Prayer prayer);
+
   /// False when the phone could not find a place.
   Future<Either<Failure, bool>> checkLocation();
 
