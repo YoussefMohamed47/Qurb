@@ -25,4 +25,6 @@ Only the Phase 1 screens, the widgets and the adhkar screens are built. The othe
 - The closed Now Bar is Samsung's own card without an icon. A light fills it from the right, behind our lettering and the countdown.
 - The app icon is our own drawing: arches inside each other lead to the light, for the meaning of the name, nearness. Its colours are
   those of the Fajr sky. `res/drawable/ic_launcher_foreground.xml`, and `ic_launcher_monochrome.xml` for the themed icons.
-- The ayah widget uses Amiri Bold, always. Quran text gets its own Mushaf font in Phase 4.
+- The ayah widget uses Amiri Bold, always. The Mushaf page has its own fonts (ADR-0006).
+- **The Mushaf page** fills the screen and is not as drawn on the canvas: no frame and no title bar. Dark at first, or light, with the colours of
+  `MushafColors`. It does not take the colour of the prayer. The ornament of the page number is our own.

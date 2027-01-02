@@ -32,6 +32,10 @@ Use these names in code and docs.
 | Listed | A dhikr whose footnote only points to a book of sound hadiths, without a grading in words | `listed` |
 | Wird | A fixed daily portion of Quran | `wird` |
 | Khatmah | One full reading of the Quran | `khatmah` |
+| Mushaf page | One of the 604 pages of the Madinah Mushaf (1421H print), with its 15 lines | `MushafPage` |
+| Tafsir entry | One text of a tafsir, for one ayah or for several. In a downloaded book it is one printed page | `TafsirText` |
+| Bookmark | An ayah that the user marked with one of four colours. Not the reading place, which moves by itself | `Bookmark` |
+| Reading place | The ayah where the user stopped reading, with its riwayah | `ReadingPlace` |
 | Prayer record | What the user marked for one prayer: prayed, missed, or not recorded. Not recorded is never counted as missed | `prayerRecord` |
 | Qada | Missed prayers that are still to be made up, kept as a counter | `qada` |
 | Qibla | The direction of the Kaaba from the user's place | `qibla` |

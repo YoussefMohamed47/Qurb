@@ -240,6 +240,7 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
 ## Phase 4: Quran and wird
 
 - Madinah Mushaf style reading, search, resume where he stopped, khatmah tracking, colored bookmarks.
+  Opening an ayah from the search or from a bookmark does not move the place where he stopped. Turning the page from there does.
 - Riwayah is selectable. Choosing one filters the reciters **and** changes the text. Start with Hafs, then Warsh. Ayah numbering differs between them.
 - Wird tied to prayers: 4 pages after each prayer is a khatmah in about 30 days. The Now Bar reminds him.
 - Tafsir, selectable: الميسر، السعدي، الطبري، ابن كثير، البغوي، القرطبي (the last two confirmed by Youssef on 2027-01-02). Download large ones only when chosen. A tafsir entry can cover several ayat.
@@ -251,7 +252,10 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
     صفحة رقم (الصفحة) من سورة (السورة)
     ```
 
-    On Friday morning, before the prayer, one more line is added: `وسورة الكهف`.
+    One more last line, `وسورة الكهف`, is added on Friday only, from that day's Fajr until that day's Dhuhr (Youssef, 2027-01-02). It is not there
+    before Fajr, nor from Dhuhr on. The times are the ones that the app calculates. When the page itself is from Al-Kahf, the line is left out,
+    so its name is not there twice.
+  - The share button on the page offers two choices (Youssef, 2027-01-02): "الصورة بس" and "الصورة مع نص الورد".
   - **The text sent with the tafsir.** The heading comes first, then the tafsir as it is in its source:
 
     ```
@@ -273,7 +277,7 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
 الحصري، محمد رفعت، عبد الباسط، محمود علي البنا، المنشاوي، بدر التركي، السديس، ماهر المعيقلي، ياسر الدوسري. The list must be easy to extend.
 
 - محمد رفعت: probably not a complete mushaf. Show only the surahs that exist.
-- بدر التركي: no source confirmed yet.
+- بدر التركي: a complete recitation was found on MP3Quran on 2027-01-02. See [PHASE_4_PLAN.md](PHASE_4_PLAN.md).
 - Confirm the source, riwayah and terms of use for each reciter.
 
 ## Phase 5: Hadith and fasting
@@ -281,20 +285,6 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
 - **Hadith of the day:** from HadeethEnc, stored offline.
 - **Check a hadith:** share text from WhatsApp to the app, or type it. The app searches Dorar and shows the text, grading, scholar and source.
 - **Fasting:** Monday, Thursday and the white days, with a countdown to Maghrib in the Now Bar.
-
-## Prayer tracking and qada
-
-Confirmed by Youssef on 2027-01-02. A feature of its own, which does not depend on Phase 4. Proposed: after the phone tests.
-
-- After each adhan the user marks the prayer as prayed, in the app or with a button on the notification.
-- A view of the week and of the month: what was prayed and what was missed.
-- A prayer that was not marked stays **"مش متسجلة"**. It never counts as missed by itself, so forgetting to mark it adds no qada.
-- A prayer marked as missed is added to the qada counter. The counter goes down with each qada prayer, and an older number
-  can be typed in.
-- Native storage, so that the button works without Flutter.
-
-To decide in its plan: which notification has the button, beside the buttons that are there already, and whether the qada
-counter is one number or one for each prayer. A button must not make the Now Bar less stable.
 
 ## Ramadan mode
 
@@ -330,7 +320,21 @@ To decide in its plan: the time of the reminder.
 
 ## Ideas not confirmed yet
 
-None now. A new idea goes here until Youssef confirms it. Do not build one without asking.
+A new or postponed idea stays here until Youssef confirms it. Do not build one without asking.
+
+### Prayer tracking and qada
+
+**Postponed by Youssef (asked on 2027-01-02, after confirming it the same day).** It has no date, and is not built until he asks for it again.
+
+- After each adhan the user marks the prayer as prayed, in the app or with a button on the notification.
+- A view of the week and of the month: what was prayed and what was missed.
+- A prayer that was not marked stays **"مش متسجلة"**. It never counts as missed by itself, so forgetting to mark it adds no qada.
+- A prayer marked as missed is added to the qada counter. The counter goes down with each qada prayer, and an older number
+  can be typed in.
+- Native storage, so that the button works without Flutter.
+
+To decide in its plan: which notification has the button, beside the buttons that are there already, and whether the qada
+counter is one number or one for each prayer. A button must not make the Now Bar less stable.
 
 ---
 

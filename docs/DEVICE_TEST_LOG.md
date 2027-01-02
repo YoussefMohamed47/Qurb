@@ -93,7 +93,7 @@ Not seen: the change to the next prayer after 10 minutes.
 | Check | Result | Date and notes |
 |---|---|---|
 | Next prayer shows in Now Bar, lock screen and shade | | |
-| Full day, switched through all five prayers | | |
+| Full day, switched through all five prayers | Almost | 2027-01-02. Youssef said "almost yes". What was missing is not known yet |
 | Came back after a reboot | | |
 | Came back after an app update | | |
 | Correct after a time or time zone change | | |
@@ -276,3 +276,35 @@ area name was wrong. "تحديث" said the place was updated, and nothing had ch
 | The app asks for the precise location, and the area name becomes right | Yes | S25 FE, 2026-12-31. Confirmed by Youssef |
 | "تحديث" says "مكانك زي ما هو" when nothing changed | | |
 | Without internet "تحديث" says that the name was not found, and the old name stays | | |
+
+## Phase 4, step 1: the Mushaf
+
+| Check | Result | Notes |
+|---|---|---|
+| The pages look like a printed Madinah Mushaf: a sample, with 1, 2, 50, 262, 451 and 604 | | |
+| Every sign is clear and none is cut, and the text is large enough to read | | |
+| The status bar hides while reading. A tap shows it with the buttons, another hides them, and the page does not move | | |
+| The camera covers no word | | |
+| The dark and the light page are comfortable, and the choice stays after the app is closed | | |
+| The share button opens the phone's list with the picture of the page, and it arrives clear in WhatsApp | | |
+| A long press on any word opens the tafsir of its ayah, and the ayah has another colour until it closes | Yes | S25 FE, 2027-01-02. Youssef tried the tafsir and sharing, and said that both work |
+| The button opens the tafsir of the whole page, and it is easy to read | | |
+| Each of the five other tafsirs downloads with its progress, and then opens without the internet | | His screenshot of 2027-01-02 shows that none of the five was downloaded yet |
+| Without the internet a download says so, and the tafsir that was open stays | | |
+| The chosen tafsir is still chosen after the app is closed | | |
+| A large tafsir opens quickly and scrolls smoothly: الطبري, a page of Al-Baqarah | | His screenshot of 2027-01-02 shows that none of the five was downloaded yet |
+| Copying and sharing a tafsir give the whole text with its title and source in WhatsApp | Yes | S25 FE, 2027-01-02. Youssef tried the tafsir and sharing, and said that both work |
+| "الصورة بس" shares only the picture, and "الصورة مع نص الورد" shows the text under it in WhatsApp, as its caption | Yes | S25 FE, 2027-01-02. Youssef tried the tafsir and sharing, and said that both work |
+| On Friday between Fajr and Dhuhr the text ends with the line about Al-Kahf, and at no other time | | |
+| Search finds a word typed in today's spelling, and quickly while typing | Yes | S25 FE, 2027-01-02. Youssef said that search and bookmarks work well |
+| A tap on a result opens its page with the ayah in another colour, and it goes when the page is turned | | |
+| A bookmark's colour is clear behind the number of the ayah, on the dark and on the light page | Yes | S25 FE, 2027-01-02. Youssef said that search and bookmarks work well |
+| The bookmarks are still there after the app is closed, and one can be removed from the list and from the ayah | Yes | S25 FE, 2027-01-02. Youssef said that search and bookmarks work well |
+| A shared picture shows no bookmark | | |
+| After a search or a bookmark, "أكمل من حيث وقفت" still opens the page where he was reading | | |
+| Leaving the page brings the status bar back, with the Now Bar chip | | |
+| Turning pages is smooth, and the next page shows at once | | |
+| A surah, a juz and a page number open the right page | | |
+| After the app is closed, "أكمل من حيث وقفت" opens the same page | | |
+| Back goes from the page to the list, and then to the prayer page | | |
+| The Now Bar stays as it is | | |

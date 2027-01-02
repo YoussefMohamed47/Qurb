@@ -146,6 +146,11 @@ If not, cut it. Don't restate defaults Claude already knows.
   Steps 3 to 5 (hourly dhikr, adhkar widget, Now Bar button) are written too, not tested on the phone.
   The adhan notification: steps 1 and 2 of `docs/ADHAN_PLAN.md` and the virtue of the prayer are written. Its recordings are
   for personal use and never go into git. Read "Before Google Play" there before any publishing
+  Phase 4 (Quran and wird): `docs/PHASE_4_PLAN.md` step 1 (the Mushaf page) is written, not tested on the phone.
+  Its files are in `assets/mushaf/`, outside git: `tool/build_mushaf.py` (ADR-0006)
+  The tafsir came before step 2: al-Muyassar (`tool/build_tafsir.py`, `assets/tafsir/`, outside git) and five that are downloaded on request.
+  Sharing a page with the text of the wird is written too. Youssef confirmed both on the phone (2027-01-02), but not the downloads.
+  Step 2 (search and coloured bookmarks) is written and confirmed on the phone
 - **Terms:** `GLOSSARY.md`. **Find code:** `docs/FEATURE_MAP.md`. **Commands:** `docs/BUILD.md`
 - **Why decisions:** `docs/adr/`. Never invent a rationale that was not given
 - **App name:** قُرب may change. It lives in one place, `android/app/src/main/res/values/strings.xml`
