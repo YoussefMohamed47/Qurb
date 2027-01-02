@@ -18,6 +18,12 @@ import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
 import 'package:qurb/features/prayer/presentation/pages/now_bar_status_page.dart';
 import 'package:qurb/features/prayer/presentation/pages/settings_page.dart';
 import 'package:qurb/features/prayer/presentation/prayer_look.dart';
+import 'package:qurb/features/quran/presentation/cubit/bookmarks_cubit.dart';
+import 'package:qurb/features/quran/presentation/cubit/mushaf_cubit.dart';
+import 'package:qurb/features/quran/presentation/cubit/search_cubit.dart';
+import 'package:qurb/features/quran/presentation/cubit/tafsir_cubit.dart';
+import 'package:qurb/features/quran/presentation/pages/mushaf_page.dart';
+import 'package:qurb/features/quran/presentation/pages/quran_search_page.dart';
 import 'package:qurb/features/widgets/presentation/cubit/widget_edit_cubit.dart';
 import 'package:qurb/features/widgets/presentation/pages/widget_edit_page.dart';
 import 'package:qurb/home_shell.dart';
@@ -104,6 +110,28 @@ class _QurbAppState extends State<QurbApp> {
           ),
           Routes.hadith: (context) => HadithPage(
             ModalRoute.of(context)!.settings.arguments! as HadithArguments,
+          ),
+          // The list of the surahs under it shows the same place.
+          Routes.mushaf: (context) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(
+                value:
+                    ModalRoute.of(context)!.settings.arguments! as MushafCubit,
+              ),
+              BlocProvider.value(value: getIt<TafsirCubit>()),
+              BlocProvider.value(value: getIt<BookmarksCubit>()),
+            ],
+            child: const MushafReadingPage(),
+          ),
+          Routes.quranSearch: (context) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(
+                value:
+                    ModalRoute.of(context)!.settings.arguments! as MushafCubit,
+              ),
+              BlocProvider(create: (_) => getIt<SearchCubit>()),
+            ],
+            child: const QuranSearchPage(),
           ),
           Routes.reading: (context) {
             final arguments =

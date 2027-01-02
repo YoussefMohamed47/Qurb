@@ -5,4 +5,6 @@ abstract final class Routes {
   static const widgets = '/widgets';
   static const reading = '/adhkar/reading';
   static const hadith = '/hadith';
+  static const mushaf = '/mushaf';
+  static const quranSearch = '/quran/search';
 }
