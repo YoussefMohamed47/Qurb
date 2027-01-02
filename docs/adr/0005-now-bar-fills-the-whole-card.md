@@ -23,6 +23,7 @@
 - After the screen goes on, the plain card shows for a moment. If the screen was off for only about a second, the dark circle can show
   for a moment too, because Android reports the screen about a second late.
 - Samsung cuts our view 13dp to 15dp before the ends of the card. The light fades out on the right, so the cut does not show there. On
-  the left it can show just before the adhan.
+  the left the cut showed at the adhan (seen on the S25 FE, 2027-01-01). Since 2027-01-02 the light also fades out over the left fifth
+  of the view (`widget/FillFade.kt`). Not verified on the phone.
 - If Android refuses to start the service, the plain card stays. It has no progress on the lock screen.
 - The undocumented keys are still all in `SamsungExtras.kt`. Without them, the standard Live Update stays.

@@ -63,6 +63,11 @@ service it did, and the circle came back. The shade showed the name, the countdo
 trial build, the circle showed for a moment after the screen was off for 1 s. Not checked: the adhan moment, light mode, the Always On
 Display, the status bar chip with this card, a swipe on the notification, a reboot, a whole day, and the battery.
 
+Same phone, 2027-01-01 at 17:09, the full card on the lock screen at the Maghrib adhan: it showed "حان الآن", and the fill ended in a
+straight vertical edge before the rounded left end of the card. A fade on the left was then added. Not seen yet: the card with it, at
+the adhan and in the last minutes before it. Youssef also reported the small dark circle on the card while the screen is dim (Always On
+Display, or lit by a notification). Its cause is not known, and a photo or a log is needed.
+
 Seen on another phone, Galaxy A27 (SM-A276B, One UI 9), 2026-12-31: variant B showed a card with the
 countdown, "الظُّهْر" and the adhan time, but under the name "Gemini Intelligence". The system reported it as
 promoted. Which surface the screenshot shows was not confirmed.

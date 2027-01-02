@@ -3,6 +3,7 @@ package com.youssef.qurb.widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -20,6 +21,7 @@ import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.quran.linesOf
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /** The pictures of the widgets. A widget cannot load our fonts, so the lettering is a picture too. */
 class PrayerArt(private val context: Context) {
@@ -126,12 +128,15 @@ class PrayerArt(private val context: Context) {
         drawRect(size.width * (100 - progress) / 100, 0f, size.width, size.height, paint)
     }
 
-    /** Like [fill], but it fades out to the right, where Samsung cuts the closed Now Bar. */
+    /** Like [fill], but it fades out where Samsung cuts the closed Now Bar. See [fillFade]. */
     fun fadingFill(color: Int, progress: Int, size: SizeF): Bitmap = draw(size) { paint ->
-        val edge = size.width * (100 - progress) / 100
-        val clear = ColorUtils.setAlphaComponent(color, 0)
-        paint.shader = LinearGradient(edge, 0f, size.width, 0f, color, clear, Shader.TileMode.CLAMP)
-        drawRect(edge, 0f, size.width, size.height, paint)
+        val stops = fillFade(progress)
+        val colors = stops.map { ColorUtils.setAlphaComponent(color, (it.alpha * Color.alpha(color)).roundToInt()) }
+        paint.shader = LinearGradient(
+            0f, 0f, size.width, 0f,
+            colors.toIntArray(), stops.map { it.at }.toFloatArray(), Shader.TileMode.CLAMP,
+        )
+        drawRect(size.width * stops.first().at, 0f, size.width, size.height, paint)
     }
 
     /** The [name] of a prayer or an extra time. The prayers get the same height, so they share one baseline. */
