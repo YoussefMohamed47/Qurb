@@ -21,13 +21,19 @@ import kotlin.random.Random
 /** The notification itself never has a sound: [AdhanService] plays the adhan. */
 class AdhanNotifier(private val context: Context) {
     private val manager = context.getSystemService(NotificationManager::class.java)
+    private val store = QurbStore(context)
 
     /** With [withSound] false the notification comes alone. */
     fun announce(adhan: PrayerTime, withSound: Boolean = true) {
         if (!manager.areNotificationsEnabled()) return
+        if (adhan.prayer in store.adhanOff) {
+            // Only the hadith is wanted, so without one nothing comes.
+            virtue(adhan)?.let { manager.notify(NOTIFICATION_ID, builder(adhan, null).build()) }
+            return
+        }
         val voice = voiceFor(
             adhan.prayer,
-            QurbStore(context).adhanVoice(isFajr = adhan.prayer == Prayer.FAJR),
+            store.adhanVoice(isFajr = adhan.prayer == Prayer.FAJR),
             AdhanPlayer.availableVoices(context),
             Random.Default,
         )
@@ -59,16 +65,23 @@ class AdhanNotifier(private val context: Context) {
         context.getSystemService(AudioManager::class.java).ringerMode == AudioManager.RINGER_MODE_NORMAL &&
             manager.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
 
+    /** Null without a text, or when the user switched it off for this prayer. */
+    private fun virtue(adhan: PrayerTime): Hadith? =
+        if (adhan.prayer in store.virtueOff) {
+            null
+        } else {
+            virtueOf(adhan, ZoneId.systemDefault(), HadithStore.virtue(context))
+        }
+
     private fun builder(
         adhan: PrayerTime,
         voice: Voice?,
         stop: PendingIntent? = null,
     ): NotificationCompat.Builder {
         createChannel()
-        val zone = ZoneId.systemDefault()
-        val name = prayerName(adhan.prayer, adhan.at, zone)
+        val name = prayerName(adhan.prayer, adhan.at, ZoneId.systemDefault())
         val voiceLine = voice?.let { context.getString(R.string.adhan_voice, it.arabicName) }
-        val virtue = virtueOf(adhan, zone, HadithStore.virtue(context))
+        val virtue = virtue(adhan)
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_now_bar)
             .setContentTitle(context.getString(R.string.adhan_now, name))

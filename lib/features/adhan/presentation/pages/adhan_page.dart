@@ -82,7 +82,18 @@ class _Settings extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: pagePadding(context),
     children: [
-      _PrayersCard(off: settings.off),
+      _PrayersCard(
+        title: 'إشعار الأذان',
+        off: settings.off,
+        onToggle: context.read<AdhanCubit>().toggle,
+      ),
+      const SizedBox(height: 16),
+      _PrayersCard(
+        title: 'حديث عن فضل الصلاة',
+        note: 'مع إشعار الأذان. ولو أذان الصلاة مقفول، بييجي لوحده من غير صوت.',
+        off: settings.virtueOff,
+        onToggle: context.read<AdhanCubit>().toggleVirtue,
+      ),
       const SizedBox(height: 16),
       _ExtrasCard(off: settings.extraOff),
       const SizedBox(height: 16),
@@ -116,16 +127,32 @@ class _CardTitle extends StatelessWidget {
 }
 
 class _PrayersCard extends StatelessWidget {
-  const _PrayersCard({required this.off});
+  const _PrayersCard({
+    required this.title,
+    required this.off,
+    required this.onToggle,
+    this.note,
+  });
 
+  final String title;
+  final String? note;
   final Set<Prayer> off;
+  final ValueChanged<Prayer> onToggle;
 
   @override
   Widget build(BuildContext context) => Card(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _CardTitle('إشعار الأذان'),
+        _CardTitle(title),
+        if (note case final note?)
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(horizontal: 16),
+            child: Text(
+              note,
+              style: const TextStyle(color: AppColors.muted, fontSize: 15),
+            ),
+          ),
         for (final prayer in Prayer.values)
           SwitchListTile(
             secondary: CircleAvatar(radius: 6, backgroundColor: prayer.color),
@@ -139,7 +166,7 @@ class _PrayersCard extends StatelessWidget {
               ),
             ),
             value: !off.contains(prayer),
-            onChanged: (_) => context.read<AdhanCubit>().toggle(prayer),
+            onChanged: (_) => onToggle(prayer),
           ),
       ],
     ),

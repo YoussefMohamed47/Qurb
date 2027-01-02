@@ -67,6 +67,20 @@ class VirtueTest {
         assertNull(virtueOf(PrayerTime(Prayer.ISHA, thursday), cairo, some))
 
     @Test
+    fun `a prayer with its adhan off still gets its hadith`() =
+        assertEquals(emptySet<Prayer>(), silencedPrayers(setOf(Prayer.ASR), emptySet()))
+
+    @Test
+    fun `a prayer with its hadith off still gets its adhan`() =
+        assertEquals(emptySet<Prayer>(), silencedPrayers(emptySet(), setOf(Prayer.ASR)))
+
+    @Test
+    fun `a prayer with both off gets nothing`() = assertEquals(
+        setOf(Prayer.ASR),
+        silencedPrayers(setOf(Prayer.ASR, Prayer.ISHA), setOf(Prayer.ASR, Prayer.FAJR)),
+    )
+
+    @Test
     fun `the closed notification shows the hadith itself`() =
         assertEquals("text", closedText("voice", Hadith("text", "source", "grade")))
 

@@ -21,6 +21,9 @@ abstract class AdhanSettings with _$AdhanSettings {
     /// The prayers whose adhan is switched off.
     required Set<Prayer> off,
 
+    /// The prayers whose hadith is switched off. It does not depend on [off].
+    required Set<Prayer> virtueOff,
+
     /// Which of sunrise and Duha has its notification switched off.
     required Set<ExtraTime> extraOff,
     required String? voice,

@@ -84,6 +84,7 @@ void setUpDependencies() {
     ..registerLazySingleton<AdhanRepository>(() => AdhanRepositoryImpl(getIt()))
     ..registerFactory(() => GetAdhanSettingsUseCase(getIt()))
     ..registerFactory(() => SetAdhanOffUseCase(getIt()))
+    ..registerFactory(() => SetVirtueOffUseCase(getIt()))
     ..registerFactory(() => SetExtraNoticeOffUseCase(getIt()))
     ..registerFactory(() => SetVoiceUseCase(getIt()))
     ..registerFactory(() => PreviewVoiceUseCase(getIt()))
@@ -93,6 +94,7 @@ void setUpDependencies() {
       () => AdhanCubit(
         getSettings: getIt(),
         setOff: getIt(),
+        setVirtueOff: getIt(),
         setExtraOff: getIt(),
         setVoice: getIt(),
         preview: getIt(),

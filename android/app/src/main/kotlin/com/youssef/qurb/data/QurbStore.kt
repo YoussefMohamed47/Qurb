@@ -108,9 +108,20 @@ class QurbStore(context: Context) {
 
     /** The prayers whose adhan the user switched off. */
     var adhanOff: Set<Prayer>
-        get() = preferences.getString(ADHAN_OFF, "")!!.split(",")
+        get() = prayers(ADHAN_OFF)
+        set(value) = savePrayers(ADHAN_OFF, value)
+
+    /** The prayers whose hadith about the virtue of the prayer the user switched off. */
+    var virtueOff: Set<Prayer>
+        get() = prayers(VIRTUE_OFF)
+        set(value) = savePrayers(VIRTUE_OFF, value)
+
+    private fun prayers(key: String): Set<Prayer> =
+        preferences.getString(key, "")!!.split(",")
             .mapNotNull { name -> Prayer.entries.find { it.name == name } }.toSet()
-        set(value) = preferences.edit { putString(ADHAN_OFF, value.joinToString(",") { it.name }) }
+
+    private fun savePrayers(key: String, prayers: Set<Prayer>) =
+        preferences.edit { putString(key, prayers.joinToString(",") { it.name }) }
 
     /** Which of sunrise and Duha the user switched the notification off for. */
     var extraNoticeOff: Set<ExtraTime>
@@ -203,6 +214,7 @@ class QurbStore(context: Context) {
         const val HIDDEN_UNTIL = "hidden_until"
         const val LAST_ANNOUNCED_ADHAN = "last_announced_adhan"
         const val ADHAN_OFF = "adhan_off"
+        const val VIRTUE_OFF = "virtue_off"
         const val EXTRA_NOTICE_OFF = "extra_notice_off"
         const val LAST_EXTRA_NOTICE = "last_extra_notice_"
         const val ADHAN_VOICE = "adhan_voice"

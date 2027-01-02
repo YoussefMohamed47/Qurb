@@ -19,6 +19,14 @@ class SetAdhanOffUseCase {
       _repository.setOff(prayers);
 }
 
+class SetVirtueOffUseCase {
+  const SetVirtueOffUseCase(this._repository);
+  final AdhanRepository _repository;
+
+  Future<Either<Failure, Unit>> call(Set<Prayer> prayers) =>
+      _repository.setVirtueOff(prayers);
+}
+
 class SetExtraNoticeOffUseCase {
   const SetExtraNoticeOffUseCase(this._repository);
   final AdhanRepository _repository;

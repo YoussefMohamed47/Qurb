@@ -234,14 +234,15 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
 - Youssef asked on 2026-12-31 to have the 13 hadiths checked against a trusted source instead of reading them himself. All 13 were found in Dorar
   with the same words, graded sahih: twelve in al-Bukhari or Muslim, and one (65412) graded by al-Albani. See [VIRTUE_REVIEW.md](VIRTUE_REVIEW.md).
 - Only hadiths for now. No dhikr of Hisn al-Muslim was picked for it.
-- Not decided: whether it still shows when the adhan of that prayer is switched off. For now nothing comes then.
+- It still shows when the adhan of that prayer is switched off, as a notification without a sound (Youssef, 2027-01-02). The "الأذان" page
+  has a switch for the hadith of each prayer, apart from the switches of the adhan. With both off nothing comes.
 
 ## Phase 4: Quran and wird
 
 - Madinah Mushaf style reading, search, resume where he stopped, khatmah tracking, colored bookmarks.
 - Riwayah is selectable. Choosing one filters the reciters **and** changes the text. Start with Hafs, then Warsh. Ayah numbering differs between them.
 - Wird tied to prayers: 4 pages after each prayer is a khatmah in about 30 days. The Now Bar reminds him.
-- Tafsir, selectable: الميسر، السعدي، الطبري، ابن كثير. Suggested additions: البغوي، القرطبي. Download large ones only when chosen. A tafsir entry can cover several ayat.
+- Tafsir, selectable: الميسر، السعدي، الطبري، ابن كثير، البغوي، القرطبي (the last two confirmed by Youssef on 2027-01-02). Download large ones only when chosen. A tafsir entry can cover several ayat.
 - **Group wird:** morning and night reminders. The app prepares an image of the page, optionally with the chosen tafsir, and opens the share sheet. Sending is manual.
   - **The text sent with the page** (asked by Youssef on 2026-12-31). The page and surah are the ones he is on:
 
@@ -257,7 +258,15 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
     التفسير (النوع المختار) من صفحة رقم (الصفحة) من المصحف الشريف :
     (التفسير)
     ```
-  - Not decided: which surah to name when the page has more than one.
+  - When the page has more than one surah, all are named (Youssef, 2027-01-02). Each one after the first is on a new line that starts with "و":
+
+    ```
+    صفحة رقم (الصفحة) من سورة (السورة الأولى)
+    وسورة (السورة الثانية)
+    ```
+  - The user decides, nothing is fixed (Youssef, 2027-01-02): he can write freely, with a hint text in the field, or tick checkboxes
+    while sharing. He said this when asked about the times of the morning and night reminders, so the plan of Phase 4 has to confirm how it
+    applies to the times and to the text.
 
 ### Reciters
 
@@ -304,8 +313,5 @@ Dorar also has a newer key-based API. Its terms forbid putting the key inside an
 
 ## Open decisions
 
-1. Add البغوي and القرطبي to the tafsir list?
-2. Times for the morning and night group wird reminders?
-3. Which "not confirmed" ideas are in?
-4. The open questions under "Adhan notification" and "Virtue of the prayer".
-5. Which surah does the group wird text name when the page has more than one?
+1. Which "not confirmed" ideas are in?
+2. The open questions under "Adhan notification".

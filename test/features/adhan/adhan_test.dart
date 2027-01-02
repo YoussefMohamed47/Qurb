@@ -23,6 +23,7 @@ class _MockSource extends Mock implements AdhanDataSource {}
 /// The same shape as `AdhanChannel.settings()` in Kotlin.
 const _native = <Object?, Object?>{
   'off': <Object?>['ASR'],
+  'virtueOff': <Object?>['FAJR'],
   'extraOff': <Object?>['SUNRISE'],
   'voice': 'REFAAT',
   'fajrVoice': null,
@@ -41,6 +42,7 @@ void main() {
   AdhanCubit build() => AdhanCubit(
     getSettings: GetAdhanSettingsUseCase(repository),
     setOff: SetAdhanOffUseCase(repository),
+    setVirtueOff: SetVirtueOffUseCase(repository),
     setExtraOff: SetExtraNoticeOffUseCase(repository),
     setVoice: SetVoiceUseCase(repository),
     preview: PreviewVoiceUseCase(repository),
@@ -58,6 +60,9 @@ void main() {
       () => repository.setOff(any()),
     ).thenAnswer((_) async => const Right(unit));
     when(
+      () => repository.setVirtueOff(any()),
+    ).thenAnswer((_) async => const Right(unit));
+    when(
       () => repository.setExtraOff(any()),
     ).thenAnswer((_) async => const Right(unit));
     when(
@@ -72,6 +77,10 @@ void main() {
   group('settings from Kotlin', () {
     test('the prayers that are off are read', () {
       expect(settings.off, {Prayer.asr});
+    });
+
+    test('the prayers whose hadith is off are read', () {
+      expect(settings.virtueOff, {Prayer.fajr});
     });
 
     test('sunrise and Duha that are off are read', () {
@@ -123,6 +132,14 @@ void main() {
     test('switches a prayer on again', () async {
       await cubit.toggle(Prayer.asr);
       verify(() => repository.setOff({})).called(1);
+    });
+
+    test('switches the hadith of a prayer off and leaves its adhan', () async {
+      await cubit.toggleVirtue(Prayer.asr);
+      verify(
+        () => repository.setVirtueOff({Prayer.fajr, Prayer.asr}),
+      ).called(1);
+      verifyNever(() => repository.setOff(any()));
     });
 
     test('switches the Duha notification off and keeps sunrise off', () async {
@@ -195,8 +212,21 @@ void main() {
         tester
             .widgetList<SwitchListTile>(find.byType(SwitchListTile))
             .map((tile) => tile.value),
-        [true, true, false, true, true, false, true],
+        [
+          ...[true, true, false, true, true], // The adhan.
+          ...[false, true, true, true, true], // The hadith.
+          ...[false, true], // Sunrise and Duha.
+        ],
       );
+    });
+
+    testWidgets('a tap in the hadith card switches only the hadith', (
+      tester,
+    ) async {
+      await pump(tester);
+      await tester.tap(find.byType(SwitchListTile).at(5));
+      verify(() => repository.setVirtueOff({})).called(1);
+      verifyNever(() => repository.setOff(any()));
     });
 
     testWidgets('a tap on random for the other prayers saves it', (

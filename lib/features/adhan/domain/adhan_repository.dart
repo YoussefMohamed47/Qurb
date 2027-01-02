@@ -9,6 +9,7 @@ abstract class AdhanRepository {
 
   Future<Either<Failure, AdhanSettings>> getSettings();
   Future<Either<Failure, Unit>> setOff(Set<Prayer> prayers);
+  Future<Either<Failure, Unit>> setVirtueOff(Set<Prayer> prayers);
   Future<Either<Failure, Unit>> setExtraOff(Set<ExtraTime> extras);
 
   /// No [voiceId] means random.

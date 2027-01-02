@@ -263,6 +263,8 @@ The first build used the channel's sound. The rows without a result are for the 
 | The hadith stays the same when the adhan ends | | |
 | The stop button still works | | |
 | On Friday it is about the Friday prayer | | |
+| With the adhan of a prayer off and its hadith on, the hadith comes alone and without a sound | | |
+| With the hadith of a prayer off, the adhan comes without it | | |
 
 ## Precise location
 

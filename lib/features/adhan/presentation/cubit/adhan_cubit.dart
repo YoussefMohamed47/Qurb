@@ -11,6 +11,7 @@ class AdhanCubit extends Cubit<AdhanState> {
   AdhanCubit({
     required this._getSettings,
     required this._setOff,
+    required this._setVirtueOff,
     required this._setExtraOff,
     required this._setVoice,
     required this._preview,
@@ -24,6 +25,7 @@ class AdhanCubit extends Cubit<AdhanState> {
 
   final GetAdhanSettingsUseCase _getSettings;
   final SetAdhanOffUseCase _setOff;
+  final SetVirtueOffUseCase _setVirtueOff;
   final SetExtraNoticeOffUseCase _setExtraOff;
   final SetVoiceUseCase _setVoice;
   final PreviewVoiceUseCase _preview;
@@ -45,6 +47,12 @@ class AdhanCubit extends Cubit<AdhanState> {
     final off = state.settings?.off;
     if (off == null) return;
     await _save(() => _setOff(_flip(off, prayer)));
+  }
+
+  Future<void> toggleVirtue(Prayer prayer) async {
+    final off = state.settings?.virtueOff;
+    if (off == null) return;
+    await _save(() => _setVirtueOff(_flip(off, prayer)));
   }
 
   Future<void> toggleExtra(ExtraTime extra) async {

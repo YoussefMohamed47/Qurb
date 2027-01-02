@@ -8,6 +8,7 @@ import com.youssef.qurb.adhan.ExtraNotifier
 import com.youssef.qurb.adhan.adhanToAnnounce
 import com.youssef.qurb.adhan.extraToAnnounce
 import com.youssef.qurb.adhan.nextExtraNotice
+import com.youssef.qurb.adhan.silencedPrayers
 import com.youssef.qurb.adhkar.HourlyNotifier
 import com.youssef.qurb.adhkar.hourToPost
 import com.youssef.qurb.adhkar.nextHourAfter
@@ -108,7 +109,8 @@ object PrayerRefresher {
         withSound: Boolean,
     ) {
         val store = QurbStore(context)
-        val adhan = adhanToAnnounce(now, times, store.lastAnnouncedAdhan, store.adhanOff) ?: return
+        val off = silencedPrayers(store.adhanOff, store.virtueOff)
+        val adhan = adhanToAnnounce(now, times, store.lastAnnouncedAdhan, off) ?: return
         // Saved first: a notification that fails is not tried again and again.
         store.lastAnnouncedAdhan = adhan.at
         try {

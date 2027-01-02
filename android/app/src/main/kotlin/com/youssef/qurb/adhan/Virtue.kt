@@ -1,5 +1,6 @@
 package com.youssef.qurb.adhan
 
+import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerTime
 import com.youssef.qurb.prayer.isJumuah
 import java.time.ZoneId
@@ -19,6 +20,9 @@ fun virtueOf(adhan: PrayerTime, zone: ZoneId, all: List<VirtueHadith>): Hadith? 
     val day = adhan.at.atZone(zone).toLocalDate().plusDays(adhan.prayer.ordinal.toLong())
     return hadithOf(day, all.filter { name in it.prayers }.map { it.hadith })
 }
+
+/** The prayers that get no notification: without the adhan, one still comes for the hadith. */
+fun silencedPrayers(adhanOff: Set<Prayer>, virtueOff: Set<Prayer>): Set<Prayer> = adhanOff intersect virtueOff
 
 /** The line of the closed adhan notification: the hadith itself, so it is seen without opening it. */
 fun closedText(voiceLine: String?, virtue: Hadith?): String? = virtue?.text ?: voiceLine

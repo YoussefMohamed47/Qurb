@@ -31,7 +31,11 @@ class AdhanChannel(private val context: Context, messenger: BinaryMessenger) :
             when (call.method) {
                 "getSettings" -> result.success(settings())
                 "setOff" -> {
-                    store.adhanOff = (call.arguments as List<*>).map { Prayer.valueOf(it as String) }.toSet()
+                    store.adhanOff = prayers(call)
+                    result.success(null)
+                }
+                "setVirtueOff" -> {
+                    store.virtueOff = prayers(call)
                     result.success(null)
                 }
                 "setExtraOff" -> {
@@ -61,8 +65,12 @@ class AdhanChannel(private val context: Context, messenger: BinaryMessenger) :
         }
     }
 
+    private fun prayers(call: MethodCall): Set<Prayer> =
+        (call.arguments as List<*>).map { Prayer.valueOf(it as String) }.toSet()
+
     private fun settings(): Map<String, Any?> = mapOf(
         "off" to store.adhanOff.map { it.name },
+        "virtueOff" to store.virtueOff.map { it.name },
         "extraOff" to store.extraNoticeOff.map { it.name },
         "voice" to store.adhanVoice(isFajr = false)?.name,
         "fajrVoice" to store.adhanVoice(isFajr = true)?.name,

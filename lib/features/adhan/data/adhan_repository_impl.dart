@@ -24,6 +24,10 @@ class AdhanRepositoryImpl implements AdhanRepository {
       _send('setOff', prayers.map(nativeName).toList());
 
   @override
+  Future<Either<Failure, Unit>> setVirtueOff(Set<Prayer> prayers) =>
+      _send('setVirtueOff', prayers.map(nativeName).toList());
+
+  @override
   Future<Either<Failure, Unit>> setExtraOff(Set<ExtraTime> extras) =>
       _send('setExtraOff', extras.map(nativeName).toList());
 
@@ -48,11 +52,14 @@ class AdhanRepositoryImpl implements AdhanRepository {
       });
 }
 
+Set<Prayer> _prayers(Object? names) => {
+  for (final name in names! as List<Object?>)
+    Prayer.values.byName((name! as String).toLowerCase()),
+};
+
 AdhanSettings adhanSettingsFromMap(Map<Object?, Object?> map) => AdhanSettings(
-  off: {
-    for (final name in map['off']! as List<Object?>)
-      Prayer.values.byName((name! as String).toLowerCase()),
-  },
+  off: _prayers(map['off']),
+  virtueOff: _prayers(map['virtueOff']),
   extraOff: {
     for (final name in map['extraOff']! as List<Object?>)
       ExtraTime.values.byName((name! as String).toLowerCase()),
