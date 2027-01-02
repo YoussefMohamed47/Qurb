@@ -52,3 +52,11 @@ app.*.map.json
 # Adhan recordings from Islamweb: personal use only, never published. See docs/ADHAN_PLAN.md
 /assets/audio/
 /android/app/src/personal/
+
+# The fonts and the layout of the Madinah Mushaf. See assets/mushaf/README.md
+/assets/mushaf/*
+!/assets/mushaf/README.md
+
+# The tafsir and its font. See assets/tafsir/README.md
+/assets/tafsir/*
+!/assets/tafsir/README.md

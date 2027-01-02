@@ -35,11 +35,14 @@ android {
     }
 }
 
-// Google Play takes a bundle. One with the personal recordings must never be built.
+// Google Play takes a bundle. One with the personal recordings, the Mushaf or the tafsir must never be built.
 gradle.taskGraph.whenReady {
     if (hasTask(":app:bundleRelease")) {
         check(fileTree("src/personal").isEmpty) {
             "src/personal holds recordings that may not be published. See docs/ADHAN_PLAN.md"
+        }
+        check(listOf("mushaf/pages.json", "tafsir/muyassar.json").none { file("../../assets/$it").exists() }) {
+            "assets/mushaf and assets/tafsir hold files whose terms for publishing are not settled. See docs/PHASE_4_PLAN.md"
         }
     }
 }
