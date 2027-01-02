@@ -8,6 +8,7 @@ import com.youssef.qurb.channel.AdhanChannel
 import com.youssef.qurb.channel.AdhkarChannel
 import com.youssef.qurb.channel.HadithChannel
 import com.youssef.qurb.channel.NowBarChannel
+import com.youssef.qurb.channel.QuranChannel
 import com.youssef.qurb.channel.WidgetChannel
 import com.youssef.qurb.data.QurbStore
 import com.youssef.qurb.location.LocationUpdater
@@ -22,6 +23,7 @@ class MainActivity : FlutterActivity() {
     private var adhkar: AdhkarChannel? = null
     private var adhan: AdhanChannel? = null
     private var hadith: HadithChannel? = null
+    private var quran: QuranChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -29,6 +31,7 @@ class MainActivity : FlutterActivity() {
         widgets = WidgetChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         adhkar = AdhkarChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         hadith = HadithChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
+        quran = QuranChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         // Reopened from the recent apps, Android hands over the old intent again.
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) openRequest(intent)
         adhan = AdhanChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
@@ -45,6 +48,8 @@ class MainActivity : FlutterActivity() {
         adhan = null
         hadith?.detach()
         hadith = null
+        quran?.detach()
+        quran = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 

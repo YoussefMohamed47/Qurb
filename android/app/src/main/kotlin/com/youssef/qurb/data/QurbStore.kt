@@ -13,6 +13,10 @@ import com.youssef.qurb.prayer.ExtraTimeAt
 import com.youssef.qurb.prayer.MAX_HIJRI_ADJUSTMENT
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerCalculator
+import com.youssef.qurb.quran.Bookmark
+import com.youssef.qurb.quran.ReadingPlace
+import com.youssef.qurb.quran.bookmarksFromText
+import com.youssef.qurb.quran.bookmarksToText
 import com.youssef.qurb.widget.WidgetKind
 import com.youssef.qurb.widget.WidgetSettings
 import java.time.Instant
@@ -171,6 +175,26 @@ class QurbStore(context: Context) {
     fun saveAdhkarProgress(progress: AdhkarProgress) =
         preferences.edit { putString(ADHKAR_PROGRESS, progress.toText()) }
 
+    /** Where the user stopped in the Mushaf. Null until a page was opened. */
+    var readingPlace: ReadingPlace?
+        get() = ReadingPlace.fromText(preferences.getString(READING_PLACE, null))
+        set(value) = preferences.edit { putString(READING_PLACE, value?.toText()) }
+
+    /** The marked ayat, the newest first. */
+    var bookmarks: List<Bookmark>
+        get() = bookmarksFromText(preferences.getString(BOOKMARKS, null))
+        set(value) = preferences.edit { putString(BOOKMARKS, bookmarksToText(value)) }
+
+    /** The page of the Mushaf is dark until the user chooses the light one. */
+    var mushafDark: Boolean
+        get() = preferences.getBoolean(MUSHAF_DARK, true)
+        set(value) = preferences.edit { putBoolean(MUSHAF_DARK, value) }
+
+    /** The name of the tafsir that the user chose last. Flutter knows what it means. */
+    var tafsir: String?
+        get() = preferences.getString(TAFSIR, null)
+        set(value) = preferences.edit { putString(TAFSIR, value) }
+
     /** One dhikr every hour, until the user switches it off. */
     var isHourlyDhikrOn: Boolean
         get() = preferences.getBoolean(HOURLY_DHIKR, true)
@@ -223,6 +247,10 @@ class QurbStore(context: Context) {
         const val WIDGET = "widget_"
         const val AYAH_TAPS = "ayah_taps_"
         const val ADHKAR_PROGRESS = "adhkar_progress"
+        const val READING_PLACE = "reading_place"
+        const val BOOKMARKS = "bookmarks"
+        const val MUSHAF_DARK = "mushaf_dark"
+        const val TAFSIR = "tafsir"
         const val HOURLY_DHIKR = "hourly_dhikr"
         const val LAST_DHIKR_HOUR = "last_dhikr_hour"
         const val REQUESTED = "requested_"
