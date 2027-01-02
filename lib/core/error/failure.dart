@@ -9,7 +9,17 @@ class NativeFailure extends Failure {
   final String code;
 }
 
-/// A content file inside the app is missing or has a wrong shape.
+/// The internet is off, or the site did not answer as it should.
+class NetworkFailure extends Failure {
+  const NetworkFailure();
+}
+
+/// A file on the phone could not be read or written, for example because the phone is full.
+class StorageFailure extends Failure {
+  const StorageFailure();
+}
+
+/// A content file is missing or has a wrong shape.
 class ContentFailure extends Failure {
   const ContentFailure();
 }

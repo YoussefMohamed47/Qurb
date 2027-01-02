@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
+  // The bookmarks of the Mushaf. They are clear on the dark page and on the light one.
+  static const markRed = Color(0xFFE05252);
+  static const markYellow = Color(0xFFD9A21B);
+  static const markGreen = Color(0xFF3FA66B);
+  static const markBlue = Color(0xFF4A8FE0);
+
   static const ink = Color(0xFF14202B);
   static const muted = Color(0xFF55636F);
   static const line = Color(0xFFDDE3E6);
@@ -22,9 +28,51 @@ abstract final class AppColors {
   static const onDark = Color(0xFFFFFFFF);
 }
 
+/// The colours of a page of the Mushaf. Not pure black and white, which tire the eye.
+class MushafColors {
+  const MushafColors._({
+    required this.ground,
+    required this.ink,
+    required this.muted,
+    required this.line,
+    required this.chosen,
+  });
+
+  static MushafColors of({required bool isDark}) => isDark ? dark : light;
+
+  static const light = MushafColors._(
+    ground: Color(0xFFFDFEFE),
+    ink: AppColors.ink,
+    muted: AppColors.muted,
+    line: Color(0xFFB4BEC5),
+    chosen: AppColors.good,
+  );
+  static const dark = MushafColors._(
+    ground: Color(0xFF1B1B1D),
+    ink: Color(0xFFE6E6E6),
+    muted: Color(0xFF9097A0),
+    line: Color(0xFF4A4F57),
+    chosen: AppColors.sun,
+  );
+
+  final Color ground;
+  final Color ink;
+  final Color muted;
+  final Color line;
+
+  /// The words of the chosen ayah, and the quoted words in a tafsir.
+  final Color chosen;
+}
+
 abstract final class AppFonts {
   static const display = 'Amiri';
   static const body = 'IBMPlexSansArabic';
+
+  /// Each page of the Mushaf has a font of its own, loaded while the app runs.
+  static String mushafPage(int page) => 'mushaf-$page';
+
+  /// The Quran words quoted in a tafsir, also loaded while the app runs.
+  static const quranQuote = 'quran-quote';
 }
 
 /// Padding for a scrolling page. An explicit padding replaces the one a list adds by itself, so the

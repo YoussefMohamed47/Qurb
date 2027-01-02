@@ -37,6 +37,7 @@ dependencies:
   freezed_annotation: ^3.1.0
   get_it: ^9.3.0
   dartz: ^0.10.1
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
@@ -65,6 +66,9 @@ flutter:
     # Read by Kotlin for the ayah widget, and by Flutter for the ayat inside the adhkar.
     - assets/quran/
     - assets/adhkar/
+    # The pages of the Mushaf. Git has only the README: see tool/build_mushaf.py.
+    - assets/mushaf/
+    - assets/tafsir/
     # Read by Kotlin for the adhan and Duha notifications.
     - assets/hadith/
   fonts:
