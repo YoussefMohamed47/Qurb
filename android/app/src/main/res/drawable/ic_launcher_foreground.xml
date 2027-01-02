@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Our own drawing: arches inside each other lead to the light, for the meaning of the name, nearness.
+     The colours are those of the Fajr sky in sky.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#32607F"
+        android:pathData="M21,108V58C21,37.5 41.46,29.3 54,17C66.54,29.3 87,37.5 87,58V108z" />
+    <path
+        android:fillColor="#C98F6C"
+        android:pathData="M30,108V62C30,45 44.88,38.2 54,28C63.12,38.2 78,45 78,62V108z" />
+    <path
+        android:fillColor="#FFE3A6"
+        android:pathData="M38.5,108V66C38.5,52.5 48.11,47.1 54,39C59.89,47.1 69.5,52.5 69.5,66V108z" />
+    <path
+        android:fillColor="#16324D"
+        android:pathData="M55.95,62.97A9.5,9.5 0,1 0,60.94 77.22A7.7,7.7 0,1 1,55.95 62.97z" />
+</vector>

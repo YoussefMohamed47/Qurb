@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One colour, for the themed icons of the phone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M21,108V58C21,37.5 41.46,29.3 54,17C66.54,29.3 87,37.5 87,58V108zM26,108V60C26,41.75 43.36,34.45 54,23.5C64.64,34.45 82,41.75 82,60V108z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M38.5,108V66C38.5,52.5 48.11,47.1 54,39C59.89,47.1 69.5,52.5 69.5,66V108zM55.95,62.97A9.5,9.5 0,1 0,60.94 77.22A7.7,7.7 0,1 1,55.95 62.97z" />
+</vector>

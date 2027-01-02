@@ -10,4 +10,6 @@
     <!-- The closed Now Bar: Samsung's card, and the light that fills it until the adhan. -->
     <color name="now_bar_card">#12121C</color>
     <color name="now_bar_fill">#B38A93B5</color>
+    <!-- The app icon: the top of the Fajr sky. -->
+    <color name="ic_launcher_background">#16324D</color>
 </resources>
