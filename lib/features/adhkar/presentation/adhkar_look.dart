@@ -48,6 +48,7 @@ extension GradingLook on Grading {
   String get arabicText => switch (this) {
     Grading.sahihayn => 'من صحيح البخاري أو صحيح مسلم',
     Grading.graded => 'مذكورة في الحاشية',
+    Grading.dorar => 'حكم الألباني، من موقع الدرر السنية',
     Grading.listed => 'الحاشية بتشير لكتاب «صحيح…» من غير نص على الدرجة',
     Grading.none => 'الكتاب ماذكرش درجة',
   };

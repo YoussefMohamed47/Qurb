@@ -9,8 +9,8 @@ import com.youssef.qurb.quran.lettersOf
 import com.youssef.qurb.quran.turnOf
 import java.time.Instant
 
-/** The gradings of `hisn.json` that count as established. The other two never leave the app's own screens. */
-enum class Grading { SAHIHAYN, GRADED }
+/** The gradings of `hisn.json` that count as established. The others never leave the app's own screens. */
+enum class Grading { SAHIHAYN, GRADED, DORAR }
 
 /** A dhikr that is ready to show. [chapter] is the title of its chapter, which says when it is said. */
 data class Dhikr(

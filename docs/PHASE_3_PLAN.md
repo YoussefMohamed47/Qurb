@@ -1,7 +1,7 @@
 # Phase 3 plan: adhkar
 
 **Status: Youssef approved step 1, with the recommended choices, on 2026-12-31. The text file, its script and its tests are written.
-130 of the 132 chapters are open, and two (13 and 14) wait for his decision on the misprints: [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md). He approved step 2 the same day: the screens are written. Steps 3 to 5 (hourly notification, widget, Now Bar button) are written too, one after the other at his request, with the phone tests at the end. On the phone, only saving the counter is confirmed.** Requirements: "Phase 3" in
+All 132 chapters are open since 2027-01-02, when he had the misprints of 13 and 14 corrected: [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md). He approved step 2 the same day: the screens are written. Steps 3 to 5 (hourly notification, widget, Now Bar button) are written too, one after the other at his request, with the phone tests at the end. On the phone, only saving the counter is confirmed.** Requirements: "Phase 3" in
 [PRD.md](PRD.md). The Phase 1 and 2 phone tests are still open.
 
 ## What it does
@@ -45,12 +45,13 @@ counts, and only some of the adhkar. It stays the source for Phase 5, and can he
 - One file, `assets/adhkar/hisn.json`: chapter, number in the book, text, count, footnote, grading. A script makes it from the
   source file. Nothing is typed from memory, and nothing is corrected by hand without the page of the book.
 - A checksum test, as for the Quran files.
-- **Grading** has four values in the file, and the weakest footnote decides:
+- **Grading** has five values in the file, and the weakest footnote decides:
   - `sahihayn` (126): the source is al-Bukhari's or Muslim's Sahih;
   - `graded` (69): the footnote says that it was graded sahih or hasan;
-  - `listed` (57): the footnote only points to a book such as Sahih al-Tirmidhi by al-Albani;
+  - `dorar` (53): the footnote only points to a book such as Sahih al-Tirmidhi by al-Albani, and Dorar has his verdict, sahih or hasan;
+  - `listed` (4): the same footnote, but Dorar did not confirm it;
   - `none` (15): no grading. No footnote calls a dhikr weak.
-- "Established" means `sahihayn` or `graded`. Whether `listed` counts too is decision 5.
+- "Established" means `sahihayn`, `graded` or `dorar`.
 - The screens show the footnote as printed. Where it has no grading, they say so. The hourly notification and the widget use only "established".
 - **Quran inside the adhkar** (such as Ayat al-Kursi) is shown from the Tanzil file by its reference, so the app has one Quran text (ADR-0002). Six adhkar
   say only a part of an ayah: the file holds its first and last word, and a test compares the words with those of the book.
@@ -111,8 +112,9 @@ asked on 2026-12-31. It is a feature of its own, with its own plan.
    sunrise, and evening adhkar until Maghrib.
 4. **Start the code before the S25 FE tests?** Recommended: step 1 only, since it has nothing to test on the phone.
 5. **Do the `listed` adhkar count as established?** Those books hold what al-Albani judged sound, but the footnote does not say it in words.
-   Until Youssef decides, they do not.
-6. **What does the app show for the two misprints of the book**, in adhkar 20 and 21? See [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md).
+   Decided on 2027-01-02: only those that Dorar confirms, which are 53 of the 57.
+6. **What does the app show for the two misprints of the book**, in adhkar 20 and 21? Decided on 2027-01-02: the corrected words.
+   See [ADHKAR_REVIEW.md](ADHKAR_REVIEW.md).
 
-Decisions 1, 3 and 4 were taken as recommended. For decision 2 Youssef chose **all chapters** on 2026-12-31: the 195 established adhkar of the open ones, each
+Decisions 1, 3 and 4 were taken as recommended. For decision 2 Youssef chose **all chapters** on 2026-12-31: the established adhkar of the open ones (195 then, 248 since 2027-01-02), each
 with the title of its chapter. Eight longer than 300 letters are left out of the notification, because an open notification shows only some lines. Where the two editions differ, the file follows the 42nd (ADR-0004).

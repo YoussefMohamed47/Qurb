@@ -38,11 +38,12 @@ object DhikrStore {
             .also { check(it.isNotEmpty()) { "No open chapter" } }
     }
 
-    /** Null when the footnote does not establish it. */
+    /** Null when neither its footnote nor Dorar establishes it. */
     private fun dhikrOf(chapter: JSONObject, dhikr: JSONObject, ayat: Map<AyahRef, String>): Dhikr? {
         val grading = when (dhikr.getString("grading")) {
             "sahihayn" -> Grading.SAHIHAYN
             "graded" -> Grading.GRADED
+            "dorar" -> Grading.DORAR
             else -> return null
         }
         val quotes = dhikr.optJSONArray("quran")?.objects().orEmpty().map {

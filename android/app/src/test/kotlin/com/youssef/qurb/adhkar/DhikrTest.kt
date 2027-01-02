@@ -26,7 +26,7 @@ class DhikrTest {
 
     /** The same as `DhikrStore.read`, which needs Android's JSON reader. */
     private val all: List<Dhikr> = book.filter { it["id"] in open }.flatMap { chapter ->
-        chapter.items("adhkar").filter { it["grading"] in setOf("sahihayn", "graded") }.map {
+        chapter.items("adhkar").filter { it["grading"] in setOf("sahihayn", "graded", "dorar") }.map {
             Dhikr(
                 it["id"] as Int,
                 chapter["id"] as Int,
@@ -53,7 +53,11 @@ class DhikrTest {
     private fun dhikr(id: Int) = all.single { it.id == id }
 
     @Test
-    fun `every established dhikr of the open chapters is there`() = assertEquals(195, all.size)
+    fun `every established dhikr of the open chapters is there`() = assertEquals(248, all.size)
+
+    @Test
+    fun `a dhikr that was not confirmed stays out`() =
+        assertTrue(all.none { it.id in setOf(20, 21, 98, 166) })
 
     @Test
     fun `no mark of a footnote is left`() = assertTrue(all.none { '⟦' in it.text || '⟧' in it.text })
@@ -100,7 +104,7 @@ class DhikrTest {
     @Test
     fun `a small widget has only short ones`() {
         val small = adhkarFor(166f, 166f, all)
-        assertTrue(small.size in 40..60 && small.all { lettersOf(it.text) <= 61 })
+        assertTrue(small.size in 40..80 && small.all { lettersOf(it.text) <= 61 })
     }
 
     @Test
@@ -119,7 +123,7 @@ class DhikrTest {
 
     @Test
     fun `an hour never gets one that is too long for the notification`() {
-        val shown = (0L until 200).mapNotNull { dhikrOfHour(now.plusSeconds(it * 3600), all) }.toSet()
+        val shown = (0L until all.size).mapNotNull { dhikrOfHour(now.plusSeconds(it * 3600), all) }.toSet()
         assertEquals(all.filter { lettersOf(it.text) <= 300 }.toSet(), shown)
     }
 }

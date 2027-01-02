@@ -17,7 +17,8 @@ import zipfile
 from pathlib import Path
 
 # Chapters that he opened himself, after the differences were shown to him and seen on the pages of the 42nd edition.
-BY_YOUSSEF = [11, 16, 28, 55, 111]
+# In 13 and 14 he also had two misprinted vowel marks corrected.
+BY_YOUSSEF = [11, 13, 14, 16, 28, 55, 111]
 
 WORD = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 ASSETS = Path(__file__).resolve().parent.parent / "assets/adhkar"

@@ -34,6 +34,7 @@
     <string name="grading_sahihayn">من صحيح البخاري أو صحيح مسلم</string>
     <string name="grading_sahihayn_short">البخاري أو مسلم</string>
     <string name="grading_graded_short">صحيح أو حسن</string>
+    <string name="grading_dorar">صححه أو حسنه الألباني، من الدرر السنية</string>
     <string name="grading_graded">حاشية الكتاب تنص على صحته أو حسنه</string>
     <string name="offer_after_prayer">أذكار بعد الصلاة</string>
     <string name="offer_morning">أذكار الصباح</string>

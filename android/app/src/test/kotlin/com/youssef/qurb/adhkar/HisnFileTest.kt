@@ -13,6 +13,6 @@ class HisnFileTest {
         val file = File("../../assets/adhkar/hisn.json")
         val sum = MessageDigest.getInstance("SHA-256").digest(file.readBytes())
             .joinToString("") { "%02x".format(it) }
-        assertEquals("2e27e8506f22422ff467d25ed69e2b660935853cc600ad692e74202dc5ee6839", sum)
+        assertEquals("6b525a3ae90c3a26e22b1343410a545b235bbeafb2995f79987306384a1d303d", sum)
     }
 }

@@ -57,8 +57,18 @@ void main() {
   });
 
   test('every grading is a known one', () {
-    const known = {'sahihayn', 'graded', 'listed', 'none'};
+    const known = {'sahihayn', 'graded', 'dorar', 'listed', 'none'};
     expect(known.containsAll(adhkar.map((d) => d['grading'])), isTrue);
+  });
+
+  test('only a dhikr graded from Dorar has its verdict', () {
+    for (final dhikr in adhkar) {
+      expect(
+        (dhikr['dorar'] as String?)?.isNotEmpty ?? false,
+        dhikr['grading'] == 'dorar',
+        reason: '${dhikr['id']}',
+      );
+    }
   });
 
   test('every Quran reference is in the Tanzil file', () {

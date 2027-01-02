@@ -68,11 +68,12 @@ private val Grading.text: Int
     get() = when (this) {
         Grading.SAHIHAYN -> R.string.grading_sahihayn
         Grading.GRADED -> R.string.grading_graded
+        Grading.DORAR -> R.string.grading_dorar
     }
 
 @get:StringRes
 private val Grading.shortText: Int
     get() = when (this) {
         Grading.SAHIHAYN -> R.string.grading_sahihayn_short
-        Grading.GRADED -> R.string.grading_graded_short
+        Grading.GRADED, Grading.DORAR -> R.string.grading_graded_short
     }

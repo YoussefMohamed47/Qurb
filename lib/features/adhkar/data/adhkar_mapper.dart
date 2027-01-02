@@ -38,6 +38,7 @@ AdhkarBook bookFromFiles({
                 notes: (dhikr['notes'] as List).cast<String>(),
                 count: dhikr['count'] as int,
                 grading: Grading.values.byName(dhikr['grading'] as String),
+                dorar: dhikr['dorar'] as String?,
               ),
           ],
           isReviewed: reviewedIds.contains(chapter['id']),

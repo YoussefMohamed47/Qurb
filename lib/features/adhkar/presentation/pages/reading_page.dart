@@ -101,6 +101,7 @@ class _Reader extends StatelessWidget {
                   const Divider(height: 32),
                   _Label('المصدر', 'حصن المسلم، رقم ${arabicDigits(dhikr.id)}'),
                   _Label('الدرجة', dhikr.grading.arabicText),
+                  if (dhikr.dorar case final verdict?) _Label('الحكم', verdict),
                   const SizedBox(height: 8),
                   DhikrNotes(dhikr.notes),
                 ],

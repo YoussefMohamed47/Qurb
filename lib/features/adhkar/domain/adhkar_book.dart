@@ -10,7 +10,10 @@ enum Grading {
   /// The footnote says who graded it sahih or hasan.
   graded,
 
-  /// The footnote only points to a book such as Sahih al-Tirmidhi.
+  /// The footnote only points to a book, and Dorar has the verdict: [Dhikr.dorar].
+  dorar,
+
+  /// The footnote only points to a book such as Sahih al-Tirmidhi, and Dorar did not confirm it.
   listed,
 
   /// The footnote says nothing about it.
@@ -39,6 +42,9 @@ abstract class Dhikr with _$Dhikr {
     required List<String> notes,
     required int count,
     required Grading grading,
+
+    /// The verdict of al-Albani and where it is, for [Grading.dorar] only.
+    String? dorar,
   }) = _Dhikr;
 }
 
