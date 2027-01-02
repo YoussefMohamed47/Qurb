@@ -25,5 +25,8 @@
 - Samsung cuts our view 13dp to 15dp before the ends of the card. The light fades out on the right, so the cut does not show there. On
   the left the cut showed at the adhan (seen on the S25 FE, 2027-01-01). Since 2027-01-02 the light also fades out over the left fifth
   of the view (`widget/FillFade.kt`). Not verified on the phone.
+- On the Always On Display Samsung draws the place of the icon as a light grey circle, whatever colour we send. Since 2027-01-02
+  a third card, the dim one, waits while the screen is off: its icon has the grey of Samsung's card and covers the circle. The grey
+  was matched on the S25 FE, so a One UI update can make the circle show faintly again.
 - If Android refuses to start the service, the plain card stays. It has no progress on the lock screen.
 - The undocumented keys are still all in `SamsungExtras.kt`. Without them, the standard Live Update stays.

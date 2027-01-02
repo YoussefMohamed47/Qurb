@@ -51,35 +51,36 @@ class NowBarNotifier(private val context: Context) {
         val nowBar = NowBarViews(context, views)
         addPlainCard(builder, views, nowBar)
         val plain = builder.build()
+        val dim = builder.addExtras(SamsungExtras.dimCard()).build()
         builder.addExtras(SamsungExtras.fullCard(context.getColor(R.color.now_bar_card), nowBar.full()))
-        cards = Cards(plain, full = builder.build())
+        cards = mapOf(Card.PLAIN to plain, Card.DIM to dim, Card.FULL to builder.build())
         val isOn = context.getSystemService(PowerManager::class.java).isInteractive
-        if (isOn && isFull) show(full = true) else screenChanged(isOn)
+        if (isOn && card == Card.FULL) show(Card.FULL) else screenChanged(isOn)
         NowBarService.start(context)
     }
 
     /**
      * Samsung builds its card again each time the screen goes on, and draws a dark circle over it if the
-     * full card is already there. So the plain card waits while the screen is off, and the full card
-     * covers it a moment after the screen goes on.
+     * full card is already there. So the dim card waits while the screen is off, for the Always On Display. The
+     * plain card comes when the screen goes on, and the full card covers it a moment later.
      */
     fun screenChanged(isOn: Boolean) {
         handler.removeCallbacksAndMessages(null)
-        show(full = false)
+        show(if (isOn) Card.PLAIN else Card.DIM)
         // Without the service, nothing would bring the plain card back when the screen goes off.
-        if (isOn) handler.postDelayed({ if (NowBarService.isRunning) show(full = true) }, FULL_CARD_DELAY)
+        if (isOn) handler.postDelayed({ if (NowBarService.isRunning) show(Card.FULL) }, FULL_CARD_DELAY)
     }
 
-    private fun show(full: Boolean) {
-        val cards = cards ?: return
-        isFull = full
-        manager.notify(NOTIFICATION_ID, if (full) cards.full else cards.plain)
+    private fun show(next: Card) {
+        val notification = cards[next] ?: return
+        card = next
+        manager.notify(NOTIFICATION_ID, notification)
     }
 
     fun cancel() {
         handler.removeCallbacksAndMessages(null)
-        cards = null
-        isFull = false
+        cards = emptyMap()
+        card = Card.PLAIN
         NowBarService.stop(context)
         manager.cancel(NOTIFICATION_ID)
     }
@@ -182,7 +183,8 @@ class NowBarNotifier(private val context: Context) {
             AdhkarOffer.EVENING -> R.string.offer_evening
         }
 
-    private class Cards(val plain: Notification, val full: Notification)
+    /** The same notification in the three looks of `SamsungExtras`. */
+    private enum class Card { PLAIN, DIM, FULL }
 
     companion object {
         private const val CHANNEL_ID = "now_bar"
@@ -192,10 +194,10 @@ class NowBarNotifier(private val context: Context) {
         private const val FULL_CARD_DELAY = 300L
 
         private val handler = Handler(Looper.getMainLooper())
-        private var cards: Cards? = null
-        private var isFull = false
+        private var cards: Map<Card, Notification> = emptyMap()
+        private var card = Card.PLAIN
 
         /** The card on the screen now, or null. */
-        val shown: Notification? get() = cards?.let { if (isFull) it.full else it.plain }
+        val shown: Notification? get() = cards[card]
     }
 }

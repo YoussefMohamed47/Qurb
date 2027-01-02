@@ -1,6 +1,7 @@
 package com.youssef.qurb.nowbar
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.Bundle
@@ -58,6 +59,12 @@ object SamsungExtras {
     /** Not 0: SystemUI has a check that can hide the chip at 0. */
     private const val ALMOST_CLEAR = 0x01000000
 
+    private const val COVER_SIZE = 96
+    private const val COVER_MARK = 6
+
+    /** Samsung draws the icon at 70% over the circle. Together they have the grey of the card, on the S25 FE. */
+    private const val COVER_COLOR = 0xFF111111.toInt()
+
     /** The only style value known to be accepted. */
     private const val CARD_STYLE = 1
 
@@ -82,7 +89,7 @@ object SamsungExtras {
     fun plainCard(chip: RemoteViews, plain: RemoteViews, open: RemoteViews): Bundle = Bundle().apply {
         putInt(STYLE, CARD_STYLE)
         putInt(CHIP_COLOR, ALMOST_CLEAR)
-        putParcelable(ICON, Icon.createWithBitmap(createBitmap(1, 1)))
+        putParcelable(ICON, clearIcon())
         putParcelable(CHIP_VIEW, chip)
         putParcelable(EXPANDED_VIEW, open)
         putParcelable(NOW_BAR_EXPANDED_VIEW, open)
@@ -94,14 +101,29 @@ object SamsungExtras {
     }
 
     /**
-     * Goes over [plainCard], and puts [full] over the whole closed card, tinted with [color]. Samsung
+     * Goes over [plainCard] for the Always On Display. Samsung draws the place of the icon there as a light grey
+     * circle, whatever its colour is, so an icon in the colour of the card covers it.
+     */
+    fun dimCard(): Bundle = Bundle().apply {
+        val cover = createBitmap(COVER_SIZE, COVER_SIZE)
+        cover.eraseColor(COVER_COLOR)
+        // Samsung turns a grey icon white and makes it smaller. This corner is cut off, and it is not grey.
+        for (x in 0 until COVER_MARK) for (y in 0 until COVER_MARK) cover.setPixel(x, y, Color.BLUE)
+        putParcelable(ICON, Icon.createWithBitmap(cover))
+    }
+
+    /**
+     * Goes over [plainCard] or [dimCard], and puts [full] over the whole closed card, tinted with [color]. Samsung
      * draws a dark circle over it unless the same card showed [plainCard] first.
      */
     fun fullCard(color: Int, full: RemoteViews): Bundle = Bundle().apply {
         putInt(CHIP_COLOR, color)
+        putParcelable(ICON, clearIcon())
         putParcelable(FULL_VIEW, full)
         putInt(CLOSED_CONTENT_POSITION, TEXT_ONLY)
         putString(CLOSED_FIRST_LINE, INVISIBLE)
         putString(CLOSED_SECOND_LINE, INVISIBLE)
     }
+
+    private fun clearIcon(): Icon = Icon.createWithBitmap(createBitmap(1, 1))
 }
