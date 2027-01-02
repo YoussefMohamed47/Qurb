@@ -21,6 +21,7 @@ import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/home_shell.dart';
 
 import '../prayer/now_bar_test.dart' show buildCubit;
+import '../hadith/hadith_test.dart' show MockHadithRepository, buildHadithCubit;
 import 'adhkar_files.dart';
 
 class _MockRepository extends Mock implements AdhkarRepository {}
@@ -124,6 +125,7 @@ void main() {
     setUp(() {
       getIt
         ..registerFactory(build)
+        ..registerFactory(() => buildHadithCubit(MockHadithRepository()))
         ..registerFactory(
           () => AdhkarCubit(
             getBook: GetAdhkarBookUseCase(repository),

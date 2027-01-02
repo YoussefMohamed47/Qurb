@@ -9,6 +9,7 @@ import androidx.core.app.NotificationCompat
 import com.youssef.qurb.MainActivity
 import com.youssef.qurb.R
 import com.youssef.qurb.data.DhikrStore
+import com.youssef.qurb.notice.addTextActions
 import com.youssef.qurb.prayer.arabicDigits
 import java.time.Instant
 
@@ -28,8 +29,8 @@ class HourlyNotifier(private val context: Context) {
             // Beside the app name, so the grading also shows while the text is cut. It has little room there.
             .setSubText(context.getString(dhikr.grading.shortText))
             .setStyle(NotificationCompat.BigTextStyle().bigText(withSource))
-            // Never copied without its source.
-            .addAction(0, context.getString(R.string.copy), CopyReceiver.intent(context, withSource))
+            // Never copied or shared without its source.
+            .addTextActions(context, NOTIFICATION_ID, withSource)
             .setWhen(hour.toEpochMilli())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(MainActivity.openIntent(context, dhikr.chapterId.toString()))

@@ -154,7 +154,8 @@ Tests: next-prayer selection, rollover after Isha, the 10-minute adhan state, ti
   - A normal notification with its own channel, separate from the Now Bar and never promoted, so it does not compete with it.
   - Sound or vibration follows the phone: its ringer mode and Do Not Disturb decide, also at night. No sound setting of our own.
   - A new one replaces the last one, so there is never more than one.
-  - A "نسخ" button copies the dhikr with its source and grading (asked by Youssef on 2026-12-31).
+  - A "نسخ" button copies the dhikr with its source and grading (asked by Youssef on 2026-12-31), and a "مشاركة" button shares
+    the same text through the phone's own list of apps (2027-01-02).
   - It draws from all the adhkar whose authenticity is established (المُثبتة). One graded weak, or without a grading, is left out.
     Asked again on 2026-12-31 which chapters to use, Youssef chose all of them. So the title of the chapter always shows with the dhikr.
   - Native Kotlin. Its alarm is set by the same single reschedule function, so it comes back after a reboot.
@@ -224,6 +225,9 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
 - At each adhan, one random text, above all about the virtue of that prayer. It comes from two sources:
   - hadiths from HadeethEnc, which has categories for the virtue of prayer, of Friday prayer, and Duha;
   - adhkar of Hisn al-Muslim that are already in the app, only from open chapters.
+- The closed notification shows the hadith itself, with its grading beside the app name. Before 2027-01-02 it only said that there is one.
+- "نسخ" and "مشاركة" on every notification with a hadith, the Duha one too. A tap on it opens the whole hadith in the app, with
+  its source, its grading and the same two buttons (asked by Youssef on 2027-01-02).
 - Always with its source and grading. One graded weak, or without a grading, is left out.
 - The texts come from the source files unchanged. Youssef reviews the list and which prayer each one belongs to. A prayer without a
   text of its own gets a general one about prayer.

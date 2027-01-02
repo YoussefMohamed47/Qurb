@@ -10,6 +10,11 @@ import 'package:qurb/features/adhkar/domain/adhkar_repository.dart';
 import 'package:qurb/features/adhkar/domain/adhkar_use_cases.dart';
 import 'package:qurb/features/adhkar/presentation/cubit/adhkar_cubit.dart';
 import 'package:qurb/features/adhkar/presentation/cubit/reading_request_cubit.dart';
+import 'package:qurb/features/hadith/data/hadith_data_source.dart';
+import 'package:qurb/features/hadith/data/hadith_repository_impl.dart';
+import 'package:qurb/features/hadith/domain/hadith_repository.dart';
+import 'package:qurb/features/hadith/domain/hadith_use_cases.dart';
+import 'package:qurb/features/hadith/presentation/cubit/hadith_cubit.dart';
 import 'package:qurb/features/prayer/data/now_bar_data_source.dart';
 import 'package:qurb/features/prayer/data/now_bar_repository_impl.dart';
 import 'package:qurb/features/prayer/domain/now_bar_repository.dart';
@@ -111,6 +116,20 @@ void setUpDependencies() {
         watchRequests: getIt(),
         getBook: getIt(),
         getProgress: getIt(),
+      ),
+    )
+    ..registerLazySingleton(HadithDataSource.new)
+    ..registerLazySingleton<HadithRepository>(
+      () => HadithRepositoryImpl(getIt()),
+    )
+    ..registerFactory(() => WatchHadithRequestsUseCase(getIt()))
+    ..registerFactory(() => TakeHadithRequestUseCase(getIt()))
+    ..registerFactory(() => ShareHadithUseCase(getIt()))
+    ..registerFactory(
+      () => HadithCubit(
+        takeRequest: getIt(),
+        watchRequests: getIt(),
+        share: getIt(),
       ),
     );
 }

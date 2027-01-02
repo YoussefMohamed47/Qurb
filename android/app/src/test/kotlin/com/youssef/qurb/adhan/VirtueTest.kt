@@ -65,4 +65,16 @@ class VirtueTest {
     @Test
     fun `without texts the notification has none`() =
         assertNull(virtueOf(PrayerTime(Prayer.ISHA, thursday), cairo, some))
+
+    @Test
+    fun `the closed notification shows the hadith itself`() =
+        assertEquals("text", closedText("voice", Hadith("text", "source", "grade")))
+
+    @Test
+    fun `without a hadith the closed notification names the voice`() =
+        assertEquals("voice", closedText("voice", null))
+
+    @Test
+    fun `the closed notification has the source and the grade`() =
+        assertEquals("source، grade", gradingOf(Hadith("text", "source", "grade")))
 }

@@ -3,6 +3,7 @@ package com.youssef.qurb.adhan
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.media.AudioManager
 import androidx.core.app.NotificationCompat
@@ -10,6 +11,7 @@ import com.youssef.qurb.MainActivity
 import com.youssef.qurb.R
 import com.youssef.qurb.data.HadithStore
 import com.youssef.qurb.data.QurbStore
+import com.youssef.qurb.notice.addTextActions
 import com.youssef.qurb.prayer.Prayer
 import com.youssef.qurb.prayer.PrayerTime
 import com.youssef.qurb.prayer.prayerName
@@ -46,8 +48,7 @@ class AdhanNotifier(private val context: Context) {
     /** The notification of the adhan while it plays. */
     fun playing(adhan: PrayerTime, voice: Voice): Notification {
         val stop = AdhanService.stopIntent(context)
-        return builder(adhan, voice)
-            .addAction(0, context.getString(R.string.adhan_silence), stop)
+        return builder(adhan, voice, stop)
             .setDeleteIntent(stop)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
@@ -58,28 +59,38 @@ class AdhanNotifier(private val context: Context) {
         context.getSystemService(AudioManager::class.java).ringerMode == AudioManager.RINGER_MODE_NORMAL &&
             manager.currentInterruptionFilter == NotificationManager.INTERRUPTION_FILTER_ALL
 
-    private fun builder(adhan: PrayerTime, voice: Voice?): NotificationCompat.Builder {
+    private fun builder(
+        adhan: PrayerTime,
+        voice: Voice?,
+        stop: PendingIntent? = null,
+    ): NotificationCompat.Builder {
         createChannel()
         val zone = ZoneId.systemDefault()
         val name = prayerName(adhan.prayer, adhan.at, zone)
         val voiceLine = voice?.let { context.getString(R.string.adhan_voice, it.arabicName) }
         val virtue = virtueOf(adhan, zone, HadithStore.virtue(context))
-        // The closed notification cuts its text, which could hide the grading, so it only tells of the hadith.
-        val closed = listOfNotNull(voiceLine, virtue?.let { context.getString(R.string.prayer_virtue) })
-        return NotificationCompat.Builder(context, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_now_bar)
             .setContentTitle(context.getString(R.string.adhan_now, name))
-            .setContentText(closed.joinToString("، ").ifEmpty { null })
-            .setStyle(virtue?.let { NotificationCompat.BigTextStyle().bigText(openText(voiceLine, it)) })
+            .setContentText(closedText(voiceLine, virtue))
+            // Beside the app name, so the grading also shows while the text is cut.
+            .setSubText(virtue?.let(::gradingOf))
             .setWhen(adhan.at.toEpochMilli())
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(MainActivity.openIntent(context))
             .setAutoCancel(true)
+        // First, because Android shows only three buttons and may cut the last one.
+        stop?.let { builder.addAction(0, context.getString(R.string.adhan_silence), it) }
+        virtue?.let { addHadith(builder, voiceLine, it) }
+        return builder
     }
 
-    private fun openText(voiceLine: String?, hadith: Hadith): String {
-        val source = context.getString(R.string.hadith_source, hadith.attribution, hadith.grade)
-        return listOfNotNull(voiceLine, hadith.text, source).joinToString("\n\n")
+    private fun addHadith(builder: NotificationCompat.Builder, voiceLine: String?, hadith: Hadith) {
+        val withSource = withSource(context, hadith)
+        val open = listOfNotNull(voiceLine, withSource).joinToString("\n\n")
+        builder.setStyle(NotificationCompat.BigTextStyle().bigText(open))
+            .setContentIntent(MainActivity.openHadith(context, NOTIFICATION_ID, hadith))
+            .addTextActions(context, NOTIFICATION_ID, withSource)
     }
 
     private fun createChannel() {

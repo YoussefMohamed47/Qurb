@@ -244,6 +244,11 @@ The first build used the channel's sound. The rows without a result are for the 
 
 | Check | Result | Notes |
 |---|---|---|
+| Closed, the adhan notification shows the start of the hadith and its grading | | |
+| "نسخ" and "مشاركة" show beside "إيقاف الصوت", and give the whole text with its source | | |
+| A tap opens the hadith, with the app closed and with it open. The adhan keeps playing | | |
+| The same for the Duha notification, and "مشاركة" for the hourly dhikr | | |
+| The new app icon looks right on the home screen, also with themed icons | | |
 | Opened, the adhan notification shows the whole hadith, its grading and its source | | |
 | The hadith stays the same when the adhan ends | | |
 | The stop button still works | | |

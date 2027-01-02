@@ -7,6 +7,9 @@ import 'package:qurb/features/adhkar/presentation/cubit/adhkar_cubit.dart';
 import 'package:qurb/features/adhkar/presentation/cubit/reading_request_cubit.dart';
 import 'package:qurb/features/adhkar/presentation/pages/adhkar_page.dart';
 import 'package:qurb/features/adhkar/presentation/pages/reading_page.dart';
+import 'package:qurb/features/hadith/domain/hadith.dart';
+import 'package:qurb/features/hadith/presentation/cubit/hadith_cubit.dart';
+import 'package:qurb/features/hadith/presentation/pages/hadith_page.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/pages/prayer_page.dart';
 import 'package:qurb/features/prayer/presentation/prayer_look.dart';
@@ -42,6 +45,16 @@ class _HomeShellState extends State<HomeShell> {
       arguments: ReadingArguments(reading, request.done),
     );
     if (mounted) setState(() => _visit++);
+  }
+
+  /// Opens the hadith of a notification. Back goes to the prayer page.
+  void _openHadith(BuildContext context, Hadith hadith) {
+    final navigator = Navigator.of(context)..popUntil((route) => route.isFirst);
+    setState(() => _index = 0);
+    navigator.pushNamed(
+      Routes.hadith,
+      arguments: HadithArguments(hadith, context.read<HadithCubit>().share),
+    );
   }
 
   @override
@@ -102,12 +115,24 @@ class _HomeShellState extends State<HomeShell> {
         ),
       ),
     );
-    return BlocProvider(
-      // Not lazy: it asks at once whether a notification opened the app.
-      lazy: false,
-      create: (_) => getIt<ReadingRequestCubit>()..check(),
-      child: BlocListener<ReadingRequestCubit, ReadingRequest?>(
-        listener: (context, request) => _openRequest(context, request!),
+    return MultiBlocProvider(
+      // Not lazy: they ask at once whether a notification opened the app.
+      providers: [
+        BlocProvider(
+          lazy: false,
+          create: (_) => getIt<ReadingRequestCubit>()..check(),
+        ),
+        BlocProvider(lazy: false, create: (_) => getIt<HadithCubit>()..check()),
+      ],
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<ReadingRequestCubit, ReadingRequest?>(
+            listener: (context, request) => _openRequest(context, request!),
+          ),
+          BlocListener<HadithCubit, Hadith?>(
+            listener: (context, hadith) => _openHadith(context, hadith!),
+          ),
+        ],
         child: page,
       ),
     );

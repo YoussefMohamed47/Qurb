@@ -3,8 +3,10 @@ package com.youssef.qurb
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import com.youssef.qurb.adhan.Hadith
 import com.youssef.qurb.channel.AdhanChannel
 import com.youssef.qurb.channel.AdhkarChannel
+import com.youssef.qurb.channel.HadithChannel
 import com.youssef.qurb.channel.NowBarChannel
 import com.youssef.qurb.channel.WidgetChannel
 import com.youssef.qurb.data.QurbStore
@@ -19,14 +21,16 @@ class MainActivity : FlutterActivity() {
     private var widgets: WidgetChannel? = null
     private var adhkar: AdhkarChannel? = null
     private var adhan: AdhanChannel? = null
+    private var hadith: HadithChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         channel = NowBarChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         widgets = WidgetChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         adhkar = AdhkarChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
+        hadith = HadithChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
         // Reopened from the recent apps, Android hands over the old intent again.
-        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) openReading(intent)
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) openRequest(intent)
         adhan = AdhanChannel(this, flutterEngine.dartExecutor.binaryMessenger).also { it.attach() }
     }
 
@@ -39,20 +43,27 @@ class MainActivity : FlutterActivity() {
         adhkar = null
         adhan?.detach()
         adhan = null
+        hadith?.detach()
+        hadith = null
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
     /** The app was already open. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        openReading(intent)
+        openRequest(intent)
     }
 
-    private fun openReading(intent: Intent) {
-        val reading = intent.getStringExtra(EXTRA_READING) ?: return
-        // Used once: a rebuilt activity gets the same intent.
-        intent.removeExtra(EXTRA_READING)
-        adhkar?.open(reading)
+    /** Each request is used once: a rebuilt activity gets the same intent. */
+    private fun openRequest(intent: Intent) {
+        intent.getStringExtra(EXTRA_READING)?.let {
+            intent.removeExtra(EXTRA_READING)
+            adhkar?.open(it)
+        }
+        intent.getStringArrayExtra(EXTRA_HADITH)?.let { (text, attribution, grade) ->
+            intent.removeExtra(EXTRA_HADITH)
+            hadith?.open(Hadith(text, attribution, grade))
+        }
     }
 
     /** Also runs after a permission dialog closes, so a new permission takes effect at once. */
@@ -69,6 +80,7 @@ class MainActivity : FlutterActivity() {
 
     companion object {
         private const val EXTRA_READING = "reading"
+        private const val EXTRA_HADITH = "hadith"
 
         /**
          * Opens the app from a notification or a widget. [reading] is a chapter of the adhkar, as in
@@ -85,5 +97,16 @@ class MainActivity : FlutterActivity() {
             },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
+
+        /** Opens the app on the [hadith] of a notification. Each notification keeps its own. */
+        fun openHadith(context: Context, notificationId: Int, hadith: Hadith): PendingIntent =
+            PendingIntent.getActivity(
+                context,
+                notificationId,
+                Intent(context, MainActivity::class.java)
+                    .setAction("com.youssef.qurb.HADITH")
+                    .putExtra(EXTRA_HADITH, arrayOf(hadith.text, hadith.attribution, hadith.grade)),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
     }
 }

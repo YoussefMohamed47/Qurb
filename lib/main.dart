@@ -11,6 +11,7 @@ import 'package:qurb/features/adhan/presentation/cubit/adhan_cubit.dart';
 import 'package:qurb/features/adhan/presentation/pages/adhan_page.dart';
 import 'package:qurb/features/adhkar/presentation/cubit/reading_cubit.dart';
 import 'package:qurb/features/adhkar/presentation/pages/reading_page.dart';
+import 'package:qurb/features/hadith/presentation/pages/hadith_page.dart';
 import 'package:qurb/features/prayer/domain/now_bar_status.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_cubit.dart';
 import 'package:qurb/features/prayer/presentation/cubit/now_bar_state.dart';
@@ -100,6 +101,9 @@ class _QurbAppState extends State<QurbApp> {
           Routes.widgets: (_) => BlocProvider(
             create: (_) => getIt<WidgetEditCubit>()..load(),
             child: const WidgetEditPage(),
+          ),
+          Routes.hadith: (context) => HadithPage(
+            ModalRoute.of(context)!.settings.arguments! as HadithArguments,
           ),
           Routes.reading: (context) {
             final arguments =
