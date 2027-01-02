@@ -282,9 +282,55 @@ Asked by Youssef on 2026-12-31. A feature of its own, shown first in the adhan n
 - **Check a hadith:** share text from WhatsApp to the app, or type it. The app searches Dorar and shows the text, grading, scholar and source.
 - **Fasting:** Monday, Thursday and the white days, with a countdown to Maghrib in the Now Bar.
 
+## Prayer tracking and qada
+
+Confirmed by Youssef on 2027-01-02. A feature of its own, which does not depend on Phase 4. Proposed: after the phone tests.
+
+- After each adhan the user marks the prayer as prayed, in the app or with a button on the notification.
+- A view of the week and of the month: what was prayed and what was missed.
+- A prayer that was not marked stays **"مش متسجلة"**. It never counts as missed by itself, so forgetting to mark it adds no qada.
+- A prayer marked as missed is added to the qada counter. The counter goes down with each qada prayer, and an older number
+  can be typed in.
+- Native storage, so that the button works without Flutter.
+
+To decide in its plan: which notification has the button, beside the buttons that are there already, and whether the qada
+counter is one number or one for each prayer. A button must not make the Now Bar less stable.
+
+## Ramadan mode
+
+Confirmed by Youssef on 2027-01-02, as part of Phase 5, whose fasting part has the countdown to Maghrib. Youssef chose this after
+hearing that Ramadan of 2027, expected around 8 February, would then probably be missed.
+
+- It starts and ends by itself with the Hijri date, including the Hijri adjustment in the settings.
+- The Now Bar counts to Maghrib as the iftar, and to Fajr as the end of suhoor.
+- A suhoor reminder.
+- A wird for one khatmah in the month. It needs the wird of Phase 4.
+
+To decide in its plan: the time of the suhoor reminder, its sound, and the words shown in the Now Bar.
+
+## Qibla
+
+Confirmed by Youssef on 2027-01-02. The details are proposed, and its plan confirms them. A feature of its own, after the phone tests.
+
+- A page that shows the direction of the qibla with the phone's compass, from the saved location. It works without internet.
+- The direction is calculated in Kotlin, like the prayer times. No new package.
+- It says so when the compass is not accurate or needs calibration, instead of showing a wrong direction.
+
+## Surah Al-Kahf on Friday
+
+Confirmed by Youssef on 2027-01-02. The details are proposed, and its plan confirms them. With Phase 4, because it opens the surah in the
+reading page.
+
+- A reminder on Friday, with a switch in the settings. A tap opens the surah.
+- Reading it is apart from the wird: it does not move the place where the khatmah stopped.
+- Any hadith shown with it comes from a source file, with its source and grading, and needs Youssef's approval first.
+- The line `وسورة الكهف` in the text of the group wird stays as it is, in Phase 4.
+
+To decide in its plan: the time of the reminder.
+
 ## Ideas not confirmed yet
 
-Do not build these without asking: qibla, prayer tracking and qada, Ramadan mode, Surah Al-Kahf on Friday.
+None now. A new idea goes here until Youssef confirms it. Do not build one without asking.
 
 ---
 
@@ -313,5 +359,4 @@ Dorar also has a newer key-based API. Its terms forbid putting the key inside an
 
 ## Open decisions
 
-1. Which "not confirmed" ideas are in?
-2. The open questions under "Adhan notification".
+1. The open questions under "Adhan notification".

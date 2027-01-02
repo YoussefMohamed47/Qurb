@@ -32,5 +32,9 @@ Use these names in code and docs.
 | Listed | A dhikr whose footnote only points to a book of sound hadiths, without a grading in words | `listed` |
 | Wird | A fixed daily portion of Quran | `wird` |
 | Khatmah | One full reading of the Quran | `khatmah` |
+| Prayer record | What the user marked for one prayer: prayed, missed, or not recorded. Not recorded is never counted as missed | `prayerRecord` |
+| Qada | Missed prayers that are still to be made up, kept as a counter | `qada` |
+| Qibla | The direction of the Kaaba from the user's place | `qibla` |
+| Ramadan mode | What changes by itself during Ramadan: the countdowns to iftar and the end of suhoor, a reminder and a wird | `ramadanMode` |
 | Riwayah | A transmitted reading, such as Hafs or Warsh. Ayah numbering can differ | `riwayah` |
 | Grading | A scholar's judgement of a hadith's authenticity | `grading` |

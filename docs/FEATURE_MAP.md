@@ -25,5 +25,9 @@ A pointer map to find code fast. Update the row when a feature is added or moved
 | Adhkar button in the Now Bar | 3 | `reading_request_cubit.dart` and `home_shell.dart` open the chapter | `adhkar/AdhkarOffer.kt`, `nowbar/NowBarNotifier.kt`, `MainActivity.openIntent`, `channel/AdhkarChannel.kt` | Written and unit tested. Whether One UI 9 shows the button is not known |
 | Quran, wird, tafsir, reciters | 4 | — | — | Not started. The Tanzil files are in `assets/quran/`, checked by `quran/QuranFilesTest.kt`. The ayah widget reads them |
 | Hadith and fasting | 5 | — | — | Not started |
+| Surah Al-Kahf on Friday | 4 | — | — | Not started |
+| Ramadan mode | 5. Its khatmah needs 4 | — | — | Not started |
+| Prayer tracking and qada | Its own, after the phone tests | — | — | Not started |
+| Qibla | Its own, after the phone tests | — | — | Not started |
 
 Kotlin paths are under `android/app/src/main/kotlin/com/youssef/qurb/`. Flutter paths are under `lib/`.
